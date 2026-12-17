@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bé nói tiếng Anh</title>
+<meta name="claude:search" content="A playful English speaking practice app for children aged 4 and 7, alone or two siblings taking turns. Kids pick one of 33 everyday topics and talk out loud with a funny cartoon pal they choose (owl, cat, puppy, bunny, bear cub or little dinosaur) who answers by voice, does silly tricks, tells jokes and throws confetti for stars. Live webcam where the browser allows it, bright sunny colors, big buttons, Vietnamese hints for parents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="wrap">
+<header>
+  <h1>Bé nói tiếng Anh</h1>
+  <div class="kids" role="group" aria-label="Chọn bé">
+    <button id="k4" aria-pressed="true">Bé 4 tuổi</button>
+    <button id="k7" aria-pressed="false">Bé 7 tuổi</button>
+    <button id="kd" aria-pressed="false">Hai anh em</button>
+  </div>
+  <div class="stars" aria-label="Số sao"><svg viewBox="0 0 24 24"><path fill="#ff9f1c" stroke="#c46f00" stroke-width="1.2" d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg><span id="starN">0</span><small id="level"></small></div>
+</header>
+
+<main>
+<section class="stage" id="stage">
+  <div class="bubble" id="bubble">Hi! Let's talk!</div>
+  <div class="owlbox">
+    <svg class="owl" id="owl" viewBox="0 0 300 280" role="img" aria-label="Bạn học"></svg>
+    <div class="cam" id="camBox" hidden><video id="video" autoplay playsinline muted></video><span id="seeYou">Thấy bé rồi nè!</span></div>
+  </div>
+  <p class="status" id="status">Chọn một chủ đề để bắt đầu nhé!</p>
+  <button class="mic" id="mic" aria-label="Bấm để nói" disabled>
+    <svg viewBox="0 0 24 24" fill="currentColor"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0h-2a5 5 0 0 1-10 0zM11 18h2v4h-2z"/></svg>
+  </button>
+  <div class="row">
+    <button class="btn" id="again" disabled>Nghe lại</button>
+    <button class="btn" id="slow" disabled>Nói chậm</button>
+    <button class="btn fun" id="trick">Làm trò</button>
+    <button class="btn fun" id="joke">Chuyện cười</button>
+    <button class="btn blue" id="camOn">Bật camera</button>
+    <button class="btn blue" id="snap" hidden>Cho bạn học xem đồ vật</button>
+  </div>
+  <input type="file" id="cam" accept="image/*" capture="environment" hidden>
+  <p class="note" id="capNote"></p>
+</section>
+
+<section class="chat">
+  <div id="pick">
+    <div class="top"><h2>Hôm nay mình nói về gì?</h2></div>
+    <div class="duo" id="duoSet" hidden>
+      <label>Tên anh (7 tuổi) <input id="nO" value="Anh" maxlength="12"></label>
+      <label>Tên em (4 tuổi) <input id="nY" value="Em" maxlength="12"></label>
+    </div>
+    <h3 class="sub">Chọn bạn học</h3>
+    <div class="pals" id="pals" role="group" aria-label="Chọn bạn học"></div>
+    <h3 class="sub">Chọn chủ đề</h3>
+    <div class="topics" id="topics"></div>
+    <details class="parent">
+      <summary>Dành cho bố mẹ</summary>
+      <p>Không có AI, bạn học vẫn nói theo bài soạn sẵn cho cả 33 chủ đề. Muốn bạn học trò chuyện tự do bằng AI khi mở trang ngoài claude.ai, bố mẹ dán khoá API của Anthropic vào đây. Khoá chỉ lưu trên máy này, không gửi đi đâu khác ngoài Anthropic.</p>
+      <div class="type"><input id="apiKey" type="password" placeholder="sk-ant-..." autocomplete="off"><button class="btn" id="saveKey">Lưu</button></div>
+      <p class="note" id="keyNote"></p>
+    </details>
+  </div>
+  <div id="talk" hidden>
+    <div class="top"><h2 id="tTitle"></h2><div class="dots" id="dots"></div><button class="btn" id="back">Đổi chủ đề</button></div>
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="turn" id="turn" hidden>Lượt của <button id="tO"></button><button id="tY"></button></div>
+    <div class="say" id="say"></div>
+    <form class="type" id="typeF"><input id="typeI" placeholder="Hoặc gõ câu trả lời của bé" autocomplete="off"><button class="btn blue">Gửi</button></form>
+  </div>
+</section>
+</main>
+<p class="foot">Bạn học là bạn vui vẻ, bố mẹ nên ngồi cạnh bé khi học nhé.</p>
+</div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<script src="data.js"></script>
+<script src="pals.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
