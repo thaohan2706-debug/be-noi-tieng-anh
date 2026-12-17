@@ -3,7 +3,7 @@
 // The free plan gives 10,000 Neurons a day (about 500+ chat turns); past that, requests
 // simply fail until 00:00 UTC (7:00 sáng giờ Việt Nam) and the app uses its built-in lessons.
 const ORIGINS = ['https://thaohan2706-debug.github.io'];
-const TEXT_MODELS = ['@cf/google/gemma-4-26b-a4b-it', '@cf/meta/llama-3.1-8b-instruct-fp8-fast'];
+const TEXT_MODELS = ['@cf/meta/llama-3.1-8b-instruct-fp8-fast', '@cf/meta/llama-3.2-3b-instruct'];
 const VISION_MODEL = '@cf/meta/llama-3.2-11b-vision-instruct';
 
 export default {
@@ -37,7 +37,7 @@ export default {
       }
       let last;
       for (const m of TEXT_MODELS) {
-        try { const out = pull(await env.AI.run(m, { messages, max_tokens: 400, temperature: 0.8 })); if (out) return json({ text: typeof out === 'string' ? out : JSON.stringify(out) }, 200, cors); }
+        try { const out = pull(await env.AI.run(m, { messages, max_tokens: 260, temperature: 0.8 })); if (out) return json({ text: typeof out === 'string' ? out : JSON.stringify(out) }, 200, cors); }
         catch (e) { last = e; }
       }
       throw last || new Error('empty');
