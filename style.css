@@ -125,3 +125,12 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;mar
 .lockcard{background:var(--panel);border-radius:28px;padding:20px;max-width:420px;text-align:center}.lockcard svg{width:160px;height:150px}.lockcard h2{margin:0;font-size:32px}
 
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+
+/* v6: parents mode, corrections */
+.adultonly{display:none}body.adult .adultonly{display:block}body.adult .kidonly{display:none}
+body.adult #huntBtn,body.adult #joke{display:none}
+.kids #kp[aria-pressed=true]{background:#7b4fd6}
+.fix{margin-top:6px;padding:8px 10px;border-radius:14px;background:light-dark(#fff4d6,#3a3320);border:2px dashed #ff9f1c;font-size:15px;line-height:1.35}
+.fix b{color:light-dark(#b5360f,#ffb48a)}
+.fix .say1{display:inline-block;margin:2px 0;padding:4px 10px;border-radius:12px;background:#ffd23f;color:#1d2440;font-weight:800;font-size:16px}
+.fix small{display:block;margin-top:2px;color:light-dark(#4a4f63,#d6d9e6);font-size:14px}

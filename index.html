@@ -4,10 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bé nói tiếng Anh</title>
-<meta name="claude:search" content="A playful English speaking practice app for children aged 4 and 7, alone or two siblings taking turns. Kids pick one of 33 everyday topics and talk out loud with a funny cartoon pal they choose (owl, cat, puppy, bunny, bear cub or little dinosaur) who answers by voice, does silly tricks, tells jokes and throws confetti for stars. Live webcam where the browser allows it, bright sunny colors, big buttons, Vietnamese hints for parents.">
+<meta name="claude:search" content="A playful English speaking practice app for a family: children aged 4 and 7 (alone or two siblings taking turns) talk out loud with a funny cartoon pal about 33 everyday topics, and a parents section role-plays 22 real situations for Vietnamese adults moving to the United States (airport, bank, doctor, job interview, work). It gently corrects mistakes with simple Vietnamese explanations.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ffd23f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bắp Bơ">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 </head>
 <body>
 <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -15,9 +23,10 @@
 <header>
   <h1>Bé nói tiếng Anh</h1>
   <div class="kids" role="group" aria-label="Chọn bé">
-    <button id="k4" aria-pressed="true">Bé 4 tuổi</button>
-    <button id="k7" aria-pressed="false">Bé 7 tuổi</button>
+    <button id="k4" aria-pressed="true">Bơ 4 tuổi</button>
+    <button id="k7" aria-pressed="false">Bắp 7 tuổi</button>
     <button id="kd" aria-pressed="false">Hai anh em</button>
+    <button id="kp" aria-pressed="false">Ba Mẹ</button>
   </div>
   <div class="stars" aria-label="Số sao"><svg viewBox="0 0 24 24"><path fill="#ff9f1c" stroke="#c46f00" stroke-width="1.2" d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg><span id="starN">0</span><small id="level"></small></div>
 </header>
@@ -51,12 +60,12 @@
     <div class="top"><h2>Hôm nay mình nói về gì?</h2></div>
     <div class="path" id="path"></div>
     <div class="duo" id="duoSet" hidden>
-      <label>Tên anh (7 tuổi) <input id="nO" value="Anh" maxlength="12"></label>
-      <label>Tên em (4 tuổi) <input id="nY" value="Em" maxlength="12"></label>
+      <label>Tên anh (7 tuổi) <input id="nO" value="Bắp" maxlength="12"></label>
+      <label>Tên em (4 tuổi) <input id="nY" value="Bơ" maxlength="12"></label>
     </div>
     <h3 class="sub">Chọn bạn học</h3>
     <div class="pals" id="pals" role="group" aria-label="Chọn bạn học"></div>
-    <h3 class="sub">Chọn chủ đề</h3>
+    <h3 class="sub kidonly">Chọn chủ đề</h3><h3 class="sub adultonly">Tiếng Anh cho Ba Mẹ sắp sang Mỹ: chọn tình huống</h3>
     <div class="topics" id="topics"></div>
     <details class="parent" id="parentBox">
       <summary>Dành cho bố mẹ: theo dõi và cài đặt</summary>
@@ -86,10 +95,11 @@
 <canvas id="confetti" aria-hidden="true"></canvas>
 <div class="lock" id="lock" hidden><div class="lockcard"><svg id="lockPal" viewBox="-10 -45 320 330"></svg><h2>Hết giờ học rồi!</h2><p>Hôm nay bé giỏi lắm. Nghỉ ngơi, uống nước rồi đi chơi nhé!</p>
 <label id="lockQ" for="lockA"></label><div class="type"><input id="lockA" inputmode="numeric" autocomplete="off"><button class="btn blue" id="lockGo">Học thêm 10 phút</button></div></div></div>
-<script src="config.js?v=5"></script>
-<script src="data.js?v=5"></script>
-<script src="vocab.js?v=5"></script>
-<script src="pals.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="data.js?v=6"></script>
+<script src="vocab.js?v=6"></script>
+<script src="adult.js?v=6"></script>
+<script src="pals.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

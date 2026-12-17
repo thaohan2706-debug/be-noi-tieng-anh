@@ -4,6 +4,9 @@ Mini app luyện nói tiếng Anh cho bé 4 và 7 tuổi (hoặc hai anh em cùn
 
 - Nói bằng micro (Chrome, Edge), nghe giọng đọc tiếng Anh, bật webcam để bạn học "nhìn thấy" bé.
 - Không cần AI vẫn chạy với bài hội thoại soạn sẵn. Muốn trò chuyện tự do, bật AI miễn phí bằng Cloudflare Workers AI (xem bên dưới).
+- Chế độ **Ba Mẹ**: 22 tình huống nhập vai cho người sắp định cư Mỹ (sân bay, ngân hàng, thuê nhà, bác sĩ, phỏng vấn xin việc, đi làm...).
+- Tự nhận ra câu sai thường gặp và gợi ý câu đúng kèm giải thích tiếng Việt.
+- Thêm vào màn hình điện thoại như một app (icon Bắp Bơ).
 
 Chạy: mở `index.html` qua một web server tĩnh, hoặc dùng GitHub Pages.
 

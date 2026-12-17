@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#ffb020"/></linearGradient></defs>
+<rect width="512" height="512" fill="url(#g)"/>
+<circle cx="256" cy="300" r="175" fill="#fff6cc" opacity=".55"/>
+<g transform="translate(96 128) scale(1.07)"><svg viewBox="-10 -45 320 330" width="300" height="300"><ellipse cx="150" cy="268" rx="95" ry="10" fill="#000" opacity=".12"/><g class="body"><path class="ear" d="M70 70 L85 20 L115 55Z M230 70 L215 20 L185 55Z" fill="#8a5a2b"/>
+  <ellipse cx="150" cy="150" rx="100" ry="110" fill="#a86b35"/><ellipse cx="150" cy="178" rx="65" ry="78" fill="#f6d7a7"/>
+  <circle cx="110" cy="110" r="38" fill="#fff"/><circle cx="190" cy="110" r="38" fill="#fff"/>
+  <g class="eyes"><g class="eye"><circle cx="114" cy="110" r="16" fill="#1d2440"/><circle cx="120" cy="103" r="6" fill="#fff"/></g><g class="eye"><circle cx="186" cy="110" r="16" fill="#1d2440"/><circle cx="192" cy="103" r="6" fill="#fff"/></g></g>
+  <path class="happy" d="M94 113q18-22 36 0M170 113q18-22 36 0" stroke="#1d2440" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <circle cx="80" cy="150" r="12" fill="#ff8fab" opacity=".5"/><circle cx="220" cy="150" r="12" fill="#ff8fab" opacity=".5"/>
+  <path class="beak" d="M138 138 L162 138 L150 160Z" fill="#ff9f1c"/>
+  <path class="wing l" d="M52 150q-25 30 -5 70q20-15 25-50Z" fill="#8a5a2b"/><path class="wing r" d="M248 150q25 30 5 70q-20-15 -25-50Z" fill="#8a5a2b"/>
+  <ellipse cx="115" cy="256" rx="22" ry="10" fill="#ff9f1c"/><ellipse cx="185" cy="256" rx="22" ry="10" fill="#ff9f1c"/>
+  <g class="hat"><rect x="100" y="48" width="100" height="14" rx="7" fill="#2f6fec"/><path d="M150 18 L198 50 L102 50Z" fill="#2f6fec"/><circle cx="150" cy="18" r="8" fill="#ff5d8f"/></g></g></svg></g>
+<g transform="translate(318 62)"><rect x="0" y="0" width="160" height="94" rx="30" fill="#2f6fe4"/><path d="M28 88 l-14 30 l40 -26z" fill="#2f6fe4"/>
+<text x="80" y="65" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="54" text-anchor="middle" fill="#fff">Hi!</text></g>
+</svg>

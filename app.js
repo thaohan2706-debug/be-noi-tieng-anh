@@ -1,5 +1,5 @@
 {
-const TOPICS=window.TOPICS,OFF=window.OFF,PALS=window.PALS,VOCAB=window.VOCAB||{},PATH=window.PATH||[],HUNTS=window.HUNTS||[],AI_PROXY=(window.AI_PROXY||'').replace(/\/$/,'');
+const TOPICS=window.TOPICS,ATOP=window.ADULT_TOPICS||[],ALLT=[...TOPICS,...ATOP],OFF=Object.assign(window.OFF,window.ADULT_OFF||{}),PALS=window.PALS,VOCAB=Object.assign(window.VOCAB||{},window.ADULT_VOCAB||{}),KPATH=window.PATH||[],APATH=window.ADULT_PATH||[],HUNTS=window.HUNTS||[],AI_PROXY=(window.AI_PROXY||'').replace(/\/$/,'');
 const KID={
  4:{rate:.8,rules:'The child is 4 years old, a total beginner. Use 3 to 6 word sentences, only very common words, one simple question at a time (often yes/no or a choice: "Is it red or blue?"). Accept one-word answers and model the full sentence back ("Yes! I like milk!"). Lots of praise.'},
  7:{rate:.9,rules:'The child is 7 years old, an early learner. Use short sentences up to 10 words, simple present and "can/like/want". Ask open questions (what, where, who, why) and gently encourage full sentences. If the child makes a mistake, recast it correctly once in a kind way, never say "wrong".'}
@@ -27,14 +27,16 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const status=t=>$('status').textContent=t;
 const bubble=t=>$('bubble').textContent=t;
-let S={pal:'owl',kid:4,duo:false,who:'y',topic:null,hist:[],stars:0,last:null,done:{}};
+let S={pal:'owl',kid:4,duo:false,adult:false,who:'y',topic:null,hist:[],stars:0,last:null,done:{}};
 try{S.pal=localStorage.getItem('kidsEnPal')||'owl';if(!PALS[S.pal])S.pal='owl';S.stars=+localStorage.getItem('kidsEnStars')||0;S.done=JSON.parse(localStorage.getItem('kidsEnDone')||'{}')}catch(e){}
+const TL=()=>S.adult?ATOP:TOPICS,PL=()=>S.adult?APATH:KPATH,isA=id=>/^a_/.test(id);
+const APRAISE=[['Great job!','Giỏi lắm!'],['Very natural!','Rất tự nhiên!'],['Perfect English!','Tiếng Anh chuẩn quá!'],['Nice! You sound like a local!','Hay quá! Nghe như người bản xứ!'],['Excellent!','Xuất sắc!'],['Well said!','Nói hay lắm!']];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 let ST={days:{},said:0,hard:{},limit:15,unlockDay:''};
 try{Object.assign(ST,JSON.parse(localStorage.getItem('kidsEnStats')||'{}'))}catch(e){}
 const saveST=()=>{try{localStorage.setItem('kidsEnStats',JSON.stringify(ST))}catch(e){}};
 const dayST=()=>ST.days[today()]||(ST.days[today()]={sec:0,said:0});
-let retry=0,review=[],hunt=null;
+let retry=0,review=[],hunt=null,lastMe=null;
 let sample=null,tts=null,dict=null,sr=null,busy=false,listening=false,heard='',part='',step=0,stream=null,apiKey='';
 try{apiKey=localStorage.getItem('kidsEnKey')||''}catch(e){}
 $('apiKey').value=apiKey?'••••••••':'';
@@ -58,7 +60,7 @@ function setPal(k){S.pal=k;try{localStorage.setItem('kidsEnPal',k)}catch(e){}$('
 $('pals').onclick=e=>{const b=e.target.closest('button');if(!b)return;setPal(b.dataset.k);owlDo('joy');speak(`${P().snd}! Hi! I am ${P().name}, a little ${P().kind}. Let's talk!`)};
 setPal(S.pal);
 /* ---------- topics, stars ---------- */
-function renderTopics(){$('topics').innerHTML=TOPICS.map(t=>`<button class="topic" data-id="${t.id}" style="background:${t.c}"><b>${esc(t.en)}</b><span>${esc(t.vi)}</span>${S.done[t.id]?'<em>Đã học</em>':''}</button>`).join('')}
+function renderTopics(){$('topics').innerHTML=TL().map(t=>`<button class="topic" data-id="${t.id}" style="background:${t.c}"><b>${esc(t.en)}</b><span>${esc(t.vi)}</span>${S.done[t.id]?'<em>Đã học</em>':''}</button>`).join('')}
 renderTopics();
 const LEVELS=[[0,'Cú con'],[10,'Cú tập bay'],[30,'Cú thông thái'],[60,'Cú siêu sao'],[100,'Vua cú']];
 function renderStars(pop){$('starN').textContent=S.stars;$('level').textContent=LEVELS.filter(l=>S.stars>=l[0]).pop()[1];
@@ -69,12 +71,13 @@ function addStar(){S.stars++;renderStars(true);owlDo('joy')}
 function dots(){const L=OFF[S.topic]?.length||5;const n=Math.min(L,S.hist.filter(h=>h.r=='me').length);$('dots').innerHTML=Array.from({length:L},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}
 
 /* ---------- kids ---------- */
-function setKid(k){S.duo=k=='d';if(!S.duo)S.kid=k;
-  $('k4').setAttribute('aria-pressed',k==4);$('k7').setAttribute('aria-pressed',k==7);$('kd').setAttribute('aria-pressed',S.duo);
-  $('duoSet').hidden=!S.duo;$('turn').hidden=!S.duo;document.body.classList.toggle('little',!S.duo&&S.kid==4);try{localStorage.setItem('kidsEnKid',String(k))}catch(e){}}
-$('k4').onclick=()=>setKid(4);$('k7').onclick=()=>setKid(7);$('kd').onclick=()=>setKid('d');
-try{const k=localStorage.getItem('kidsEnKid');if(k)setTimeout(()=>setKid(k=='d'?'d':+k),0);else document.body.classList.add('little')}catch(e){}
-const nm=w=>(($(w=='o'?'nO':'nY').value||'').trim()||(w=='o'?'Anh':'Em'));
+function setKid(k){const was=S.adult;S.adult=k=='p';S.duo=k=='d';if(S.adult)S.kid=7;else if(!S.duo)S.kid=k;
+  $('k4').setAttribute('aria-pressed',k==4);$('k7').setAttribute('aria-pressed',k==7);$('kd').setAttribute('aria-pressed',S.duo);$('kp').setAttribute('aria-pressed',S.adult);document.body.classList.toggle('adult',S.adult);$('typeI').placeholder=S.adult?'Hoặc gõ câu trả lời của bạn':'Hoặc gõ câu trả lời của bé';
+  $('duoSet').hidden=!S.duo;$('turn').hidden=!S.duo;document.body.classList.toggle('little',!S.duo&&!S.adult&&S.kid==4);try{localStorage.setItem('kidsEnKid',String(k))}catch(e){}
+  if(was!=S.adult){renderTopics();renderPath();renderDash()}}
+$('k4').onclick=()=>setKid(4);$('k7').onclick=()=>setKid(7);$('kd').onclick=()=>setKid('d');$('kp').onclick=()=>setKid('p');
+try{const k=localStorage.getItem('kidsEnKid');if(k)setTimeout(()=>setKid(k=='d'||k=='p'?k:+k),0);else document.body.classList.add('little')}catch(e){}
+const nm=w=>(($(w=='o'?'nO':'nY').value||'').trim()||(w=='o'?'Bắp':'Bơ'));
 function setWho(w){S.who=w;if(S.duo)S.kid=w=='o'?7:4;$('tO').textContent=nm('o');$('tY').textContent=nm('y');
   $('tO').setAttribute('aria-pressed',w=='o');$('tY').setAttribute('aria-pressed',w=='y')}
 $('tO').onclick=()=>setWho('o');$('tY').onclick=()=>setWho('y');
@@ -93,7 +96,7 @@ function addMsg(who,text,vi,img){
 function feedback(d,c,ok){const f=document.createElement('span');f.className='fb '+(ok?'ok':'try');
   if(ok)f.textContent='Nói rõ lắm!';else{f.append('Luyện thêm: ');for(const w of norm(c.t).split(' ')){const m=document.createElement(c.miss.includes(w)?'mark':'span');m.textContent=w+' ';f.append(m)}}
   d.append(f)}
-function showSay(list){S.sug=list||[];$('say').innerHTML=(list&&list.length?'<p>Bé có thể nói (bấm để gửi):</p>':'')+(list||[]).map(s=>`<button data-s="${esc(s)}">${esc(s)}</button>`).join('')}
+function showSay(list){S.sug=list||[];$('say').innerHTML=(list&&list.length?'<p>'+(S.adult?'Bạn':'Bé')+' có thể nói (bấm để gửi):</p>':'')+(list||[]).map(s=>`<button data-s="${esc(s)}">${esc(s)}</button>`).join('')}
 $('say').onclick=e=>{const b=e.target.closest('button');if(b&&!busy)send(b.dataset.s)};
 
 /* ---------- owl ---------- */
@@ -114,13 +117,50 @@ $('trick').onclick=()=>{const t=pick(TRICKS);owlDo(t.c);status(t.vi);speak(t.en)
 $('joke').onclick=()=>{const j=pick(JOKES);owlDo('wobble');status(j[1]);speak(j[0]+' Ha ha ha!')};
 
 /* ---------- AI ---------- */
+const FIXSPEC='null if the last answer was fine (ignore capital letters and punctuation), otherwise an object {"en": "the corrected sentence, keeping the learner\'s meaning", "vi": "a very short, simple and kind Vietnamese explanation of what to change, e.g. Sau he/she thì like thêm s"}';
+/* ---------- local grammar helper: common mistakes of Vietnamese learners ---------- */
+const BEADJ='happy|sad|hungry|thirsty|tired|sleepy|fine|ok|okay|good|hot|cold|sick|ready|busy|late|full|bored|scared|excited|sorry|here|home|new|five|six|seven|four|three|two';
+const FIXES=[
+ [/\b(he|she|it|my (?:mom|dad|mother|father|brother|sister|friend|teacher|son|daughter))\s+(don't|do not)\b/gi,(m,a)=>a+' doesn\'t','Với he, she, it (hoặc 1 người), dùng doesn\'t thay cho don\'t.'],
+ [/\b(he|she|it)\s+(like|want|have|go|eat|play|need|work|live|love|drink|watch|come|get|make|speak)\b(?!s)/gi,(m,a,v)=>a+' '+(v.toLowerCase()=='have'?'has':/(o|ch|sh|s|x)$/i.test(v)?v+'es':v+'s'),'Sau he, she, it, động từ thêm s (like → likes, have → has).'],
+ [/\bi\s+(is|are)\b/gi,()=>'I am','Với I, dùng am: I am.'],
+ [/\bi\s+has\b/gi,()=>'I have','Với I, dùng have chứ không phải has.'],
+ [/\b(you|we|they)\s+is\b/gi,(m,a)=>a+' are','Với you, we, they, dùng are.'],
+ [/\b(he|she|it)\s+are\b/gi,(m,a)=>a+' is','Với he, she, it, dùng is.'],
+ [/\b([a-z]+)\s+(?:no|not)\s+(like|likes|want|wants|have|has|know|knows|go|goes|eat|eats|need|needs|understand|understands|speak|speaks|work|works)\b/gi,(m,a,v)=>{const pl=/^(i|you|we|they)$/i.test(a)||/s$/i.test(a)&&!/^(this|his|its)$/i.test(a);const base=v.toLowerCase()=='has'?'have':v.replace(/(?<=[^s])es$|s$/i,'').replace(/^goe$/i,'go');return a+(pl?" don't ":" doesn't ")+base},"Câu phủ định dùng don't (hoặc doesn't với he, she, 1 người) + động từ, không dùng no: I don't like, my wife doesn't like."],
+ [new RegExp('\\b(i|you|we|they|he|she)\\s+('+BEADJ+')\\b','gi'),(m,a,b)=>a+' '+({i:'am',you:'are',we:'are',they:'are',he:'is',she:'is'}[a.toLowerCase()])+' '+b,'Tiếng Anh cần am/is/are trước tính từ: I am happy (không nói I happy).'],
+ [/\b(i|you|we|they)\s+very\s+(like|love|want)\b/gi,(m,a,v)=>a+' really '+v,'Không nói I very like, hãy nói I really like (hoặc I like it very much).'],
+ [/\ba\s+(?=[aeio]|u(?!ni|s[eu]|ro))/gi,()=>'an ','Trước từ bắt đầu bằng nguyên âm a, e, i, o, u dùng an: an apple.'],
+ [/\b(two|three|four|five|six|seven|eight|nine|ten|many|\d+)\s+(cat|dog|apple|banana|book|car|ball|bird|egg|toy|friend|year|day|dollar|hour|minute|brother|sister|child)\b(?!s)/gi,(m,n,w)=>n+' '+(w.toLowerCase()=='child'?'children':w+'s'),'Nhiều hơn một thì danh từ thêm s: two cats.']
+];
+function localFix(text){
+  let out=String(text),why=[];
+  for(const [re,f,vi] of FIXES){const nx=out.replace(re,f);if(nx!=out){out=nx;if(!why.includes(vi))why.push(vi)}}
+  out=out.replace(/(^|[.!?]\s+)i\b/g,(m,p)=>p+'I').replace(/\bi\b(?=['\s])/g,'I');
+  return why.length?{en:out[0].toUpperCase()+out.slice(1),vi:why.join(' ')}:null;
+}
+function showFix(d,fx){
+  if(!fx||!fx.en||norm(fx.en)==norm(d.dataset.t||''))return false;
+  const f=document.createElement('div');f.className='fix';
+  f.innerHTML=`<b>✏️ ${S.adult?'Nói đúng hơn':'Nói thế này nhé'}:</b> <button class="say1">🔊 ${esc(fx.en)}</button>${fx.vi?`<small>${esc(fx.vi)}</small>`:''}`;
+  f.querySelector('button').onclick=()=>speak(fx.en);d.append(f);noteHard([]);return true;
+}
 function prompt(extra){
-  const t=TOPICS.find(x=>x.id==S.topic);
+  const t=ALLT.find(x=>x.id==S.topic);
   const convo=S.hist.map(h=>(h.r=='ai'?P().name+': ':(h.n||'Child')+': ')+h.t).join('\n')||'(start of conversation)';
   const who=S.duo?`You are talking with TWO Vietnamese siblings at the same time: ${nm('o')} (older brother, 7) and ${nm('y')} (younger, 4).
 Older one: ${KID[7].rules.replace(/^The child is 7 years old, an early learner\. /,'')}
 Younger one: ${KID[4].rules.replace(/^The child is 4 years old, a total beginner\. /,'')}
 Address ONE child by name each turn and take turns (usually switch after an answer). Sometimes ask the older one to help or show the younger one, or ask both to say a phrase together. Praise both, never compare them. Set "to" to "o" for ${nm('o')}, "y" for ${nm('y')}, and use that child's level for "say" and "suggest".`:KID[S.kid].rules;
+  if(S.adult)return `You are ${P().name}, a friendly, patient and lightly humorous English coach for Vietnamese adults.
+${window.ADULT_RULES}
+In this lesson you role-play: ${t.role}. Situation: ${t.goal}. Move the scene forward step by step; after about 8 turns, end the scene politely and recap 3 key phrases.
+Speak ONLY English in "say". This is practice: never ask for real personal numbers (SSN, card, account); use made-up examples.
+${extra||''}
+Conversation so far:
+${convo}
+
+Reply with JSON only, no other text: {"say": "your next line in the role-play, max 2 short sentences", "vi": "Vietnamese meaning of say", "suggest": ["2 or 3 natural replies the learner could say next"], "star": true if the learner's last answer was clear and correct else false, "fix": FIX, "trick": ""}`.replace('FIX',FIXSPEC);
   return `You are ${P().name}, a warm, very funny, slightly clumsy ${P().kind} who teaches spoken English to Vietnamese children through real conversation about daily life.
 Be playful: silly sound effects (your own sound "${P().snd}", boing, splash), gentle jokes about yourself (your wobbly hat, your clumsy feet), funny surprises and imagination. Kids should giggle every couple of turns, but keep the English simple.
 ${who}
@@ -130,7 +170,7 @@ ${extra||''}
 Conversation so far:
 ${convo}
 
-Reply with JSON only, no other text: {"say": "what ${P().name} says next, max 2 short sentences", "vi": "Vietnamese meaning of say, for the parent", "suggest": ["2 or 3 very short English answers the child could say next"], "star": true if the child's last answer was a good English try else false, "trick": one of "spin","wobble","flapfly","hatfly","joy" or "" for a funny owl move that fits${S.duo?', "to": "o" or "y"':''}}`;
+Reply with JSON only, no other text: {"say": "what ${P().name} says next, max 2 short sentences", "vi": "Vietnamese meaning of say, for the parent", "suggest": ["2 or 3 very short English answers the child could say next"], "star": true if the child's last answer was a good English try else false, "fix": ${FIXSPEC}, "trick": one of "spin","wobble","flapfly","hatfly","joy" or "" for a funny owl move that fits${S.duo?', "to": "o" or "y"':''}}`;
 }
 async function callApi(text,images){
   if(AI_PROXY){const imgs=[];for(const b of images||[]){const d=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});imgs.push(d.split(',')[1])}
@@ -162,9 +202,10 @@ async function ask(extra,images){
     S.hist.push({r:'ai',t:r.say});S.last=r.say;
     if(S.duo)setWho(r.to=='o'?'o':r.to=='y'?'y':(S.who=='o'?'y':'o'));
     if(r.star&&S.hist.length>1)addStar();else if(r.trick&&TRICKS.some(t=>t.c==r.trick))owlDo(r.trick);
+    let fixed=false;if(r.fix&&r.fix.en&&lastMe&&!lastMe.querySelector('.fix'))fixed=showFix(lastMe,r.fix);
     addMsg('ai',r.say,r.vi);showSay(r.suggest);dots();
     busy=false;setBtns();status(r.star&&S.hist.length>2?'Giỏi quá! +1 sao':P().vi+' đang nói...');
-    await speak(r.say);
+    if(fixed){await speak(r.fix.en);await new Promise(z=>setTimeout(z,300))}await speak(r.say);
     readyToTalk();
   }catch(e){
     busy=false;setBtns();$('owl').classList.remove('think');
@@ -178,8 +219,9 @@ function readyToTalk(){status(S.duo?'Đến lượt '+nm(S.who)+'! Bấm nút h�
 /* ---------- offline scripted mode ---------- */
 async function offTurn(first){
   const L=OFF[S.topic];let pre='',preVi='';
-  if(!first){addStar();const p=pick(PRAISE);pre=p[0].replace('{snd}',P().snd)+' ';preVi=p[1].replace('{snd}',P().snd)+' '}
-  if(step>=L.length){const p='Yay! We did it! You are an English superstar! Bye bye!';S.last=p;addMsg('ai',p,'Xong rồi! Con là ngôi sao tiếng Anh! Chọn chủ đề khác nhé.');showSay([]);owlDo('flapfly');finishTopic();await speak(p);status('Xong chủ đề rồi! Chọn chủ đề khác nhé.');return}
+  const lfx=!first&&lastMe&&lastMe.querySelector('.fix button');
+  if(!first){addStar();const p=pick(S.adult?APRAISE:PRAISE);pre=(lfx?(S.adult?'Good try! ':'Good try! '):p[0].replace('{snd}',P().snd)+' ');preVi=lfx?'Cố gắng tốt! ':p[1].replace('{snd}',P().snd)+' ';if(lfx){await speak(lfx.textContent.replace('🔊','').trim());await new Promise(z=>setTimeout(z,300))}}
+  if(step>=L.length){const p=S.adult?'Great job! You finished this situation. See you next time!':'Yay! We did it! You are an English superstar! Bye bye!';S.last=p;addMsg('ai',p,S.adult?'Tuyệt! Bạn đã hoàn thành tình huống này. Chọn tình huống khác nhé.':'Xong rồi! Con là ngôi sao tiếng Anh! Chọn chủ đề khác nhé.');showSay([]);owlDo('flapfly');finishTopic();await speak(p);status('Xong chủ đề rồi! Chọn chủ đề khác nhé.');return}
   let [say,vi,sug]=L[step++];const R=s=>s.replace(/Ollie/g,P().name);say=R(say);vi=R(vi);sug=sug.map(R);
   if(S.duo){if(!first)setWho(S.who=='o'?'y':'o');say=nm(S.who)+', '+(/^I\b/.test(say)?say:say[0].toLowerCase()+say.slice(1));vi=nm(S.who)+' ơi, '+vi[0].toLowerCase()+vi.slice(1)}
   const full=pre+say;
@@ -193,7 +235,7 @@ function send(text,voice){
   text=(text||'').trim();if(!text||busy)return;
   const dd=dayST();dd.said++;ST.said++;saveST();
   if(review.length)return reviewAnswer(text,voice);
-  const d=addMsg('me',text);const c=check(text,S.sug);
+  const d=addMsg('me',text);d.dataset.t=text;lastMe=d;const c=check(text,S.sug);const lf=localFix(text);if(lf)showFix(d,lf);
   if(voice&&S.sug&&S.sug.length){const ok=c.s>=.6;feedback(d,c,ok);if(!ok){noteHard(c.miss);
     if(!hasAI()&&retry<1){retry++;return tryAgain(c)}}}
   retry=0;S.hist.push({r:'me',t:text,n:S.duo?nm(S.who):''});showSay([]);
@@ -201,12 +243,12 @@ function send(text,voice){
   ask();
 }
 async function tryAgain(c){
-  const line=pick(['Almost! Say it with me: ','So close! Try again: ','Oops, my ears are sleepy! One more time: '])+c.t;
-  S.last=line;addMsg('ai',line,'Gần đúng rồi! Con nói lại theo tớ nhé.');owlDo('wobble');await speak(line);readyToTalk();
+  const line=pick(S.adult?['Almost! Try again: ','Close! Say it like this: ']:['Almost! Say it with me: ','So close! Try again: ','Oops, my ears are sleepy! One more time: '])+c.t;
+  S.last=line;addMsg('ai',line,S.adult?'Gần đúng rồi! Bạn nói lại theo mẫu nhé.':'Gần đúng rồi! Con nói lại theo tớ nhé.');owlDo('wobble');await speak(line);readyToTalk();
 }
 /* ---------- review old words ---------- */
 function makeReview(){
-  const old=Object.keys(S.done).filter(k=>k!=S.topic&&VOCAB[k]).flatMap(k=>VOCAB[k].w);
+  const old=Object.keys(S.done).filter(k=>k!=S.topic&&VOCAB[k]&&isA(k)==S.adult).flatMap(k=>VOCAB[k].w);
   const hard=old.filter(w=>ST.hard[norm(w[0])]);
   const pool=[...hard,...old.sort(()=>Math.random()-.5)];const out=[];
   for(const w of pool){if(out.length>=2)break;if(!out.includes(w))out.push(w)}
@@ -232,7 +274,7 @@ function setBtns(){
 function startTopic(id){
   if(locked())return;
   S.topic=id;S.hist=[];step=0;retry=0;S.last=null;$('log').innerHTML='';showSay([]);if(S.duo)setWho('y');
-  const t=TOPICS.find(x=>x.id==S.topic);$('tTitle').textContent=t.en;dots();
+  const t=ALLT.find(x=>x.id==S.topic);$('tTitle').textContent=t.en;dots();
   const V=VOCAB[id];$('words').innerHTML=V?V.w.map((w,i)=>`<button data-i="${i}"><span>${w[1]}</span>${esc(w[0])}<small>${esc(w[2])}</small></button>`).join(''):'';
   $('chant').hidden=!V;
   $('pick').hidden=true;$('talk').hidden=false;owlDo('joy');
@@ -244,11 +286,11 @@ $('chant').onclick=async()=>{const V=VOCAB[S.topic];if(!V||busy)return;busy=true
   for(const l of V.chant){owlDo(pick(['wobble','joy']));await speak(l)}busy=false;setBtns();bubble('Yay! Clap clap clap!');readyToTalk()};
 /* ---------- weekly path ---------- */
 function renderPath(){
-  if(!PATH.length){$('path').hidden=true;return}
+  const PATH=PL();if(!PATH.length){$('path').hidden=true;return}$('path').hidden=false;
   let wi=PATH.findIndex(w=>w[1].some(id=>!S.done[id]));if(wi<0)wi=PATH.length-1;
-  const [title,ids]=PATH[wi];const next=ids.find(id=>!S.done[id])||ids[0];const nt=TOPICS.find(t=>t.id==next);
+  const [title,ids]=PATH[wi];const next=ids.find(id=>!S.done[id])||ids[0];const nt=ALLT.find(t=>t.id==next);
   $('path').innerHTML=`<div class="pathhead"><b>${esc(title)}</b><span>${ids.filter(i=>S.done[i]).length}/${ids.length} chủ đề</span></div>
-   <div class="pathrow">${ids.map(id=>{const t=TOPICS.find(x=>x.id==id);return `<button class="chip ${S.done[id]?'done':''}" data-id="${id}">${S.done[id]?'✓ ':''}${esc(t.en)}</button>`}).join('')}</div>
+   <div class="pathrow">${ids.map(id=>{const t=ALLT.find(x=>x.id==id);return `<button class="chip ${S.done[id]?'done':''}" data-id="${id}">${S.done[id]?'✓ ':''}${esc(t.en)}</button>`}).join('')}</div>
    <button class="btn blue go" data-id="${next}">Học tiếp: ${esc(nt.en)}</button>`;
 }
 $('path').onclick=e=>{const b=e.target.closest('[data-id]');if(b)startTopic(b.dataset.id)};
@@ -333,14 +375,14 @@ async function timeUp(){
   const h=new Date().getHours();await speak(h>=19?`${P().snd}! Great job today! Now it is time to rest. Good night, sweet dreams!`:`${P().snd}! Great job today! Now let's take a break. Go play and drink some water! See you later!`);
 }
 $('lockGo').onclick=()=>{if(+$('lockA').value===lockQ){sess().sec=Math.max(0,(ST.limit-10)*60);saveST();$('lock').hidden=true}else $('lockA').value=''};
-setInterval(()=>{if(!S.topic||document.hidden||locked())return;const s=sess();s.sec++;s.last=Date.now();dayST().sec++;if(s.sec%10==0)saveST();
+setInterval(()=>{if(!S.topic||S.adult||document.hidden||locked())return;const s=sess();s.sec++;s.last=Date.now();dayST().sec++;if(s.sec%10==0)saveST();
   if(ST.limit&&s.sec>=ST.limit*60)timeUp()},1000);
 $('limitSel').value=String(ST.limit||0);
 $('limitSel').onchange=()=>{ST.limit=+$('limitSel').value;saveST()};
 function renderDash(){
   const d=dayST();const days=[...Array(7)].map((_,i)=>{const t=new Date();t.setDate(t.getDate()-6+i);const k=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');return [['CN','T2','T3','T4','T5','T6','T7'][t.getDay()],Math.round(((ST.days[k]||{}).sec||0)/60)]});
   const mx=Math.max(5,...days.map(x=>x[1]));const hard=Object.entries(ST.hard).sort((a,b)=>b[1]-a[1]).slice(0,10);
-  $('dash').innerHTML=`<div class="kpis"><div><b>${Math.round(d.sec/60)}</b>phút hôm nay</div><div><b>${d.said}</b>câu hôm nay</div><div><b>${ST.said}</b>câu tất cả</div><div><b>${Object.keys(S.done).length}/${TOPICS.length}</b>chủ đề đã học</div></div>
+  $('dash').innerHTML=`<div class="kpis"><div><b>${Math.round(d.sec/60)}</b>phút hôm nay</div><div><b>${d.said}</b>câu hôm nay</div><div><b>${ST.said}</b>câu tất cả</div><div><b>${TL().filter(t=>S.done[t.id]).length}/${TL().length}</b>${S.adult?'tình huống (Ba Mẹ)':'chủ đề đã học'}</div></div>
   <p class="note">Phút học 7 ngày qua</p><div class="bars">${days.map(x=>`<div><i style="height:${Math.round(x[1]/mx*100)}%"></i><span>${x[1]}</span><small>${x[0]}</small></div>`).join('')}</div>
   <p class="note">Từ bé còn khó (bấm để nghe)</p><div class="hard">${hard.length?hard.map(h=>`<button data-w="${esc(h[0])}">${esc(h[0])} <small>${h[1]}</small></button>`).join(''):'<span class="note">Chưa có, bé nói tốt lắm!</span>'}</div>`;
 }
