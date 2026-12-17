@@ -147,7 +147,8 @@ async function callApi(text,images){
   const txt=(j.content||[]).filter(c=>c.type=='text').map(c=>c.text).join('');
   return JSON.parse(txt.slice(txt.indexOf('{'),txt.lastIndexOf('}')+1));
 }
-const hasAI=()=>!!sample||!!apiKey||!!AI_PROXY;
+let aiOff=false;
+const hasAI=()=>!aiOff&&(!!sample||!!apiKey||!!AI_PROXY);
 async function ask(extra,images){
   if(!hasAI()){busy=true;setBtns();status('Đang gọi '+P().vi+'...');await READY;busy=false}
   if(!hasAI())return offTurn(!!extra&&S.hist.length==0);
@@ -168,6 +169,7 @@ async function ask(extra,images){
   }catch(e){
     busy=false;setBtns();$('owl').classList.remove('think');
     if(e&&e.code=='bad_key'){status('Khoá API không đúng, '+P().vi+' dùng bài có sẵn nhé.');apiKey='';return offTurn(S.hist.length==0)}
+    if(!sample&&!images){aiOff=true;status('AI đang nghỉ, '+P().vi+' dùng bài soạn sẵn nhé.');if(!S.hist.length||S.hist[S.hist.length-1].r=='me')return offTurn(S.hist.filter(h=>h.r=='ai').length==0);return}
     status(e&&e.code=='rate_limited'?P().vi+' hơi mệt, đợi chút rồi thử lại nhé.':e&&e.code=='not_granted'?'Cần cho phép AI để '+P().vi+' trò chuyện.':'Có lỗi nhỏ, bấm gửi lại nhé.');
   }
 }

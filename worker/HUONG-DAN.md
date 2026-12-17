@@ -1,14 +1,9 @@
-# Bật AI an toàn bằng Cloudflare Worker (miễn phí)
+# Bật AI miễn phí bằng Cloudflare Workers AI
 
-Khoá API được giữ trên máy chủ Cloudflare, không nằm trong trang web, nên không ai xem trộm được.
+Hoàn toàn miễn phí: không cần khoá API, không cần thẻ ngân hàng. Gói miễn phí của Cloudflare cho 10.000 "neuron" mỗi ngày, đủ khoảng 500 lượt trò chuyện. Hết lượt thì app tự chuyển sang bài soạn sẵn, và lượt được làm mới lúc 7 giờ sáng (giờ Việt Nam). Cloudflare không tự trừ tiền.
 
-1. Lấy khoá API: đăng nhập https://console.anthropic.com, vào **API Keys**, bấm **Create Key** rồi sao chép khoá (dạng `sk-ant-...`). Bạn cần nạp một ít tiền vào tài khoản.
-2. Tạo tài khoản miễn phí tại https://dash.cloudflare.com.
-3. Vào **Workers & Pages**, bấm **Create**, chọn **Create Worker**, đặt tên `be-noi-ai`, rồi bấm **Deploy**.
-4. Bấm **Edit code**, xoá hết code mẫu, dán toàn bộ nội dung file `worker.js` vào, rồi bấm **Deploy**.
-5. Vào **Settings > Variables and Secrets**, thêm 2 biến:
-   - `ANTHROPIC_API_KEY`, loại **Secret**: dán khoá ở bước 1.
-   - `ALLOWED_ORIGIN`, loại **Text**: `https://thaohan2706-debug.github.io`
-6. Sao chép địa chỉ worker (dạng `https://be-noi-ai.<tên>.workers.dev`) và gửi cho Claude, hoặc tự dán vào file `config.js` ở dòng `window.AI_PROXY = '...'`.
-
-Tuỳ chọn: để giới hạn tối đa 400 lượt mỗi ngày, vào **Storage & Databases > KV**, tạo một namespace, rồi gắn vào worker với tên `LIMITS`.
+1. Tạo tài khoản miễn phí tại https://dash.cloudflare.com/sign-up (chỉ cần email).
+2. Vào **Workers & Pages**, bấm **Create**, chọn **Start with Hello World!**, đặt tên `be-noi-ai`, rồi bấm **Deploy**.
+3. Bấm **Edit code**, xoá hết code mẫu, dán toàn bộ nội dung file [worker.js](worker.js) vào, rồi bấm **Deploy**.
+4. Quay lại trang worker, vào **Settings > Bindings**, bấm **Add**, chọn **Workers AI**, đặt **Variable name** là `AI`, rồi bấm **Deploy**.
+5. Sao chép địa chỉ worker (dạng `https://be-noi-ai.<tên>.workers.dev`) và gửi cho Claude để gắn vào app.

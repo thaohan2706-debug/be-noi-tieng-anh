@@ -3,7 +3,7 @@
 Mini app luyện nói tiếng Anh cho bé 4 và 7 tuổi (hoặc hai anh em cùng chơi), với 33 chủ đề sinh hoạt hằng ngày và 6 bạn học hoạt hình để chọn.
 
 - Nói bằng micro (Chrome, Edge), nghe giọng đọc tiếng Anh, bật webcam để bạn học "nhìn thấy" bé.
-- Không cần AI vẫn chạy với bài hội thoại soạn sẵn. Bố mẹ có thể dán khoá API Anthropic trong mục "Dành cho bố mẹ" để trò chuyện tự do (khoá chỉ lưu trên trình duyệt của máy đó).
+- Không cần AI vẫn chạy với bài hội thoại soạn sẵn. Muốn trò chuyện tự do, bật AI miễn phí bằng Cloudflare Workers AI (xem bên dưới).
 
 Chạy: mở `index.html` qua một web server tĩnh, hoặc dùng GitHub Pages.
 
@@ -14,5 +14,5 @@ Chạy: mở `index.html` qua một web server tĩnh, hoặc dùng GitHub Pages.
 - Lộ trình 8 tuần, tự ôn từ cũ trước khi vào chủ đề mới.
 - Mục "Dành cho bố mẹ": thời gian học, số câu đã nói, chủ đề đã học, từ còn khó, và giới hạn thời gian mỗi buổi.
 
-## Bật AI an toàn
+## Bật AI miễn phí
 Xem [worker/HUONG-DAN.md](worker/HUONG-DAN.md).

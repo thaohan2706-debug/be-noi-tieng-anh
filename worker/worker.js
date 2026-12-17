@@ -1,53 +1,50 @@
-// Cloudflare Worker: keeps the Anthropic API key secret for "Bé nói tiếng Anh".
-// Settings (Cloudflare dashboard > Worker > Settings > Variables):
-//   ANTHROPIC_API_KEY  (secret)  your key from console.anthropic.com
-//   ALLOWED_ORIGIN     (text)    https://thaohan2706-debug.github.io
-// Optional: bind a KV namespace as LIMITS to cap requests per day.
-const MODEL = 'claude-opus-5-5';
-const DAILY_LIMIT = 400;
+// Cloudflare Worker for "Bé nói tiếng Anh": free AI with Workers AI (no API key, no card).
+// Setup: add a Workers AI binding named AI (Settings > Bindings > Add > Workers AI).
+// The free plan gives 10,000 Neurons a day (about 500+ chat turns); past that, requests
+// simply fail until 00:00 UTC (7:00 sáng giờ Việt Nam) and the app uses its built-in lessons.
+const ORIGINS = ['https://thaohan2706-debug.github.io'];
+const TEXT_MODELS = ['@cf/google/gemma-4-26b-a4b-it', '@cf/meta/llama-3.1-8b-instruct-fp8-fast'];
+const VISION_MODEL = '@cf/meta/llama-3.2-11b-vision-instruct';
 
 export default {
   async fetch(req, env) {
     const origin = req.headers.get('Origin') || '';
-    const allowed = (env.ALLOWED_ORIGIN || '').split(',').map(s => s.trim()).filter(Boolean);
-    const ok = allowed.includes(origin);
-    const cors = {
-      'Access-Control-Allow-Origin': ok ? origin : 'null',
-      'Access-Control-Allow-Methods': 'POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'content-type',
-      'Vary': 'Origin'
-    };
+    const ok = ORIGINS.includes(origin) || (env.ALLOWED_ORIGIN || '').split(',').map(s => s.trim()).includes(origin);
+    const cors = { 'Access-Control-Allow-Origin': ok ? origin : 'null', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'content-type', 'Vary': 'Origin' };
     if (req.method === 'OPTIONS') return new Response(null, { status: ok ? 204 : 403, headers: cors });
     if (!ok || req.method !== 'POST') return new Response('Forbidden', { status: 403, headers: cors });
-
-    if (env.LIMITS) {
-      const day = new Date().toISOString().slice(0, 10);
-      const n = +(await env.LIMITS.get(day) || 0);
-      if (n >= DAILY_LIMIT) return json({ error: 'daily_limit' }, 429, cors);
-      await env.LIMITS.put(day, String(n + 1), { expirationTtl: 172800 });
-    }
+    if (!env.AI) return json({ error: 'no_ai_binding' }, 500, cors);
 
     let body;
     try { body = await req.json(); } catch { return json({ error: 'bad_json' }, 400, cors); }
     const text = String(body.text || '').slice(0, 12000);
-    const images = Array.isArray(body.images) ? body.images.slice(0, 1) : [];
+    const img = Array.isArray(body.images) && typeof body.images[0] === 'string' && body.images[0].length < 1500000 ? body.images[0] : '';
     if (!text) return json({ error: 'no_text' }, 400, cors);
-
-    const content = images
-      .filter(d => typeof d === 'string' && d.length < 1500000)
-      .map(d => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: d } }));
-    content.push({ type: 'text', text });
-
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model: MODEL, max_tokens: 2048, output_config: { effort: 'low' }, messages: [{ role: 'user', content }] })
-    });
-    if (!r.ok) return json({ error: 'upstream', status: r.status }, r.status === 429 ? 429 : 502, cors);
-    const j = await r.json();
-    if (j.stop_reason === 'refusal') return json({ error: 'refusal' }, 200, cors);
-    const out = (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
-    return json({ text: out }, 200, cors);
+    const messages = [
+      { role: 'system', content: 'You are a kind, funny English tutor for young children. Always answer with one JSON object only, no other text.' },
+      { role: 'user', content: text }
+    ];
+    const pull = r => typeof r === 'string' ? r : (r && (r.response ?? r.result?.response ?? r.result)) || '';
+    try {
+      if (img) {
+        const input = { messages, image: 'data:image/jpeg;base64,' + img, max_tokens: 400 };
+        try { return json({ text: pull(await env.AI.run(VISION_MODEL, input)) }, 200, cors); }
+        catch (e) {
+          if (!/agree/i.test(String(e))) throw e;
+          await env.AI.run(VISION_MODEL, { prompt: 'agree' });
+          return json({ text: pull(await env.AI.run(VISION_MODEL, input)) }, 200, cors);
+        }
+      }
+      let last;
+      for (const m of TEXT_MODELS) {
+        try { const out = pull(await env.AI.run(m, { messages, max_tokens: 400, temperature: 0.8 })); if (out) return json({ text: typeof out === 'string' ? out : JSON.stringify(out) }, 200, cors); }
+        catch (e) { last = e; }
+      }
+      throw last || new Error('empty');
+    } catch (e) {
+      const limit = /limit|quota|neuron|4006|capacity/i.test(String(e));
+      return json({ error: limit ? 'rate_limited' : 'ai_error' }, limit ? 429 : 502, cors);
+    }
   }
 };
 const json = (o, s, h) => new Response(JSON.stringify(o), { status: s, headers: { ...h, 'content-type': 'application/json' } });
