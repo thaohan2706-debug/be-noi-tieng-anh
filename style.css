@@ -155,3 +155,7 @@ body.adult #huntBtn,body.adult #joke{display:none}
 .sumw{display:flex;gap:6px;flex-wrap:wrap}.sumw button{padding:6px 10px;border-radius:12px;background:var(--panel);font-weight:700}
 .fixbook{display:flex;flex-direction:column;gap:6px}.fixbook button{text-align:left;padding:8px 10px;border-radius:12px;background:var(--panel)}.fixbook s{opacity:.6}.fixbook small{display:block;opacity:.75}
 body.little .qopts button{width:130px;height:130px;font-size:70px}
+/* v8: vocab row never squeezed under the chat */
+.words{flex:none;min-height:min-content;padding-bottom:6px}
+#talk>.top,#talk>.drill,#talk>.say,#talk>.type,#talk>.turn{flex:none}
+@media(max-width:780px){.words{flex-wrap:wrap;overflow:visible}.words button{width:calc(25% - 6px);min-width:72px}}

@@ -282,7 +282,7 @@ function startTopic(id){
   setBtns();review=makeReview();if(review.length)reviewAsk();else startTalk();
 }
 $('topics').onclick=e=>{const b=e.target.closest('.topic');if(b)startTopic(b.dataset.id)};
-$('words').onclick=e=>{const b=e.target.closest('button');if(!b)return;const w=VOCAB[S.topic].w[+b.dataset.i];owlDo('joy');status(w[0]+' = '+w[2]);speak(w[0]+'! '+w[0]+'!')};
+$('words').onclick=e=>{const b=e.target.closest('button');if(!b)return;const w=VOCAB[S.topic].w[+b.dataset.i];owlDo('joy');status(w[0]+' = '+w[2]);speak(w[0])};
 $('chant').onclick=async()=>{const V=VOCAB[S.topic];if(!V||busy)return;busy=true;setBtns();status('Cùng đọc vè nào! Vỗ tay theo nhé!');
   for(const l of V.chant){owlDo(pick(['wobble','joy']));await speak(l)}busy=false;setBtns();bubble('Yay! Clap clap clap!');readyToTalk()};
 /* ---------- daily goal and streak ---------- */
