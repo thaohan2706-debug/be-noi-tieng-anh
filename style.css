@@ -134,3 +134,24 @@ body.adult #huntBtn,body.adult #joke{display:none}
 .fix b{color:light-dark(#b5360f,#ffb48a)}
 .fix .say1{display:inline-block;margin:2px 0;padding:4px 10px;border-radius:12px;background:#ffd23f;color:#1d2440;font-weight:800;font-size:16px}
 .fix small{display:block;margin-top:2px;color:light-dark(#4a4f63,#d6d9e6);font-size:14px}
+
+/* v7: goal, practice, quiz, summary */
+.goal{display:flex;align-items:center;gap:8px;background:var(--panel);padding:6px 12px;border-radius:22px;font-size:14px}
+.goal svg{width:30px;height:30px}.goal b{font-size:16px}.goal .fire{font-weight:800;color:#e8590c}
+.goal.done{outline:3px solid #2bb673}
+.drill{margin:8px 0;padding:12px;border-radius:20px;background:light-dark(#eef4ff,#1f2a44);border:3px solid #2f6fe4;text-align:center}
+.dhead{font-weight:800;color:#2f6fe4;margin-bottom:6px}
+.dphrase{font-size:22px;font-weight:800;padding:10px 18px;border-radius:18px;background:#ffd23f;color:#1d2440}
+.dres{margin:8px 0;font-size:18px}.dres mark{background:#ffd23f;border-radius:6px;padding:0 3px}.dres small{display:block;opacity:.7}
+.score{font-size:30px;font-weight:800}.score.ok{color:var(--green)}.score.try{color:#e8590c}
+.drow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.qopts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.qopts button{font-size:54px;width:104px;height:104px;border-radius:24px;background:var(--panel);border:3px solid transparent}
+.qopts.txt button{font-size:17px;width:auto;height:auto;padding:12px 16px;font-weight:700}
+.qopts button.ok{border-color:#2bb673;background:#d3f9e2}.qopts button.no{border-color:#e8590c;background:#ffe3d6}
+.qend{font-size:24px;font-weight:800}
+.summary{margin:10px 0;padding:14px;border-radius:20px;background:light-dark(#fff8e1,#3a3320);border:3px solid #ff9f1c}
+.summary h3{margin:0 0 8px}.sumk{display:flex;gap:10px;flex-wrap:wrap}.sumk div{flex:1;min-width:90px;background:var(--panel);border-radius:14px;padding:8px;text-align:center}.sumk b{display:block;font-size:24px}
+.sumw{display:flex;gap:6px;flex-wrap:wrap}.sumw button{padding:6px 10px;border-radius:12px;background:var(--panel);font-weight:700}
+.fixbook{display:flex;flex-direction:column;gap:6px}.fixbook button{text-align:left;padding:8px 10px;border-radius:12px;background:var(--panel)}.fixbook s{opacity:.6}.fixbook small{display:block;opacity:.75}
+body.little .qopts button{width:130px;height:130px;font-size:70px}

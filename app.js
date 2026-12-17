@@ -36,7 +36,7 @@ let ST={days:{},said:0,hard:{},limit:15,unlockDay:''};
 try{Object.assign(ST,JSON.parse(localStorage.getItem('kidsEnStats')||'{}'))}catch(e){}
 const saveST=()=>{try{localStorage.setItem('kidsEnStats',JSON.stringify(ST))}catch(e){}};
 const dayST=()=>ST.days[today()]||(ST.days[today()]={sec:0,said:0});
-let retry=0,review=[],hunt=null,lastMe=null;
+let retry=0,review=[],hunt=null,lastMe=null,drill=null,LS={stars:0,said:0,fixes:[]};
 let sample=null,tts=null,dict=null,sr=null,busy=false,listening=false,heard='',part='',step=0,stream=null,apiKey='';
 try{apiKey=localStorage.getItem('kidsEnKey')||''}catch(e){}
 $('apiKey').value=apiKey?'••••••••':'';
@@ -67,7 +67,7 @@ function renderStars(pop){$('starN').textContent=S.stars;$('level').textContent=
   try{localStorage.setItem('kidsEnStars',S.stars)}catch(e){}
   if(pop){$('starN').parentNode.classList.remove('pop');void $('starN').offsetWidth;$('starN').parentNode.classList.add('pop');confetti()}}
 renderStars();
-function addStar(){S.stars++;renderStars(true);owlDo('joy')}
+function addStar(){S.stars++;LS.stars++;renderStars(true);owlDo('joy')}
 function dots(){const L=OFF[S.topic]?.length||5;const n=Math.min(L,S.hist.filter(h=>h.r=='me').length);$('dots').innerHTML=Array.from({length:L},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}
 
 /* ---------- kids ---------- */
@@ -143,7 +143,7 @@ function showFix(d,fx){
   if(!fx||!fx.en||norm(fx.en)==norm(d.dataset.t||''))return false;
   const f=document.createElement('div');f.className='fix';
   f.innerHTML=`<b>✏️ ${S.adult?'Nói đúng hơn':'Nói thế này nhé'}:</b> <button class="say1">🔊 ${esc(fx.en)}</button>${fx.vi?`<small>${esc(fx.vi)}</small>`:''}`;
-  f.querySelector('button').onclick=()=>speak(fx.en);d.append(f);noteHard([]);return true;
+  f.querySelector('button').onclick=()=>speak(fx.en);d.append(f);LS.fixes.push(fx);ST.fixes=[{en:fx.en,vi:fx.vi||'',said:d.dataset.t||''},...(ST.fixes||[]).filter(x=>x.en!=fx.en)].slice(0,30);saveST();return true;
 }
 function prompt(extra){
   const t=ALLT.find(x=>x.id==S.topic);
@@ -229,11 +229,12 @@ async function offTurn(first){
   if(first)status(P().vi+' đang nói theo bài có sẵn.');
   await speak(full);readyToTalk();
 }
-function finishTopic(){S.done[S.topic]=1;try{localStorage.setItem('kidsEnDone',JSON.stringify(S.done))}catch(e){};renderTopics();renderPath();renderDash()}
+function finishTopic(){if(!LS.sum){LS.sum=1;setTimeout(summary,400)}S.done[S.topic]=1;try{localStorage.setItem('kidsEnDone',JSON.stringify(S.done))}catch(e){};renderTopics();renderPath();renderDash()}
 
 function send(text,voice){
   text=(text||'').trim();if(!text||busy)return;
-  const dd=dayST();dd.said++;ST.said++;saveST();
+  const dd=dayST();dd.said++;ST.said++;LS.said++;saveST();goalTick();
+  if(drill)return drillAnswer(text,voice);
   if(review.length)return reviewAnswer(text,voice);
   const d=addMsg('me',text);d.dataset.t=text;lastMe=d;const c=check(text,S.sug);const lf=localFix(text);if(lf)showFix(d,lf);
   if(voice&&S.sug&&S.sug.length){const ok=c.s>=.6;feedback(d,c,ok);if(!ok){noteHard(c.miss);
@@ -273,7 +274,7 @@ function setBtns(){
 }
 function startTopic(id){
   if(locked())return;
-  S.topic=id;S.hist=[];step=0;retry=0;S.last=null;$('log').innerHTML='';showSay([]);if(S.duo)setWho('y');
+  S.topic=id;S.hist=[];step=0;retry=0;S.last=null;drill=null;LS={stars:0,said:0,fixes:[]};$('log').innerHTML='';showSay([]);if(S.duo)setWho('y');
   const t=ALLT.find(x=>x.id==S.topic);$('tTitle').textContent=t.en;dots();
   const V=VOCAB[id];$('words').innerHTML=V?V.w.map((w,i)=>`<button data-i="${i}"><span>${w[1]}</span>${esc(w[0])}<small>${esc(w[2])}</small></button>`).join(''):'';
   $('chant').hidden=!V;
@@ -284,6 +285,69 @@ $('topics').onclick=e=>{const b=e.target.closest('.topic');if(b)startTopic(b.dat
 $('words').onclick=e=>{const b=e.target.closest('button');if(!b)return;const w=VOCAB[S.topic].w[+b.dataset.i];owlDo('joy');status(w[0]+' = '+w[2]);speak(w[0]+'! '+w[0]+'!')};
 $('chant').onclick=async()=>{const V=VOCAB[S.topic];if(!V||busy)return;busy=true;setBtns();status('Cùng đọc vè nào! Vỗ tay theo nhé!');
   for(const l of V.chant){owlDo(pick(['wobble','joy']));await speak(l)}busy=false;setBtns();bubble('Yay! Clap clap clap!');readyToTalk()};
+/* ---------- daily goal and streak ---------- */
+const dkey=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+function streak(){let n=0;const t=new Date();if(!((ST.days[dkey(t)]||{}).said>0))t.setDate(t.getDate()-1);
+  while((ST.days[dkey(t)]||{}).said>0){n++;t.setDate(t.getDate()-1)}return n}
+function renderGoal(){const g=ST.goal||10,d=dayST().said,p=Math.min(1,d/g),st=streak();
+  $('goal').innerHTML=`<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="5"/><circle cx="18" cy="18" r="15" fill="none" stroke="#2bb673" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(p*94.2).toFixed(1)} 94.2" transform="rotate(-90 18 18)"/></svg><span><b>${Math.min(d,g)}/${g}</b> câu hôm nay</span><span class="fire" title="Chuỗi ngày học">🔥 ${st} ngày</span>`;
+  $('goal').classList.toggle('done',d>=g)}
+function goalTick(){const g=ST.goal||10,d=dayST().said;renderGoal();
+  if(d==g){confetti();bubble(S.adult?'Daily goal done! Great work!':'Wow! Daily goal done! You are a star!');status((S.adult?'Bạn':'Bé')+' đã xong mục tiêu hôm nay! Chuỗi '+streak()+' ngày liên tiếp 🔥')}}
+renderGoal();
+/* ---------- speak-after-me practice ---------- */
+function drillList(){const L=OFF[S.topic]||[];const out=[];for(const t of L){const x=(t[2]||[])[0];if(x&&!out.includes(x))out.push(x)}
+  const V=VOCAB[S.topic];if(out.length<5&&V)for(const c of V.chant){if(out.length>=6)break;out.push(c)}return out.slice(0,6)}
+async function drillShow(){
+  if(drill.i>=drill.list.length){const n=drill.ok,prev=drill.prev,pl=drill.last;drill=null;$('drillBox').hidden=true;showSay(prev);S.last=pl;
+    const p=`Practice done! ${n} great sentences!`;addMsg('ai',p,'Xong phần luyện nói! '+n+' câu nói tốt.');confetti();await speak(p);
+    if(S.hist.length)readyToTalk();else startTalk();return}
+  drill.tries=0;const ph=drill.list[drill.i];
+  $('drillBox').hidden=false;$('drillBox').innerHTML=`<div class="dhead">Luyện nói ${drill.i+1}/${drill.list.length}</div><button class="dphrase">🔊 ${esc(ph)}</button><p class="note">Nghe rồi bấm nút hồng và nói lại thật to nhé.</p><div class="dres" id="dres"></div><div class="drow"><button class="btn" id="dSlow">Nói chậm</button><button class="btn" id="dSkip">Câu khác</button><button class="btn" id="dStop">Dừng luyện</button></div>`;
+  $('drillBox').querySelector('.dphrase').onclick=()=>speak(ph);$('dSlow').onclick=()=>speak(ph,true);
+  $('dSkip').onclick=()=>{drill.i++;drillShow()};$('dStop').onclick=()=>{drill.i=drill.list.length;drillShow()};
+  S.sug=[ph];S.last=ph;showSay([]);await speak(ph);status((dict||sr)?'Đến lượt '+(S.adult?'bạn':'bé')+'! Bấm nút hồng rồi nói theo.':'Gõ lại câu này rồi bấm Gửi nhé.');
+}
+async function drillAnswer(text,voice){
+  const ph=drill.list[drill.i];const c=check(text,[ph]);const sc=Math.round(c.s*100);const r=$('dres');
+  const good=c.s>=.8;r.innerHTML=`<div class="score ${good?'ok':'try'}">${sc}%</div><div>${norm(ph).split(' ').map(w=>c.miss.includes(w)?`<mark>${esc(w)}</mark>`:esc(w)).join(' ')}</div><small>${(S.adult?'Bạn':'Bé')} nói: ${esc(text)}</small>`;
+  if(good){drill.ok++;addStar();await speak(pick(S.adult?APRAISE:PRAISE)[0].replace('{snd}',P().snd));drill.i++;setTimeout(drillShow,500);return}
+  noteHard(c.miss);drill.tries++;
+  if(drill.tries>=2){await speak('Good try! Next one.');drill.i++;setTimeout(drillShow,400);return}
+  await speak('Almost! Listen again. '+ph);status('Thử lại nhé! Chú ý các từ tô vàng.');
+}
+$('drillBtn').onclick=()=>{if(busy||!S.topic)return;stopTalk();$('quizBox').hidden=true;drill={list:drillList(),i:0,ok:0,tries:0,prev:S.sug||[],last:S.last};if(!drill.list.length){drill=null;return}drillShow()};
+/* ---------- quick quiz ---------- */
+function quizPool(){return Object.keys(VOCAB).filter(k=>isA(k)==S.adult&&k!=S.topic).flatMap(k=>VOCAB[k].w)}
+let quiz=null;
+async function quizShow(){
+  const box=$('quizBox');
+  if(quiz.i>=quiz.qs.length){box.innerHTML=`<div class="dhead">Đố vui xong!</div><p class="qend">Đúng ${quiz.ok}/${quiz.qs.length} câu ${quiz.ok==quiz.qs.length?'🏆':'👍'}</p><button class="btn blue" id="qClose">Tiếp tục nói chuyện</button>`;
+    if(quiz.ok==quiz.qs.length)confetti();$('qClose').onclick=()=>{box.hidden=true;quiz=null;if(!S.hist.length)startTalk();else readyToTalk()};await speak(quiz.ok==quiz.qs.length?'Perfect score!':'Well done!');return}
+  const [w,opts]=quiz.qs[quiz.i];const kid=!S.adult&&S.kid==4;
+  box.innerHTML=`<div class="dhead">Đố vui ${quiz.i+1}/${quiz.qs.length}</div>`+(S.adult?`<button class="dphrase">🔊 ${esc(w[0])} ${w[1]}</button><p class="note">Nghĩa tiếng Việt là gì?</p>`:kid?`<button class="dphrase">🔊 Nghe từ</button><p class="note">Bấm vào hình đúng nhé!</p>`:`<button class="dphrase">🔊 ${esc(w[0])}</button><p class="note">Hình nào đúng?</p>`)+
+    `<div class="qopts ${S.adult?'txt':''}">${opts.map((o,i)=>`<button data-i="${i}">${S.adult?esc(o[2]):`<span>${o[1]}</span>`}</button>`).join('')}</div>`;
+  const say=()=>speak(S.adult?w[0]:'Where is the '+w[0]+'? '+w[0]+'!');box.querySelector('.dphrase').onclick=say;
+  box.querySelector('.qopts').onclick=async e=>{const b=e.target.closest('button');if(!b||quiz.lock)return;quiz.lock=true;const o=opts[+b.dataset.i];
+    if(o===w){b.classList.add('ok');quiz.ok++;addStar();await speak(pick(['Yes!','Correct!','You got it!'])+' '+w[0]+'!')}
+    else{b.classList.add('no');box.querySelectorAll('.qopts button')[opts.indexOf(w)].classList.add('ok');noteHard([norm(w[0])]);await speak('Oops! This is '+w[0]+'.')}
+    setTimeout(()=>{quiz.lock=false;quiz.i++;quizShow()},700)};
+  await say();
+}
+$('quizBtn').onclick=()=>{if(busy||!S.topic)return;const V=VOCAB[S.topic];if(!V)return;stopTalk();drill=null;$('drillBox').hidden=true;
+  const pool=quizPool();const qs=[...V.w].sort(()=>Math.random()-.5).slice(0,5).map(w=>{const ds=[...V.w.filter(x=>x!==w),...pool].sort(()=>Math.random()-.5).filter((x,i,a)=>x[1]!=w[1]&&x[2]!=w[2]&&a.findIndex(y=>y[1]==x[1])==i).slice(0,S.adult?3:2);return [w,[w,...ds].sort(()=>Math.random()-.5)]});
+  quiz={qs,i:0,ok:0};$('quizBox').hidden=false;quizShow()};
+/* ---------- lesson summary ---------- */
+function summary(){if(!S.topic)return;const t=ALLT.find(x=>x.id==S.topic),V=VOCAB[S.topic];
+  const d=document.createElement('div');d.className='summary';
+  d.innerHTML=`<h3>🎉 ${S.adult?'Hoàn thành tình huống':'Xong bài'}: ${esc(t.en)}</h3><div class="sumk"><div><b>${LS.stars}</b>⭐ sao</div><div><b>${LS.said}</b>câu đã nói</div><div><b>${streak()}</b>🔥 ngày liên tiếp</div></div>`+
+   (V?`<p class="note">Từ đã học</p><div class="sumw">${V.w.map(w=>`<button data-w="${esc(w[0])}">${w[1]} ${esc(w[0])}</button>`).join('')}</div>`:'')+
+   (LS.fixes.length?`<p class="note">Câu cần nhớ</p><div class="sumw">${LS.fixes.map(f=>`<button data-w="${esc(f.en)}">🔊 ${esc(f.en)}</button>`).join('')}</div>`:'')+
+   `<div class="drow"><button class="btn fun" data-act="drill">Luyện nói lại</button>${V?'<button class="btn fun" data-act="quiz">Đố vui</button>':''}<button class="btn blue" data-act="next">Bài tiếp theo</button></div>`;
+  d.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.w)return speak(b.dataset.w);
+    if(b.dataset.act=='drill')$('drillBtn').click();else if(b.dataset.act=='quiz')$('quizBtn').click();
+    else{const P2=PL().flatMap(w=>w[1]);const nx=P2.find(id=>!S.done[id])||TL()[0].id;startTopic(nx)}};
+  $('log').append(d);d.scrollIntoView({behavior:'smooth',block:'nearest'})}
 /* ---------- weekly path ---------- */
 function renderPath(){
   const PATH=PL();if(!PATH.length){$('path').hidden=true;return}$('path').hidden=false;
@@ -294,7 +358,7 @@ function renderPath(){
    <button class="btn blue go" data-id="${next}">Học tiếp: ${esc(nt.en)}</button>`;
 }
 $('path').onclick=e=>{const b=e.target.closest('[data-id]');if(b)startTopic(b.dataset.id)};
-$('back').onclick=()=>{S.topic=null;review=[];stopTalk();$('pick').hidden=false;$('talk').hidden=true;setBtns();status('Chọn một chủ đề để bắt đầu nhé!')};
+$('back').onclick=()=>{S.topic=null;review=[];drill=null;stopTalk();$('pick').hidden=false;$('talk').hidden=true;setBtns();status('Chọn một chủ đề để bắt đầu nhé!')};
 $('again').onclick=()=>S.last&&speak(S.last);
 $('slow').onclick=()=>S.last&&speak(S.last,true);
 $('typeF').onsubmit=e=>{e.preventDefault();const v=$('typeI').value;$('typeI').value='';send(v)};
@@ -384,7 +448,8 @@ function renderDash(){
   const mx=Math.max(5,...days.map(x=>x[1]));const hard=Object.entries(ST.hard).sort((a,b)=>b[1]-a[1]).slice(0,10);
   $('dash').innerHTML=`<div class="kpis"><div><b>${Math.round(d.sec/60)}</b>phút hôm nay</div><div><b>${d.said}</b>câu hôm nay</div><div><b>${ST.said}</b>câu tất cả</div><div><b>${TL().filter(t=>S.done[t.id]).length}/${TL().length}</b>${S.adult?'tình huống (Ba Mẹ)':'chủ đề đã học'}</div></div>
   <p class="note">Phút học 7 ngày qua</p><div class="bars">${days.map(x=>`<div><i style="height:${Math.round(x[1]/mx*100)}%"></i><span>${x[1]}</span><small>${x[0]}</small></div>`).join('')}</div>
-  <p class="note">Từ bé còn khó (bấm để nghe)</p><div class="hard">${hard.length?hard.map(h=>`<button data-w="${esc(h[0])}">${esc(h[0])} <small>${h[1]}</small></button>`).join(''):'<span class="note">Chưa có, bé nói tốt lắm!</span>'}</div>`;
+  <p class="note">Từ bé còn khó (bấm để nghe)</p><div class="hard">${hard.length?hard.map(h=>`<button data-w="${esc(h[0])}">${esc(h[0])} <small>${h[1]}</small></button>`).join(''):'<span class="note">Chưa có, bé nói tốt lắm!</span>'}</div>
+  <p class="note">Sổ câu đã sửa (bấm để nghe câu đúng)</p><div class="fixbook">${(ST.fixes||[]).length?ST.fixes.slice(0,12).map(f=>`<button data-w="${esc(f.en)}"><s>${esc(f.said)}</s> → <b>${esc(f.en)}</b>${f.vi?`<small>${esc(f.vi)}</small>`:''}</button>`).join(''):'<span class="note">Chưa có câu nào cần sửa.</span>'}</div>`;
 }
 $('dash').onclick=e=>{const b=e.target.closest('[data-w]');if(b)speak(b.dataset.w)};
 $('parentBox').addEventListener('toggle',renderDash);

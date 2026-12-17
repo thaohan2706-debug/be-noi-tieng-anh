@@ -7,6 +7,7 @@ Mini app luyện nói tiếng Anh cho bé 4 và 7 tuổi (hoặc hai anh em cùn
 - Chế độ **Ba Mẹ**: 22 tình huống nhập vai cho người sắp định cư Mỹ (sân bay, ngân hàng, thuê nhà, bác sĩ, phỏng vấn xin việc, đi làm...).
 - Tự nhận ra câu sai thường gặp và gợi ý câu đúng kèm giải thích tiếng Việt.
 - Thêm vào màn hình điện thoại như một app (icon Bắp Bơ).
+- Mục tiêu mỗi ngày, chuỗi ngày học, luyện nói theo câu mẫu có chấm điểm, đố vui sau bài, bảng tổng kết và sổ câu đã sửa.
 
 Chạy: mở `index.html` qua một web server tĩnh, hoặc dùng GitHub Pages.
 
