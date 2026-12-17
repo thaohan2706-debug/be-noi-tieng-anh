@@ -54,16 +54,16 @@ function check(said,targets){
 }
 function noteHard(miss){for(const m of miss){ST.hard[m]=(ST.hard[m]||0)+1}saveST()}
 /* ---------- pals ---------- */
-const P=()=>PALS[S.pal];
-function renderPals(){$('pals').innerHTML=Object.entries(PALS).map(([k,p])=>`<button data-k="${k}" aria-pressed="${k==S.pal}"><svg viewBox="-10 -45 320 330">${drawPal(p)}</svg>${p.vi}</button>`).join('')}
-function setPal(k){S.pal=k;try{localStorage.setItem('kidsEnPal',k)}catch(e){}$('owl').innerHTML=drawPal(P());$('owl').setAttribute('aria-label',P().vi);renderPals()}
-$('pals').onclick=e=>{const b=e.target.closest('button');if(!b)return;setPal(b.dataset.k);owlDo('joy');speak(`${P().snd}! Hi! I am ${P().name}, a little ${P().kind}. Let's talk!`)};
+const P=()=>PALS[S.pal],PV=()=>S.adult?'Trợ lý '+P().name:P().vi,U=(k,a)=>S.adult?a:k;
+function renderPals(){$('pals').innerHTML=Object.entries(PALS).map(([k,p])=>`<button data-k="${k}" aria-pressed="${k==S.pal}"><svg viewBox="-10 -45 320 330">${drawPal(p)}</svg>${S.adult?p.name:p.vi}</button>`).join('')}
+function setPal(k){S.pal=k;try{localStorage.setItem('kidsEnPal',k)}catch(e){}$('owl').innerHTML=drawPal(P());$('owl').setAttribute('aria-label',PV());renderPals()}
+$('pals').onclick=e=>{const b=e.target.closest('button');if(!b)return;setPal(b.dataset.k);owlDo('joy');speak(S.adult?`Hi! I am ${P().name}, your English coach. Let's practice!`:`${P().snd}! Hi! I am ${P().name}, a little ${P().kind}. Let's talk!`)};
 setPal(S.pal);
 /* ---------- topics, stars ---------- */
 function renderTopics(){$('topics').innerHTML=TL().map(t=>`<button class="topic" data-id="${t.id}" style="background:${t.c}"><b>${esc(t.en)}</b><span>${esc(t.vi)}</span>${S.done[t.id]?'<em>Đã học</em>':''}</button>`).join('')}
 renderTopics();
-const LEVELS=[[0,'Cú con'],[10,'Cú tập bay'],[30,'Cú thông thái'],[60,'Cú siêu sao'],[100,'Vua cú']];
-function renderStars(pop){$('starN').textContent=S.stars;$('level').textContent=LEVELS.filter(l=>S.stars>=l[0]).pop()[1];
+const LEVELS=[[0,'Cú con'],[10,'Cú tập bay'],[30,'Cú thông thái'],[60,'Cú siêu sao'],[100,'Vua cú']],ALEVELS=[[0,'Mới bắt đầu'],[10,'Đang tiến bộ'],[30,'Tự tin giao tiếp'],[60,'Nói lưu loát'],[100,'Như người bản xứ']];
+function renderStars(pop){$('starN').textContent=S.stars;$('level').textContent=(S.adult?ALEVELS:LEVELS).filter(l=>S.stars>=l[0]).pop()[1];
   try{localStorage.setItem('kidsEnStars',S.stars)}catch(e){}
   if(pop){$('starN').parentNode.classList.remove('pop');void $('starN').offsetWidth;$('starN').parentNode.classList.add('pop');confetti()}}
 renderStars();
@@ -72,7 +72,7 @@ function dots(){const L=OFF[S.topic]?.length||5;const n=Math.min(L,S.hist.filter
 
 /* ---------- kids ---------- */
 function setKid(k){const was=S.adult;S.adult=k=='p';S.duo=k=='d';if(S.adult)S.kid=7;else if(!S.duo)S.kid=k;
-  $('k4').setAttribute('aria-pressed',k==4);$('k7').setAttribute('aria-pressed',k==7);$('kd').setAttribute('aria-pressed',S.duo);$('kp').setAttribute('aria-pressed',S.adult);document.body.classList.toggle('adult',S.adult);$('typeI').placeholder=S.adult?'Hoặc gõ câu trả lời của bạn':'Hoặc gõ câu trả lời của bé';
+  $('k4').setAttribute('aria-pressed',k==4);$('k7').setAttribute('aria-pressed',k==7);$('kd').setAttribute('aria-pressed',S.duo);$('kp').setAttribute('aria-pressed',S.adult);document.body.classList.toggle('adult',S.adult);$('chant').textContent=U('Đọc vè','Đọc câu mẫu');$('appTitle').textContent=U('Bé nói tiếng Anh','Tiếng Anh cho Ba Mẹ');$('seeYou').textContent=U('Thấy bé rồi nè!','Đã thấy bạn rồi!');$('foot').textContent=U('Bạn học là bạn vui vẻ, bố mẹ nên ngồi cạnh bé khi học nhé.','Mỗi ngày luyện 15 phút, sang Mỹ tự tin giao tiếp nhé!');$('owl').setAttribute('aria-label',PV());renderStars();renderPals();$('typeI').placeholder=S.adult?'Hoặc gõ câu trả lời của bạn':'Hoặc gõ câu trả lời của bé';
   $('duoSet').hidden=!S.duo;$('turn').hidden=!S.duo;document.body.classList.toggle('little',!S.duo&&!S.adult&&S.kid==4);try{localStorage.setItem('kidsEnKid',String(k))}catch(e){}
   if(was!=S.adult){renderTopics();renderPath();renderDash()}}
 $('k4').onclick=()=>setKid(4);$('k7').onclick=()=>setKid(7);$('kd').onclick=()=>setKid('d');$('kp').onclick=()=>setKid('p');
@@ -86,7 +86,7 @@ $('tO').onclick=()=>setWho('o');$('tY').onclick=()=>setWho('y');
 function addMsg(who,text,vi,img){
   const d=document.createElement('div');d.className='msg '+who+(who=='me'&&S.duo&&S.who=='o'?' o':'');
   if(who=='me'&&S.duo){const n=document.createElement('b');n.textContent=nm(S.who);d.append(n)}
-  if(img){const i=document.createElement('img');i.src=img;i.alt='Ảnh bé cho bạn học xem';d.append(i)}
+  if(img){const i=document.createElement('img');i.src=img;i.alt=U('Ảnh bé cho bạn học xem','Ảnh bạn chụp');d.append(i)}
   if(text){const p=document.createElement('div');p.textContent=text;d.append(p)}
   if(vi){const s=document.createElement('small');s.textContent=vi;d.append(s)}
   if(who=='ai'&&text&&S.topic&&VOCAB[S.topic]){const n=norm(text);const pics=VOCAB[S.topic].w.filter(w=>new RegExp('\\b'+w[0]+'s?\\b').test(n));
@@ -190,9 +190,9 @@ async function callApi(text,images){
 let aiOff=false;
 const hasAI=()=>!aiOff&&(!!sample||!!apiKey||!!AI_PROXY);
 async function ask(extra,images){
-  if(!hasAI()){busy=true;setBtns();status('Đang gọi '+P().vi+'...');await READY;busy=false}
+  if(!hasAI()){busy=true;setBtns();status('Đang gọi '+PV()+'...');await READY;busy=false}
   if(!hasAI())return offTurn(!!extra&&S.hist.length==0);
-  busy=true;setBtns();$('owl').classList.add('think');status(P().vi+' đang nghĩ... hừm hừm');
+  busy=true;setBtns();$('owl').classList.add('think');status(PV()+' đang nghĩ... hừm hừm');
   try{
     const p=prompt(extra);
     const r=sample?await sample.json(p,{cache:false,modelTier:'quick',...(images?{images}:{})}):await callApi(p,images);
@@ -204,14 +204,14 @@ async function ask(extra,images){
     if(r.star&&S.hist.length>1)addStar();else if(r.trick&&TRICKS.some(t=>t.c==r.trick))owlDo(r.trick);
     let fixed=false;if(r.fix&&r.fix.en&&lastMe&&!lastMe.querySelector('.fix'))fixed=showFix(lastMe,r.fix);
     addMsg('ai',r.say,r.vi);showSay(r.suggest);dots();
-    busy=false;setBtns();status(r.star&&S.hist.length>2?'Giỏi quá! +1 sao':P().vi+' đang nói...');
+    busy=false;setBtns();status(r.star&&S.hist.length>2?'Giỏi quá! +1 sao':PV()+' đang nói...');
     if(fixed){await speak(r.fix.en);await new Promise(z=>setTimeout(z,300))}await speak(r.say);
     readyToTalk();
   }catch(e){
     busy=false;setBtns();$('owl').classList.remove('think');
-    if(e&&e.code=='bad_key'){status('Khoá API không đúng, '+P().vi+' dùng bài có sẵn nhé.');apiKey='';return offTurn(S.hist.length==0)}
-    if(!sample&&!images){aiOff=true;status('AI đang nghỉ, '+P().vi+' dùng bài soạn sẵn nhé.');if(!S.hist.length||S.hist[S.hist.length-1].r=='me')return offTurn(S.hist.filter(h=>h.r=='ai').length==0);return}
-    status(e&&e.code=='rate_limited'?P().vi+' hơi mệt, đợi chút rồi thử lại nhé.':e&&e.code=='not_granted'?'Cần cho phép AI để '+P().vi+' trò chuyện.':'Có lỗi nhỏ, bấm gửi lại nhé.');
+    if(e&&e.code=='bad_key'){status('Khoá API không đúng, '+PV()+' dùng bài có sẵn nhé.');apiKey='';return offTurn(S.hist.length==0)}
+    if(!sample&&!images){aiOff=true;status('AI đang nghỉ, '+PV()+' dùng bài soạn sẵn nhé.');if(!S.hist.length||S.hist[S.hist.length-1].r=='me')return offTurn(S.hist.filter(h=>h.r=='ai').length==0);return}
+    status(e&&e.code=='rate_limited'?PV()+' hơi mệt, đợi chút rồi thử lại nhé.':e&&e.code=='not_granted'?'Cần cho phép AI để '+PV()+' trò chuyện.':'Có lỗi nhỏ, bấm gửi lại nhé.');
   }
 }
 function readyToTalk(){status(S.duo?'Đến lượt '+nm(S.who)+'! Bấm nút hồng rồi nói nhé.':(dict||sr)?'Bấm nút hồng rồi nói nhé!':'Bấm câu gợi ý hoặc gõ câu trả lời.')}
@@ -226,7 +226,7 @@ async function offTurn(first){
   if(S.duo){if(!first)setWho(S.who=='o'?'y':'o');say=nm(S.who)+', '+(/^I\b/.test(say)?say:say[0].toLowerCase()+say.slice(1));vi=nm(S.who)+' ơi, '+vi[0].toLowerCase()+vi.slice(1)}
   const full=pre+say;
   S.hist.push({r:'ai',t:full});S.last=full;addMsg('ai',full,preVi+vi);showSay(sug);dots();setBtns();
-  if(first)status(P().vi+' đang nói theo bài có sẵn.');
+  if(first)status(PV()+' đang nói theo bài có sẵn.');
   await speak(full);readyToTalk();
 }
 function finishTopic(){if(!LS.sum){LS.sum=1;setTimeout(summary,400)}S.done[S.topic]=1;try{localStorage.setItem('kidsEnDone',JSON.stringify(S.done))}catch(e){};renderTopics();renderPath();renderDash()}
@@ -283,7 +283,7 @@ function startTopic(id){
 }
 $('topics').onclick=e=>{const b=e.target.closest('.topic');if(b)startTopic(b.dataset.id)};
 $('words').onclick=e=>{const b=e.target.closest('button');if(!b)return;const w=VOCAB[S.topic].w[+b.dataset.i];owlDo('joy');status(w[0]+' = '+w[2]);speak(w[0])};
-$('chant').onclick=async()=>{const V=VOCAB[S.topic];if(!V||busy)return;busy=true;setBtns();status('Cùng đọc vè nào! Vỗ tay theo nhé!');
+$('chant').onclick=async()=>{const V=VOCAB[S.topic];if(!V||busy)return;busy=true;setBtns();status(U('Cùng đọc vè nào! Vỗ tay theo nhé!','Cùng đọc to các câu mẫu nhé!'));
   for(const l of V.chant){owlDo(pick(['wobble','joy']));await speak(l)}busy=false;setBtns();bubble('Yay! Clap clap clap!');readyToTalk()};
 /* ---------- daily goal and streak ---------- */
 const dkey=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
@@ -362,17 +362,17 @@ $('back').onclick=()=>{S.topic=null;review=[];drill=null;stopTalk();$('pick').hi
 $('again').onclick=()=>S.last&&speak(S.last);
 $('slow').onclick=()=>S.last&&speak(S.last,true);
 $('typeF').onsubmit=e=>{e.preventDefault();const v=$('typeI').value;$('typeI').value='';send(v)};
-$('saveKey').onclick=()=>{const v=$('apiKey').value.trim();if(v&&!v.startsWith('•')){apiKey=v;try{localStorage.setItem('kidsEnKey',v)}catch(e){}$('apiKey').value='••••••••';$('keyNote').textContent='Đã lưu. '+P().vi+' sẽ trò chuyện bằng AI.'}
-  else if(!v){apiKey='';try{localStorage.removeItem('kidsEnKey')}catch(e){}$('keyNote').textContent='Đã xoá khoá. '+P().vi+' dùng bài có sẵn.'}setBtns()};
+$('saveKey').onclick=()=>{const v=$('apiKey').value.trim();if(v&&!v.startsWith('•')){apiKey=v;try{localStorage.setItem('kidsEnKey',v)}catch(e){}$('apiKey').value='••••••••';$('keyNote').textContent='Đã lưu. '+PV()+' sẽ trò chuyện bằng AI.'}
+  else if(!v){apiKey='';try{localStorage.removeItem('kidsEnKey')}catch(e){}$('keyNote').textContent='Đã xoá khoá. '+PV()+' dùng bài có sẵn.'}setBtns()};
 
 /* ---------- listening ---------- */
 function flush(){const t=(heard+' '+part).trim();heard='';part='';if(t)send(t,true)}
-function setListen(on){listening=on;$('mic').classList.toggle('on',on);$('stage').classList.toggle('listening',on);if(on)status(P().vi+' đang nghe... nói đi con!')}
+function setListen(on){listening=on;$('mic').classList.toggle('on',on);$('stage').classList.toggle('listening',on);if(on)status(PV()+U(' đang nghe... nói đi con!',' đang nghe... mời bạn nói!'))}
 $('mic').onclick=()=>{
   if(dict){
     if(listening){dict.stop().catch(()=>{}).then(()=>setTimeout(flush,150));return}
     stopTalk();heard='';part='';
-    dict.start().catch(e=>status(e&&e.code=='not_granted'?'Micro chưa được cho phép. Bé gõ hoặc bấm câu gợi ý nhé.':'Chưa bật được micro, thử lại nhé.'));return;
+    dict.start().catch(e=>status(e&&e.code=='not_granted'?'Micro chưa được cho phép. '+U('Bé','Bạn')+' gõ hoặc bấm câu gợi ý nhé.':'Chưa bật được micro, thử lại nhé.'));return;
   }
   if(sr){
     if(listening){try{sr.stop()}catch(e){}return}
@@ -384,8 +384,8 @@ function setupSR(){
   if(!SR)return;
   sr=new SR();sr.lang='en-US';sr.interimResults=true;sr.continuous=false;sr.maxAlternatives=1;
   sr.onstart=()=>setListen(true);
-  sr.onresult=e=>{let f='',p='';for(const r of e.results)(r.isFinal?(f+=r[0].transcript+' '):(p+=r[0].transcript));heard=f.trim();part=p;status('Bé nói: '+(heard+' '+part).trim())};
-  sr.onerror=e=>{if(e.error=='not-allowed')status('Micro chưa được cho phép. Bấm biểu tượng ổ khoá trên thanh địa chỉ để cho phép nhé.');else if(e.error=='no-speech')status(P().vi+' chưa nghe thấy gì, bấm lại và nói to hơn nhé!')};
+  sr.onresult=e=>{let f='',p='';for(const r of e.results)(r.isFinal?(f+=r[0].transcript+' '):(p+=r[0].transcript));heard=f.trim();part=p;status(U('Bé','Bạn')+' nói: '+(heard+' '+part).trim())};
+  sr.onerror=e=>{if(e.error=='not-allowed')status('Micro chưa được cho phép. Bấm biểu tượng ổ khoá trên thanh địa chỉ để cho phép nhé.');else if(e.error=='no-speech')status(PV()+' chưa nghe thấy gì, bấm lại và nói to hơn nhé!')};
   sr.onend=()=>{setListen(false);setTimeout(flush,100)};
 }
 
@@ -396,7 +396,7 @@ $('camOn').onclick=async()=>{
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:640,height:480},audio:false});
     $('video').srcObject=stream;$('camBox').hidden=false;$('camOn').textContent='Tắt camera';$('snap').hidden=!hasAI();
     owlDo('joy');speak(pick(['Peekaboo! I see you!','Hello there! I can see you! Wave to me!','Wow! Nice smile!']));
-  }catch(e){$('camOn').hidden=true;$('snap').hidden=!hasAI();$('capNote').textContent='Không mở được webcam ở đây. Bé vẫn có thể chụp ảnh đồ vật cho '+P().vi+' xem.'}
+  }catch(e){$('camOn').hidden=true;$('snap').hidden=!hasAI();$('capNote').textContent='Không mở được webcam ở đây. '+U('Bé','Bạn')+' vẫn có thể chụp ảnh đồ vật cho '+PV()+' xem.'}
 };
 $('snap').onclick=async()=>{
   if(stream){const v=$('video'),c=document.createElement('canvas');const k=Math.min(1,900/Math.max(v.videoWidth,v.videoHeight));c.width=v.videoWidth*k;c.height=v.videoHeight*k;c.getContext('2d').drawImage(v,0,0,c.width,c.height);
@@ -422,7 +422,7 @@ $('huntBtn').onclick=async()=>{
   if(locked())return;hunt=pick(HUNTS);
   if(!S.topic){S.topic='play';$('tTitle').textContent='Treasure hunt';$('log').innerHTML='';$('words').innerHTML='';$('chant').hidden=true;$('pick').hidden=true;$('talk').hidden=false;S.hist=[]}
   const line=`Treasure hunt! Can you find ${hunt[0]}? Go, go, go!`;S.last=line;addMsg('ai',line,'Trò chơi tìm kho báu! Con tìm '+hunt[1]+' nhé!');showSay([]);
-  $('found').hidden=false;$('found').textContent=stream&&hasAI()?'Cho '+P().vi+' xem qua camera':'Tìm thấy rồi!';owlDo('flapfly');setBtns();await speak(line);
+  $('found').hidden=false;$('found').textContent=stream&&hasAI()?'Cho '+PV()+' xem qua camera':'Tìm thấy rồi!';owlDo('flapfly');setBtns();await speak(line);
   status(stream&&hasAI()?'Tìm được rồi thì giơ lên camera và bấm nút xanh nhé!':'Tìm được rồi thì bấm "Tìm thấy rồi!" nhé.');
 };
 $('found').onclick=async()=>{if(!hunt)return;
@@ -448,7 +448,7 @@ function renderDash(){
   const mx=Math.max(5,...days.map(x=>x[1]));const hard=Object.entries(ST.hard).sort((a,b)=>b[1]-a[1]).slice(0,10);
   $('dash').innerHTML=`<div class="kpis"><div><b>${Math.round(d.sec/60)}</b>phút hôm nay</div><div><b>${d.said}</b>câu hôm nay</div><div><b>${ST.said}</b>câu tất cả</div><div><b>${TL().filter(t=>S.done[t.id]).length}/${TL().length}</b>${S.adult?'tình huống (Ba Mẹ)':'chủ đề đã học'}</div></div>
   <p class="note">Phút học 7 ngày qua</p><div class="bars">${days.map(x=>`<div><i style="height:${Math.round(x[1]/mx*100)}%"></i><span>${x[1]}</span><small>${x[0]}</small></div>`).join('')}</div>
-  <p class="note">Từ bé còn khó (bấm để nghe)</p><div class="hard">${hard.length?hard.map(h=>`<button data-w="${esc(h[0])}">${esc(h[0])} <small>${h[1]}</small></button>`).join(''):'<span class="note">Chưa có, bé nói tốt lắm!</span>'}</div>
+  <p class="note">Từ ${U('bé','bạn')} còn khó (bấm để nghe)</p><div class="hard">${hard.length?hard.map(h=>`<button data-w="${esc(h[0])}">${esc(h[0])} <small>${h[1]}</small></button>`).join(''):`<span class="note">Chưa có, ${U('bé','bạn')} nói tốt lắm!</span>`}</div>
   <p class="note">Sổ câu đã sửa (bấm để nghe câu đúng)</p><div class="fixbook">${(ST.fixes||[]).length?ST.fixes.slice(0,12).map(f=>`<button data-w="${esc(f.en)}"><s>${esc(f.said)}</s> → <b>${esc(f.en)}</b>${f.vi?`<small>${esc(f.vi)}</small>`:''}</button>`).join(''):'<span class="note">Chưa có câu nào cần sửa.</span>'}</div>`;
 }
 $('dash').onclick=e=>{const b=e.target.closest('[data-w]');if(b)speak(b.dataset.w)};
@@ -477,7 +477,7 @@ const READY=(async()=>{
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||inClaude){$('camOn').hidden=true}
   $('snap').hidden=!hasAI()||(!$('camOn').hidden&&!stream);
   $('aiNote').textContent=sample?'Đang dùng AI của claude.ai.':AI_PROXY?'Đang dùng AI qua máy chủ riêng của gia đình.':apiKey?'Đang dùng AI bằng khoá đã lưu trên máy này.':'Chưa có AI: bạn học nói theo bài soạn sẵn.';
-  if(!dict&&!sr)$('capNote').textContent='Trình duyệt này chưa nghe được giọng bé. Dùng Chrome hoặc Edge để bé nói nhé, ở đây bé bấm câu gợi ý.';
+  if(!dict&&!sr)$('capNote').textContent='Trình duyệt này chưa nghe được giọng nói. Dùng Chrome hoặc Edge để nói nhé, ở đây hãy bấm câu gợi ý.';
   setBtns();
 })();
 setBtns();
