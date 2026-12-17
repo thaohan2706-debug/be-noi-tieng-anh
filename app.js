@@ -1,5 +1,5 @@
 {
-const TOPICS=window.TOPICS,OFF=window.OFF,PALS=window.PALS;
+const TOPICS=window.TOPICS,OFF=window.OFF,PALS=window.PALS,VOCAB=window.VOCAB||{},PATH=window.PATH||[],HUNTS=window.HUNTS||[],AI_PROXY=(window.AI_PROXY||'').replace(/\/$/,'');
 const KID={
  4:{rate:.8,rules:'The child is 4 years old, a total beginner. Use 3 to 6 word sentences, only very common words, one simple question at a time (often yes/no or a choice: "Is it red or blue?"). Accept one-word answers and model the full sentence back ("Yes! I like milk!"). Lots of praise.'},
  7:{rate:.9,rules:'The child is 7 years old, an early learner. Use short sentences up to 10 words, simple present and "can/like/want". Ask open questions (what, where, who, why) and gently encourage full sentences. If the child makes a mistake, recast it correctly once in a kind way, never say "wrong".'}
@@ -29,10 +29,28 @@ const status=t=>$('status').textContent=t;
 const bubble=t=>$('bubble').textContent=t;
 let S={pal:'owl',kid:4,duo:false,who:'y',topic:null,hist:[],stars:0,last:null,done:{}};
 try{S.pal=localStorage.getItem('kidsEnPal')||'owl';if(!PALS[S.pal])S.pal='owl';S.stars=+localStorage.getItem('kidsEnStars')||0;S.done=JSON.parse(localStorage.getItem('kidsEnDone')||'{}')}catch(e){}
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let ST={days:{},said:0,hard:{},limit:15,unlockDay:''};
+try{Object.assign(ST,JSON.parse(localStorage.getItem('kidsEnStats')||'{}'))}catch(e){}
+const saveST=()=>{try{localStorage.setItem('kidsEnStats',JSON.stringify(ST))}catch(e){}};
+const dayST=()=>ST.days[today()]||(ST.days[today()]={sec:0,said:0});
+let retry=0,review=[],hunt=null;
 let sample=null,tts=null,dict=null,sr=null,busy=false,listening=false,heard='',part='',step=0,stream=null,apiKey='';
 try{apiKey=localStorage.getItem('kidsEnKey')||''}catch(e){}
 $('apiKey').value=apiKey?'••••••••':'';
 
+/* ---------- speaking check ---------- */
+const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
+const SKIP=new Set(['a','an','the','is','am','are','i','it','my','to','and','of','you','yes','no']);
+function check(said,targets){
+  const w=new Set(norm(said).split(' '));let best={s:0,t:'',miss:[]};
+  for(const t of targets||[]){const tw=norm(t).split(' ').filter(Boolean);if(!tw.length)continue;
+    const key=tw.filter(x=>!SKIP.has(x));const use=key.length?key:tw;
+    const miss=use.filter(x=>!w.has(x)&&!w.has(x.replace(/s$/,''))&&!w.has(x+'s'));
+    const s=1-miss.length/use.length;if(s>best.s||!best.t)best={s,t,miss}}
+  return best;
+}
+function noteHard(miss){for(const m of miss){ST.hard[m]=(ST.hard[m]||0)+1}saveST()}
 /* ---------- pals ---------- */
 const P=()=>PALS[S.pal];
 function renderPals(){$('pals').innerHTML=Object.entries(PALS).map(([k,p])=>`<button data-k="${k}" aria-pressed="${k==S.pal}"><svg viewBox="-10 -45 320 330">${drawPal(p)}</svg>${p.vi}</button>`).join('')}
@@ -53,8 +71,9 @@ function dots(){const L=OFF[S.topic]?.length||5;const n=Math.min(L,S.hist.filter
 /* ---------- kids ---------- */
 function setKid(k){S.duo=k=='d';if(!S.duo)S.kid=k;
   $('k4').setAttribute('aria-pressed',k==4);$('k7').setAttribute('aria-pressed',k==7);$('kd').setAttribute('aria-pressed',S.duo);
-  $('duoSet').hidden=!S.duo;$('turn').hidden=!S.duo}
+  $('duoSet').hidden=!S.duo;$('turn').hidden=!S.duo;document.body.classList.toggle('little',!S.duo&&S.kid==4);try{localStorage.setItem('kidsEnKid',String(k))}catch(e){}}
 $('k4').onclick=()=>setKid(4);$('k7').onclick=()=>setKid(7);$('kd').onclick=()=>setKid('d');
+try{const k=localStorage.getItem('kidsEnKid');if(k)setTimeout(()=>setKid(k=='d'?'d':+k),0);else document.body.classList.add('little')}catch(e){}
 const nm=w=>(($(w=='o'?'nO':'nY').value||'').trim()||(w=='o'?'Anh':'Em'));
 function setWho(w){S.who=w;if(S.duo)S.kid=w=='o'?7:4;$('tO').textContent=nm('o');$('tY').textContent=nm('y');
   $('tO').setAttribute('aria-pressed',w=='o');$('tY').setAttribute('aria-pressed',w=='y')}
@@ -67,9 +86,14 @@ function addMsg(who,text,vi,img){
   if(img){const i=document.createElement('img');i.src=img;i.alt='Ảnh bé cho bạn học xem';d.append(i)}
   if(text){const p=document.createElement('div');p.textContent=text;d.append(p)}
   if(vi){const s=document.createElement('small');s.textContent=vi;d.append(s)}
-  $('log').append(d);$('log').scrollTop=1e6;
+  if(who=='ai'&&text&&S.topic&&VOCAB[S.topic]){const n=norm(text);const pics=VOCAB[S.topic].w.filter(w=>new RegExp('\\b'+w[0]+'s?\\b').test(n));
+    if(pics.length){const s=document.createElement('span');s.className='pics';s.textContent=pics.map(w=>w[1]).join(' ');d.append(s)}}
+  $('log').append(d);$('log').scrollTop=1e6;return d;
 }
-function showSay(list){$('say').innerHTML=(list&&list.length?'<p>Bé có thể nói (bấm để gửi):</p>':'')+(list||[]).map(s=>`<button data-s="${esc(s)}">${esc(s)}</button>`).join('')}
+function feedback(d,c,ok){const f=document.createElement('span');f.className='fb '+(ok?'ok':'try');
+  if(ok)f.textContent='Nói rõ lắm!';else{f.append('Luyện thêm: ');for(const w of norm(c.t).split(' ')){const m=document.createElement(c.miss.includes(w)?'mark':'span');m.textContent=w+' ';f.append(m)}}
+  d.append(f)}
+function showSay(list){S.sug=list||[];$('say').innerHTML=(list&&list.length?'<p>Bé có thể nói (bấm để gửi):</p>':'')+(list||[]).map(s=>`<button data-s="${esc(s)}">${esc(s)}</button>`).join('')}
 $('say').onclick=e=>{const b=e.target.closest('button');if(b&&!busy)send(b.dataset.s)};
 
 /* ---------- owl ---------- */
@@ -109,6 +133,10 @@ ${convo}
 Reply with JSON only, no other text: {"say": "what ${P().name} says next, max 2 short sentences", "vi": "Vietnamese meaning of say, for the parent", "suggest": ["2 or 3 very short English answers the child could say next"], "star": true if the child's last answer was a good English try else false, "trick": one of "spin","wobble","flapfly","hatfly","joy" or "" for a funny owl move that fits${S.duo?', "to": "o" or "y"':''}}`;
 }
 async function callApi(text,images){
+  if(AI_PROXY){const imgs=[];for(const b of images||[]){const d=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});imgs.push(d.split(',')[1])}
+    const r=await fetch(AI_PROXY,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text,images:imgs})});
+    if(!r.ok)throw {code:r.status==429?'rate_limited':'http'};const j=await r.json();if(j.error)throw {code:j.error};
+    const txt=j.text||'';return JSON.parse(txt.slice(txt.indexOf('{'),txt.lastIndexOf('}')+1))}
   const content=[];
   for(const b of images||[]){const d=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:d.split(',')[1]}})}
   content.push({type:'text',text});
@@ -119,15 +147,17 @@ async function callApi(text,images){
   const txt=(j.content||[]).filter(c=>c.type=='text').map(c=>c.text).join('');
   return JSON.parse(txt.slice(txt.indexOf('{'),txt.lastIndexOf('}')+1));
 }
-const hasAI=()=>!!sample||!!apiKey;
+const hasAI=()=>!!sample||!!apiKey||!!AI_PROXY;
 async function ask(extra,images){
-  if(!sample&&!apiKey){busy=true;setBtns();status('Đang gọi '+P().vi+'...');await READY;busy=false}
+  if(!hasAI()){busy=true;setBtns();status('Đang gọi '+P().vi+'...');await READY;busy=false}
   if(!hasAI())return offTurn(!!extra&&S.hist.length==0);
-  busy=true;setBtns();status(P().vi+' đang nghĩ... hừm hừm');
+  busy=true;setBtns();$('owl').classList.add('think');status(P().vi+' đang nghĩ... hừm hừm');
   try{
     const p=prompt(extra);
     const r=sample?await sample.json(p,{cache:false,modelTier:'quick',...(images?{images}:{})}):await callApi(p,images);
+    $('owl').classList.remove('think');
     if(!r||!r.say)throw {message:'no reply'};
+    if(hunt&&r.star){hunt=null;$('found').hidden=true}
     S.hist.push({r:'ai',t:r.say});S.last=r.say;
     if(S.duo)setWho(r.to=='o'?'o':r.to=='y'?'y':(S.who=='o'?'y':'o'));
     if(r.star&&S.hist.length>1)addStar();else if(r.trick&&TRICKS.some(t=>t.c==r.trick))owlDo(r.trick);
@@ -136,7 +166,7 @@ async function ask(extra,images){
     await speak(r.say);
     readyToTalk();
   }catch(e){
-    busy=false;setBtns();
+    busy=false;setBtns();$('owl').classList.remove('think');
     if(e&&e.code=='bad_key'){status('Khoá API không đúng, '+P().vi+' dùng bài có sẵn nhé.');apiKey='';return offTurn(S.hist.length==0)}
     status(e&&e.code=='rate_limited'?P().vi+' hơi mệt, đợi chút rồi thử lại nhé.':e&&e.code=='not_granted'?'Cần cho phép AI để '+P().vi+' trò chuyện.':'Có lỗi nhỏ, bấm gửi lại nhé.');
   }
@@ -155,27 +185,72 @@ async function offTurn(first){
   if(first)status(P().vi+' đang nói theo bài có sẵn.');
   await speak(full);readyToTalk();
 }
-function finishTopic(){S.done[S.topic]=1;try{localStorage.setItem('kidsEnDone',JSON.stringify(S.done))}catch(e){};renderTopics()}
+function finishTopic(){S.done[S.topic]=1;try{localStorage.setItem('kidsEnDone',JSON.stringify(S.done))}catch(e){};renderTopics();renderPath();renderDash()}
 
-function send(text){
+function send(text,voice){
   text=(text||'').trim();if(!text||busy)return;
-  S.hist.push({r:'me',t:text,n:S.duo?nm(S.who):''});addMsg('me',text);showSay([]);
+  const dd=dayST();dd.said++;ST.said++;saveST();
+  if(review.length)return reviewAnswer(text,voice);
+  const d=addMsg('me',text);const c=check(text,S.sug);
+  if(voice&&S.sug&&S.sug.length){const ok=c.s>=.6;feedback(d,c,ok);if(!ok){noteHard(c.miss);
+    if(!hasAI()&&retry<1){retry++;return tryAgain(c)}}}
+  retry=0;S.hist.push({r:'me',t:text,n:S.duo?nm(S.who):''});showSay([]);
   if(hasAI()&&S.hist.filter(h=>h.r=='me').length>=8)finishTopic();
   ask();
 }
+async function tryAgain(c){
+  const line=pick(['Almost! Say it with me: ','So close! Try again: ','Oops, my ears are sleepy! One more time: '])+c.t;
+  S.last=line;addMsg('ai',line,'Gần đúng rồi! Con nói lại theo tớ nhé.');owlDo('wobble');await speak(line);readyToTalk();
+}
+/* ---------- review old words ---------- */
+function makeReview(){
+  const old=Object.keys(S.done).filter(k=>k!=S.topic&&VOCAB[k]).flatMap(k=>VOCAB[k].w);
+  const hard=old.filter(w=>ST.hard[norm(w[0])]);
+  const pool=[...hard,...old.sort(()=>Math.random()-.5)];const out=[];
+  for(const w of pool){if(out.length>=2)break;if(!out.includes(w))out.push(w)}
+  return out;
+}
+async function reviewAsk(){
+  const w=review[0];const line=pick(['Review time! What is this?','Quick! What is this?','Do you remember? What is this?']);
+  S.last=line;const d=addMsg('ai',line,'Ôn bài cũ: đây là gì nhỉ? ('+w[2]+')');const s=document.createElement('span');s.className='pics big';s.textContent=w[1];d.append(s);
+  bubble(w[1]+' ?');showSay([w[0]]);await speak(line);bubble(w[1]+' ?');readyToTalk();
+}
+async function reviewAnswer(text,voice){
+  const w=review.shift();const d=addMsg('me',text);const c=check(text,[w[0]]);const ok=!voice||c.s>=.6;
+  feedback(d,c,ok);if(ok){addStar();await speak(pick(['Yes! ','Right! ','You remember! '])+'It is '+w[0]+'!')}else{noteHard(c.miss);await speak('It is '+w[0]+'. Say: '+w[0]+'!')}
+  if(review.length)return reviewAsk();
+  showSay([]);startTalk();
+}
+function startTalk(){ask(S.duo?'Start the conversation: greet both children by name in a funny way, then ask the younger one the first easy question about the topic.':'Start the conversation: greet the child in a funny way and ask the first easy question about the topic.')}
 function setBtns(){
   const on=!!S.topic&&!busy;
   $('mic').disabled=!on||!(dict||sr);$('again').disabled=!S.last;$('slow').disabled=!S.last;$('snap').disabled=!on||!hasAI();
   $('typeI').disabled=!on;
 }
-$('topics').onclick=e=>{
-  const b=e.target.closest('.topic');if(!b)return;
-  S.topic=b.dataset.id;S.hist=[];step=0;S.last=null;$('log').innerHTML='';showSay([]);if(S.duo)setWho('y');
+function startTopic(id){
+  if(locked())return;
+  S.topic=id;S.hist=[];step=0;retry=0;S.last=null;$('log').innerHTML='';showSay([]);if(S.duo)setWho('y');
   const t=TOPICS.find(x=>x.id==S.topic);$('tTitle').textContent=t.en;dots();
+  const V=VOCAB[id];$('words').innerHTML=V?V.w.map((w,i)=>`<button data-i="${i}"><span>${w[1]}</span>${esc(w[0])}<small>${esc(w[2])}</small></button>`).join(''):'';
+  $('chant').hidden=!V;
   $('pick').hidden=true;$('talk').hidden=false;owlDo('joy');
-  ask(S.duo?'Start the conversation: greet both children by name in a funny way, then ask the younger one the first easy question about the topic.':'Start the conversation: greet the child in a funny way and ask the first easy question about the topic.');
-};
-$('back').onclick=()=>{S.topic=null;stopTalk();$('pick').hidden=false;$('talk').hidden=true;setBtns();status('Chọn một chủ đề để bắt đầu nhé!')};
+  setBtns();review=makeReview();if(review.length)reviewAsk();else startTalk();
+}
+$('topics').onclick=e=>{const b=e.target.closest('.topic');if(b)startTopic(b.dataset.id)};
+$('words').onclick=e=>{const b=e.target.closest('button');if(!b)return;const w=VOCAB[S.topic].w[+b.dataset.i];owlDo('joy');status(w[0]+' = '+w[2]);speak(w[0]+'! '+w[0]+'!')};
+$('chant').onclick=async()=>{const V=VOCAB[S.topic];if(!V||busy)return;busy=true;setBtns();status('Cùng đọc vè nào! Vỗ tay theo nhé!');
+  for(const l of V.chant){owlDo(pick(['wobble','joy']));await speak(l)}busy=false;setBtns();bubble('Yay! Clap clap clap!');readyToTalk()};
+/* ---------- weekly path ---------- */
+function renderPath(){
+  if(!PATH.length){$('path').hidden=true;return}
+  let wi=PATH.findIndex(w=>w[1].some(id=>!S.done[id]));if(wi<0)wi=PATH.length-1;
+  const [title,ids]=PATH[wi];const next=ids.find(id=>!S.done[id])||ids[0];const nt=TOPICS.find(t=>t.id==next);
+  $('path').innerHTML=`<div class="pathhead"><b>${esc(title)}</b><span>${ids.filter(i=>S.done[i]).length}/${ids.length} chủ đề</span></div>
+   <div class="pathrow">${ids.map(id=>{const t=TOPICS.find(x=>x.id==id);return `<button class="chip ${S.done[id]?'done':''}" data-id="${id}">${S.done[id]?'✓ ':''}${esc(t.en)}</button>`}).join('')}</div>
+   <button class="btn blue go" data-id="${next}">Học tiếp: ${esc(nt.en)}</button>`;
+}
+$('path').onclick=e=>{const b=e.target.closest('[data-id]');if(b)startTopic(b.dataset.id)};
+$('back').onclick=()=>{S.topic=null;review=[];stopTalk();$('pick').hidden=false;$('talk').hidden=true;setBtns();status('Chọn một chủ đề để bắt đầu nhé!')};
 $('again').onclick=()=>S.last&&speak(S.last);
 $('slow').onclick=()=>S.last&&speak(S.last,true);
 $('typeF').onsubmit=e=>{e.preventDefault();const v=$('typeI').value;$('typeI').value='';send(v)};
@@ -183,7 +258,7 @@ $('saveKey').onclick=()=>{const v=$('apiKey').value.trim();if(v&&!v.startsWith('
   else if(!v){apiKey='';try{localStorage.removeItem('kidsEnKey')}catch(e){}$('keyNote').textContent='Đã xoá khoá. '+P().vi+' dùng bài có sẵn.'}setBtns()};
 
 /* ---------- listening ---------- */
-function flush(){const t=(heard+' '+part).trim();heard='';part='';if(t)send(t)}
+function flush(){const t=(heard+' '+part).trim();heard='';part='';if(t)send(t,true)}
 function setListen(on){listening=on;$('mic').classList.toggle('on',on);$('stage').classList.toggle('listening',on);if(on)status(P().vi+' đang nghe... nói đi con!')}
 $('mic').onclick=()=>{
   if(dict){
@@ -222,7 +297,9 @@ $('snap').onclick=async()=>{
 };
 $('cam').onchange=async()=>{const f=$('cam').files[0];$('cam').value='';if(f)showThing(await shrink(f))};
 function showThing(blob){
-  if(!S.topic){status('Chọn một chủ đề trước nhé!');return}
+  if(!S.topic&&!hunt){status('Chọn một chủ đề trước nhé!');return}
+  if(hunt){S.hist.push({r:'me',t:'(shows you something on camera)',n:S.duo?nm(S.who):''});addMsg('me','','',URL.createObjectURL(blob));
+    return ask(`Treasure hunt game: you asked the child to find ${hunt[0]}. Look at the photo. If they found it, celebrate wildly with a funny sound and set star true. If not, giggle kindly, say what you see, and encourage them to keep looking (star false).`,[blob])}
   S.hist.push({r:'me',t:'(shows you something on camera)',n:S.duo?nm(S.who):''});addMsg('me','','',URL.createObjectURL(blob));
   ask('The child just showed you something on camera. Name the main thing in English simply, say something funny about it, and ask the child one easy question about it. If it is just a face, compliment their smile and ask how they feel.',[blob]);
 }
@@ -232,6 +309,44 @@ async function shrink(f){
   return await new Promise(r=>c.toBlob(b=>r(b||f),'image/jpeg',.85))}catch(e){return f}
 }
 
+/* ---------- treasure hunt ---------- */
+$('huntBtn').onclick=async()=>{
+  if(locked())return;hunt=pick(HUNTS);
+  if(!S.topic){S.topic='play';$('tTitle').textContent='Treasure hunt';$('log').innerHTML='';$('words').innerHTML='';$('chant').hidden=true;$('pick').hidden=true;$('talk').hidden=false;S.hist=[]}
+  const line=`Treasure hunt! Can you find ${hunt[0]}? Go, go, go!`;S.last=line;addMsg('ai',line,'Trò chơi tìm kho báu! Con tìm '+hunt[1]+' nhé!');showSay([]);
+  $('found').hidden=false;$('found').textContent=stream&&hasAI()?'Cho '+P().vi+' xem qua camera':'Tìm thấy rồi!';owlDo('flapfly');setBtns();await speak(line);
+  status(stream&&hasAI()?'Tìm được rồi thì giơ lên camera và bấm nút xanh nhé!':'Tìm được rồi thì bấm "Tìm thấy rồi!" nhé.');
+};
+$('found').onclick=async()=>{if(!hunt)return;
+  if(stream&&hasAI())return $('snap').click();
+  const h=hunt;hunt=null;$('found').hidden=true;addStar();const l=`${P().snd}! You found ${h[0]}! You are a super explorer!`;S.last=l;addMsg('ai',l,'Con tìm được rồi! Nhà thám hiểm siêu đẳng!');await speak(l);readyToTalk()};
+/* ---------- time limit and parent dashboard ---------- */
+function sess(){const now=Date.now();if(!ST.sess||now-ST.sess.last>3600e3)ST.sess={sec:0,last:now};return ST.sess}
+const locked=()=>!$('lock').hidden;
+let lockQ=0;
+async function timeUp(){
+  if(locked())return;stopTalk();try{sr&&sr.abort()}catch(e){}try{dict&&dict.stop()}catch(e){}
+  const a=2+Math.floor(Math.random()*8),b=2+Math.floor(Math.random()*8);lockQ=a+b;$('lockQ').textContent=`Bố mẹ: ${a} + ${b} = ?`;$('lockA').value='';
+  $('lockPal').innerHTML=drawPal(P());$('lock').hidden=false;
+  const h=new Date().getHours();await speak(h>=19?`${P().snd}! Great job today! Now it is time to rest. Good night, sweet dreams!`:`${P().snd}! Great job today! Now let's take a break. Go play and drink some water! See you later!`);
+}
+$('lockGo').onclick=()=>{if(+$('lockA').value===lockQ){sess().sec=Math.max(0,(ST.limit-10)*60);saveST();$('lock').hidden=true}else $('lockA').value=''};
+setInterval(()=>{if(!S.topic||document.hidden||locked())return;const s=sess();s.sec++;s.last=Date.now();dayST().sec++;if(s.sec%10==0)saveST();
+  if(ST.limit&&s.sec>=ST.limit*60)timeUp()},1000);
+$('limitSel').value=String(ST.limit||0);
+$('limitSel').onchange=()=>{ST.limit=+$('limitSel').value;saveST()};
+function renderDash(){
+  const d=dayST();const days=[...Array(7)].map((_,i)=>{const t=new Date();t.setDate(t.getDate()-6+i);const k=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');return [['CN','T2','T3','T4','T5','T6','T7'][t.getDay()],Math.round(((ST.days[k]||{}).sec||0)/60)]});
+  const mx=Math.max(5,...days.map(x=>x[1]));const hard=Object.entries(ST.hard).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  $('dash').innerHTML=`<div class="kpis"><div><b>${Math.round(d.sec/60)}</b>phút hôm nay</div><div><b>${d.said}</b>câu hôm nay</div><div><b>${ST.said}</b>câu tất cả</div><div><b>${Object.keys(S.done).length}/${TOPICS.length}</b>chủ đề đã học</div></div>
+  <p class="note">Phút học 7 ngày qua</p><div class="bars">${days.map(x=>`<div><i style="height:${Math.round(x[1]/mx*100)}%"></i><span>${x[1]}</span><small>${x[0]}</small></div>`).join('')}</div>
+  <p class="note">Từ bé còn khó (bấm để nghe)</p><div class="hard">${hard.length?hard.map(h=>`<button data-w="${esc(h[0])}">${esc(h[0])} <small>${h[1]}</small></button>`).join(''):'<span class="note">Chưa có, bé nói tốt lắm!</span>'}</div>`;
+}
+$('dash').onclick=e=>{const b=e.target.closest('[data-w]');if(b)speak(b.dataset.w)};
+$('parentBox').addEventListener('toggle',renderDash);
+$('resetStats').onclick=()=>{if($('resetStats').dataset.sure){ST={days:{},said:0,hard:{},limit:ST.limit};S.done={};S.stars=0;saveST();try{localStorage.setItem('kidsEnDone','{}')}catch(e){}renderStars();renderTopics();renderPath();renderDash();$('resetStats').textContent='Đã xoá';delete $('resetStats').dataset.sure}
+  else{$('resetStats').dataset.sure=1;$('resetStats').textContent='Bấm lần nữa để xoá hết'}};
+renderPath();
 /* ---------- confetti ---------- */
 function confetti(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -252,6 +367,7 @@ const READY=(async()=>{
   if(!dict)setupSR();
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||inClaude){$('camOn').hidden=true}
   $('snap').hidden=!hasAI()||(!$('camOn').hidden&&!stream);
+  $('aiNote').textContent=sample?'Đang dùng AI của claude.ai.':AI_PROXY?'Đang dùng AI qua máy chủ riêng của gia đình.':apiKey?'Đang dùng AI bằng khoá đã lưu trên máy này.':'Chưa có AI: bạn học nói theo bài soạn sẵn.';
   if(!dict&&!sr)$('capNote').textContent='Trình duyệt này chưa nghe được giọng bé. Dùng Chrome hoặc Edge để bé nói nhé, ở đây bé bấm câu gợi ý.';
   setBtns();
 })();

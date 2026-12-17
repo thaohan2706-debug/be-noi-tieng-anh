@@ -38,6 +38,7 @@
     <button class="btn" id="slow" disabled>Nói chậm</button>
     <button class="btn fun" id="trick">Làm trò</button>
     <button class="btn fun" id="joke">Chuyện cười</button>
+    <button class="btn fun" id="huntBtn">Tìm kho báu</button>
     <button class="btn blue" id="camOn">Bật camera</button>
     <button class="btn blue" id="snap" hidden>Cho bạn học xem đồ vật</button>
   </div>
@@ -48,6 +49,7 @@
 <section class="chat">
   <div id="pick">
     <div class="top"><h2>Hôm nay mình nói về gì?</h2></div>
+    <div class="path" id="path"></div>
     <div class="duo" id="duoSet" hidden>
       <label>Tên anh (7 tuổi) <input id="nO" value="Anh" maxlength="12"></label>
       <label>Tên em (4 tuổi) <input id="nY" value="Em" maxlength="12"></label>
@@ -56,18 +58,25 @@
     <div class="pals" id="pals" role="group" aria-label="Chọn bạn học"></div>
     <h3 class="sub">Chọn chủ đề</h3>
     <div class="topics" id="topics"></div>
-    <details class="parent">
-      <summary>Dành cho bố mẹ</summary>
+    <details class="parent" id="parentBox">
+      <summary>Dành cho bố mẹ: theo dõi và cài đặt</summary>
+      <div id="dash"></div>
+      <label class="lim">Giới hạn mỗi buổi học
+        <select id="limitSel"><option value="10">10 phút</option><option value="15">15 phút</option><option value="20">20 phút</option><option value="30">30 phút</option><option value="0">Không giới hạn</option></select></label>
+      <p class="note" id="aiNote"></p>
       <p>Không có AI, bạn học vẫn nói theo bài soạn sẵn cho cả 33 chủ đề. Muốn bạn học trò chuyện tự do bằng AI khi mở trang ngoài claude.ai, bố mẹ dán khoá API của Anthropic vào đây. Khoá chỉ lưu trên máy này, không gửi đi đâu khác ngoài Anthropic.</p>
       <div class="type"><input id="apiKey" type="password" placeholder="sk-ant-..." autocomplete="off"><button class="btn" id="saveKey">Lưu</button></div>
       <p class="note" id="keyNote"></p>
+      <button class="btn" id="resetStats">Xoá tiến độ học</button>
     </details>
   </div>
   <div id="talk" hidden>
-    <div class="top"><h2 id="tTitle"></h2><div class="dots" id="dots"></div><button class="btn" id="back">Đổi chủ đề</button></div>
+    <div class="top"><h2 id="tTitle"></h2><div class="dots" id="dots"></div><button class="btn fun" id="chant">Đọc vè</button><button class="btn" id="back">Đổi chủ đề</button></div>
+    <div class="words" id="words" aria-label="Từ mới"></div>
     <div class="log" id="log" aria-live="polite"></div>
     <div class="turn" id="turn" hidden>Lượt của <button id="tO"></button><button id="tY"></button></div>
     <div class="say" id="say"></div>
+    <button class="btn blue" id="found" hidden>Tìm thấy rồi!</button>
     <form class="type" id="typeF"><input id="typeI" placeholder="Hoặc gõ câu trả lời của bé" autocomplete="off"><button class="btn blue">Gửi</button></form>
   </div>
 </section>
@@ -75,7 +84,11 @@
 <p class="foot">Bạn học là bạn vui vẻ, bố mẹ nên ngồi cạnh bé khi học nhé.</p>
 </div>
 <canvas id="confetti" aria-hidden="true"></canvas>
+<div class="lock" id="lock" hidden><div class="lockcard"><svg id="lockPal" viewBox="-10 -45 320 330"></svg><h2>Hết giờ học rồi!</h2><p>Hôm nay bé giỏi lắm. Nghỉ ngơi, uống nước rồi đi chơi nhé!</p>
+<label id="lockQ" for="lockA"></label><div class="type"><input id="lockA" inputmode="numeric" autocomplete="off"><button class="btn blue" id="lockGo">Học thêm 10 phút</button></div></div></div>
+<script src="config.js"></script>
 <script src="data.js"></script>
+<script src="vocab.js"></script>
 <script src="pals.js"></script>
 <script src="app.js"></script>
 </body>
