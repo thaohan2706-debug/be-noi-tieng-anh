@@ -71,12 +71,16 @@ function addStar(){S.stars++;LS.stars++;setTimeout(checkBadges,900);renderStars(
 function dots(){const L=OFF[S.topic]?.length||5;const n=Math.min(L,S.hist.filter(h=>h.r=='me').length);$('dots').innerHTML=Array.from({length:L},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}
 
 /* ---------- kids ---------- */
-function setKid(k){const was=S.adult;S.adult=k=='p';S.duo=k=='d';if(S.adult)S.kid=7;else if(!S.duo)S.kid=k;
+function setKid(k){const was=S.adult;S.adult=k=='p';S.duo=k=='d';if(S.adult)S.kid=7;else if(!S.duo)S.kid=k;if(k==4||k==7)GRADE.setLearner(k==7?'o':'y');
   $('k4').setAttribute('aria-pressed',k==4);$('k7').setAttribute('aria-pressed',k==7);$('kd').setAttribute('aria-pressed',S.duo);$('kp').setAttribute('aria-pressed',S.adult);document.body.classList.toggle('adult',S.adult);$('chant').textContent=U('Đọc vè','Đọc câu mẫu');$('appTitle').textContent=U('Bé nói tiếng Anh','Tiếng Anh cho Ba Mẹ');$('seeYou').textContent=U('Thấy bé rồi nè!','Đã thấy bạn rồi!');$('foot').textContent=U('Bạn học là bạn vui vẻ, bố mẹ nên ngồi cạnh bé khi học nhé.','Mỗi ngày luyện 15 phút, sang Mỹ tự tin giao tiếp nhé!');$('owl').setAttribute('aria-label',PV());renderStars();renderPals();$('typeI').placeholder=S.adult?'Hoặc gõ câu trả lời của bạn':'Hoặc gõ câu trả lời của bé';
-  $('duoSet').hidden=!S.duo;$('turn').hidden=!S.duo;document.body.classList.toggle('little',!S.duo&&!S.adult&&S.kid==4);try{localStorage.setItem('kidsEnKid',String(k))}catch(e){}
+  $('duoSet').hidden=!S.duo;$('turn').hidden=!S.duo;gradeUI();try{localStorage.setItem('kidsEnKid',String(k))}catch(e){}
   if(was!=S.adult){renderTopics();renderPath();renderDash()}}
 $('k4').onclick=()=>setKid(4);$('k7').onclick=()=>setKid(7);$('kd').onclick=()=>setKid('d');$('kp').onclick=()=>setKid('p');
-try{const k=localStorage.getItem('kidsEnKid');if(k)setTimeout(()=>setKid(k=='d'||k=='p'?k:+k),0);else document.body.classList.add('little')}catch(e){}
+try{const k=localStorage.getItem('kidsEnKid');if(k)setTimeout(()=>setKid(k=='d'||k=='p'?k:+k),0);else gradeUI()}catch(e){}
+function curW(){return S.duo?S.who:(S.kid==7?'o':'y')}
+function gradeUI(){try{$('k4g').textContent=GRADE.G[GRADE.get('y')].vi;$('k7g').textContent=GRADE.G[GRADE.get('o')].vi;
+  document.body.classList.toggle('little',!S.duo&&!S.adult&&!!GRADE.G[GRADE.get(curW())].little);GRADE.paint()}catch(e){}}
+GRADE.mount(document.getElementById('gradeEn'),{rows:()=>S.duo?['o','y']:[curW()]});GRADE.on(()=>gradeUI());setTimeout(gradeUI,0);
 const nm=w=>(($(w=='o'?'nO':'nY').value||'').trim()||(w=='o'?'Bắp':'Bơ'));
 function setWho(w){S.who=w;if(S.duo)S.kid=w=='o'?7:4;$('tO').textContent=nm('o');$('tY').textContent=nm('y');
   $('tO').setAttribute('aria-pressed',w=='o');$('tY').setAttribute('aria-pressed',w=='y')}
@@ -125,7 +129,7 @@ async function speak(text,slow){
 }
 async function speak1(text,slow,show,noCancel){
   bubble(show||text);const stage=$('stage');stage.classList.add('talking');
-  const rate=slow?.7:KID[S.kid].rate;
+  const rate=slow?.7:GRADE.G[GRADE.get(curW())].rate;
   try{
     if(tts){await tts.speak(text,{voice:P().voice,rate,language:'en'})}
     else if(window.VI){await VI.en(text,rate,!noCancel)}
@@ -174,10 +178,11 @@ function showFix(d,fx){
 function prompt(extra){
   const t=ALLT.find(x=>x.id==S.topic);
   const convo=S.hist.slice(-6).map(h=>(h.r=='ai'?P().name+': ':(h.n||'Child')+': ')+h.t).join('\n')||'(start of conversation)';
-  const who=S.duo?`You are talking with TWO Vietnamese siblings at the same time: ${nm('o')} (older brother, 7) and ${nm('y')} (younger, 4).
-Older one: ${KID[7].rules.replace(/^The child is 7 years old, an early learner\. /,'')}
-Younger one: ${KID[4].rules.replace(/^The child is 4 years old, a total beginner\. /,'')}
-Always write the children's names exactly as given, with Vietnamese accents. Address ONE child by name each turn and take turns (usually switch after an answer). Sometimes ask the older one to help or show the younger one, or ask both to say a phrase together. Praise both, never compare them. Set "to" to "o" for ${nm('o')}, "y" for ${nm('y')}, and use that child's level for "say" and "suggest".`:KID[S.kid].rules;
+  const gr=w=>GRADE.G[GRADE.get(w)];
+  const who=S.duo?`You are talking with TWO Vietnamese siblings at the same time: ${nm('o')} (older brother, ${gr('o').vi}) and ${nm('y')} (younger, ${gr('y').vi}).
+Older one: ${gr('o').en}
+Younger one: ${gr('y').en}
+Always write the children's names exactly as given, with Vietnamese accents. Address ONE child by name each turn and take turns (usually switch after an answer). Sometimes ask the older one to help or show the younger one, or ask both to say a phrase together. Praise both, never compare them. Set "to" to "o" for ${nm('o')}, "y" for ${nm('y')}, and use that child's level for "say" and "suggest".`:gr(curW()).en;
   if(S.adult)return `You are ${P().name}, a friendly, patient and lightly humorous English coach for Vietnamese adults.
 ${window.ADULT_RULES}
 In this lesson you role-play: ${t.role}. Situation: ${t.goal}. Move the scene forward step by step; after about 8 turns, end the scene politely and recap 3 key phrases.
@@ -379,7 +384,7 @@ async function quizShow(){
   const box=$('quizBox');
   if(quiz.i>=quiz.qs.length){box.innerHTML=`<div class="dhead">Đố vui xong!</div><p class="qend">Đúng ${quiz.ok}/${quiz.qs.length} câu ${quiz.ok==quiz.qs.length?'🏆':'👍'}</p><button class="btn blue" id="qClose">Tiếp tục nói chuyện</button>`;
     if(quiz.ok==quiz.qs.length)confetti();$('qClose').onclick=()=>{box.hidden=true;quiz=null;if(!S.hist.length)startTalk();else readyToTalk()};await speak(quiz.ok==quiz.qs.length?'Perfect score!':'Well done!');return}
-  const [w,opts]=quiz.qs[quiz.i];const kid=!S.adult&&S.kid==4;
+  const [w,opts]=quiz.qs[quiz.i];const kid=!S.adult&&!!GRADE.G[GRADE.get(curW())].little;
   box.innerHTML=`<div class="dhead">Đố vui ${quiz.i+1}/${quiz.qs.length}</div>`+(S.adult?`<button class="dphrase">🔊 ${esc(w[0])} ${w[1]}</button><p class="note">Nghĩa tiếng Việt là gì?</p>`:kid?`<button class="dphrase">🔊 Nghe từ</button><p class="note">Bấm vào hình đúng nhé!</p>`:`<button class="dphrase">🔊 ${esc(w[0])}</button><p class="note">Hình nào đúng?</p>`)+
     `<div class="qopts ${S.adult?'txt':''}">${opts.map((o,i)=>`<button data-i="${i}">${S.adult?esc(o[2]):`<span>${o[1]}</span>`}</button>`).join('')}</div>`;
   const say=()=>speak(S.adult?w[0]:'Where is the '+w[0]+'? '+w[0]+'!');box.querySelector('.dphrase').onclick=say;
@@ -557,7 +562,8 @@ $('callBtn').onclick=()=>{const on=!document.body.classList.contains('call');doc
     callT=setInterval(()=>{callS++;$('callTime').textContent=String(Math.floor(callS/60)).padStart(2,'0')+':'+String(callS%60).padStart(2,'0')},1000);
     if($('camBox').hidden&&!$('camOn').hidden)$('camOn').click();if(!S.last)speak(S.adult?`Hi! This is ${P().name}. Can you see me?`:`${P().snd}! Hi! It's ${P().name}! I can see you! Let's talk!`)}
   else{clearInterval(callT);if(!$('camBox').hidden)$('camOn').click()}};
-window.APP={confetti,addStar,owlDo,bubble,status,setKid,isAdult:()=>S.adult};
+async function aiJSON(text){if(!gemKey&&!apiKey&&!AI_PROXY)return null;aiCtl=new AbortController();const c=aiCtl;const t=setTimeout(()=>c.abort(),20000);try{return await callApi(text)}finally{clearTimeout(t)}}
+window.APP={confetti,addStar,owlDo,bubble,status,setKid,aiJSON,isAdult:()=>S.adult};
 }
 /* v31: block pinch zoom on iOS Safari (it ignores user-scalable=no) */
 ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));

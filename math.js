@@ -1,4 +1,4 @@
-// Toán vui cho bé 4 tuổi: đếm số, cộng trừ có hình, toán đố
+// Toán vui theo lớp: Chồi, Lá (đếm, cộng trừ có hình), Lớp 1 (so sánh, phạm vi 20), Lớp 2 (nhân chia, phạm vi 100)
 {
 const A=window.APP,$=i=>document.getElementById(i);
 const pick=a=>a[Math.floor(Math.random()*a.length)],rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -7,45 +7,78 @@ const ITEMS=[['🍎','quả táo'],['🐟','con cá'],['🍬','cái kẹo'],['�
 let viVoice=null;const lv=()=>{try{viVoice=speechSynthesis.getVoices().find(v=>/^vi/i.test(v.lang))||null}catch(e){}};lv();
 try{speechSynthesis.addEventListener('voiceschanged',lv)}catch(e){}
 function say(t){return window.VI?VI.say(t,{rate:.85,pitch:1.15}):Promise.resolve()}
-const kid=()=>{const v=($('nY')||{}).value;return (v||'').trim()||'Bơ'},big=()=>{const v=($('nO')||{}).value;return (v||'').trim()||'Bắp'};
+const kid=()=>GRADE.name(GRADE.learner()),big=()=>GRADE.name(GRADE.learner()=='o'?'y':'o'),GR=()=>GRADE.cur();
+const sn=n=>n<=10?NUM[n]:String(n),SYM={'>':'lớn hơn','<':'bé hơn','=':'bằng'};
 const row=(e,n,cls='')=>`<div class="mrow">${Array.from({length:n},()=>`<span class="mi ${cls}">${e}</span>`).join('')}</div>`;
 // word problems: return {text, pics html, ans}
 const STORIES=[
  ()=>{const a=rnd(1,4),b=rnd(1,5-a),[e,w]=pick(ITEMS.slice(0,4));return {t:`${kid()} có ${NUM[a]} ${w}. Mẹ cho ${kid()} thêm ${NUM[b]} ${w.split(' ')[0]} nữa. ${kid()} có tất cả mấy ${w}?`,p:row(e,a)+'<b class="mop">+</b>'+row(e,b,'new'),a:a+b}},
  ()=>{const a=rnd(2,5),b=rnd(1,a-1);return {t:`Có ${NUM[a]} con cá đang bơi. Ối! Chú mèo tham ăn ăn mất ${NUM[b]} con. Còn lại mấy con cá?`,p:row('🐟',a-b)+row('🐟',b,'gone')+'<span class="mcat">🐱</span>',a:a-b}},
  ()=>{const a=rnd(1,3),b=rnd(1,5-a);return {t:`Trên cành cây có ${NUM[a]} con chim. Bay tới thêm ${NUM[b]} con chim nữa, líu lo líu lo. Trên cây có tất cả mấy con chim?`,p:'<div class="mtree">🌳</div>'+row('🐦',a)+'<b class="mop">+</b>'+row('🐦',b,'new'),a:a+b}},
- ()=>{const a=rnd(3,5),b=rnd(1,2);return {t:`${big()} có ${NUM[a]} cái kẹo. ${big()} cho em ${kid()} ${NUM[b]} cái. ${big()} còn lại mấy cái kẹo?`,p:row('🍬',a-b)+row('🍬',b,'gone')+'<span class="mcat">🎁</span>',a:a-b}},
+ ()=>{const a=rnd(3,5),b=rnd(1,2);return {t:`${big()} có ${NUM[a]} cái kẹo. ${big()} cho ${kid()} ${NUM[b]} cái. ${big()} còn lại mấy cái kẹo?`,p:row('🍬',a-b)+row('🍬',b,'gone')+'<span class="mcat">🎁</span>',a:a-b}},
  ()=>{const a=rnd(2,5),b=rnd(1,a-1);return {t:`${kid()} cầm ${NUM[a]} quả bóng bay. Gió thổi vù vù, ${NUM[b]} quả bay mất lên trời! ${kid()} còn mấy quả bóng bay?`,p:row('🎈',a-b)+row('🎈',b,'fly'),a:a-b}},
  ()=>{const a=rnd(1,3),b=rnd(1,2);return {t:`Có ${NUM[a]} chú vịt đang bơi. Thêm ${NUM[b]} chú vịt nhảy xuống ao, tõm tõm! Có tất cả mấy chú vịt?`,p:row('🦆',a)+'<b class="mop">+</b>'+row('🦆',b,'new'),a:a+b}},
  ()=>{const a=rnd(1,4);return {t:`Mỗi bạn ếch có một cái lá sen. Có ${NUM[a]} bạn ếch. Vậy cần mấy cái lá sen?`,p:row('🐸',a)+row('🍃',a,'q'),a}},
  ()=>{const a=rnd(2,4),b=rnd(1,a-1);return {t:`Ba nướng ${NUM[a]} cái bánh. Chú cún nhanh chân ăn vụng ${NUM[b]} cái, gâu gâu! Còn lại mấy cái bánh?`,p:row('🍪',a-b)+row('🍪',b,'gone')+'<span class="mcat">🐶</span>',a:a-b}}
 ];
+const ST1=[
+ ()=>{const a=rnd(5,12),b=rnd(2,20-a);return {t:`${kid()} có ${a} viên bi. ${big()} cho ${kid()} thêm ${b} viên bi nữa. Hỏi ${kid()} có tất cả bao nhiêu viên bi?`,p:'🔮',a:a+b}},
+ ()=>{const a=rnd(6,12),b=rnd(5,20-a);return {t:`Lớp em có ${a} bạn nam và ${b} bạn nữ. Hỏi lớp em có tất cả bao nhiêu bạn?`,p:'👦👧',a:a+b}},
+ ()=>{const a=rnd(10,20),b=rnd(2,a-3);return {t:`Mẹ mua ${a} quả trứng. Mẹ dùng ${b} quả để làm bánh. Hỏi còn lại bao nhiêu quả trứng?`,p:'🥚',a:a-b}},
+ ()=>{const a=rnd(11,20),b=rnd(2,9);return {t:`Trên xe buýt có ${a} người. Đến bến, có ${b} người xuống xe. Hỏi trên xe còn bao nhiêu người?`,p:'🚌',a:a-b}},
+ ()=>{const a=rnd(1,5)*10,b=rnd(1,9-a/10)*10;return {t:`Hộp thứ nhất có ${a} cái bút chì. Hộp thứ hai có ${b} cái bút chì. Hỏi cả hai hộp có bao nhiêu cái bút chì?`,p:'✏️',a:a+b}},
+ ()=>{const a=rnd(8,15),b=rnd(2,5);return {t:`Bể cá có ${a} con cá vàng. Bố thả thêm ${b} con nữa. Hỏi bể có tất cả bao nhiêu con cá vàng?`,p:'🐠',a:a+b}}
+];
+const ST2=[
+ ()=>{const a=rnd(25,60),b=rnd(15,95-a);return {t:`Thùng thứ nhất có ${a} lít nước, thùng thứ hai có ${b} lít nước. Hỏi cả hai thùng có bao nhiêu lít nước?`,p:'🪣',a:a+b}},
+ ()=>{const a=rnd(45,95),b=rnd(18,a-10);return {t:`Cửa hàng có ${a} quả bóng, đã bán ${b} quả. Hỏi cửa hàng còn lại bao nhiêu quả bóng?`,p:'⚽',a:a-b}},
+ ()=>{const k=pick([2,5]),n=rnd(2,10);return {t:`Mỗi hộp có ${k} cái bánh. Hỏi ${n} hộp như thế có bao nhiêu cái bánh?`,p:'🍪',a:k*n}},
+ ()=>{const k=pick([2,5]),n=rnd(2,10);return {t:`Có ${k*n} cái kẹo chia đều cho ${k} bạn. Hỏi mỗi bạn được mấy cái kẹo?`,p:'🍬',a:n}},
+ ()=>{const a=rnd(20,60),b=rnd(5,30);return {t:`${big()} có ${a} nhãn vở. ${kid()} có nhiều hơn ${big()} ${b} nhãn vở. Hỏi ${kid()} có bao nhiêu nhãn vở?`,p:'🏷️',a:a+b}},
+ ()=>{const a=rnd(60,99),b=rnd(15,40);return {t:`Sợi dây dài ${a} xăng-ti-mét. Bố cắt đi ${b} xăng-ti-mét. Hỏi sợi dây còn lại dài bao nhiêu xăng-ti-mét?`,p:'🧵',a:a-b}}
+];
 let mode='dem',lim=5,R=null,busy=false;
-function opts(ans,max){const s=new Set([ans]);while(s.size<3){const x=ans+pick([-2,-1,1,2]);if(x>=0&&x<=max)s.add(x)}return [...s].sort(()=>Math.random()-.5)}
-function newQ(){
+function opts(ans,max){if(typeof ans=='string')return ['>','<','='];const s=new Set([ans]);const d=ans>20?[-10,-2,-1,1,2,10]:[-2,-1,1,2];let g=0;while(s.size<3&&g++<50){const x=ans+pick(d);if(x>=0&&x<=max)s.add(x)}return [...s].sort(()=>Math.random()-.5)}
+function newQ(){const g=GR();
+ if(g=='l1'||g=='l2'){
+  if(mode=='dem'&&g=='l1'){if(Math.random()<.6){const a=rnd(0,20),b=Math.random()<.2?a:rnd(0,20);const ans=a>b?'>':a<b?'<':'=';
+     return {html:`<p class="mstory">Điền dấu đúng: lớn hơn, bé hơn hay bằng?</p><div class="meq">${a} <span class="mq">?</span> ${b}</div>`,say:`${sn(a)} và ${sn(b)}. Chọn dấu đúng nhé!`,ans,max:0}}
+    const a=rnd(1,19),after=Math.random()<.5;return {html:`<p class="mstory">Số liền ${after?'sau':'trước'} của ${a} là số nào?</p><div class="meq">${after?a+' → ':''}<span class="mq">?</span>${after?'':' ← '+a}</div>`,say:`Số liền ${after?'sau':'trước'} của ${sn(a)} là số nào?`,ans:after?a+1:a-1,max:20}}
+  if(mode=='dem'){const k=pick([2,5]),n=rnd(1,10);if(Math.random()<.6)return {html:`<div class="meq">${k} × ${n} = <span class="mq">?</span></div>`,say:`${sn(k)} nhân ${sn(n)} bằng mấy?`,ans:k*n,max:50};
+    return {html:`<div class="meq">${k*n} : ${k} = <span class="mq">?</span></div>`,say:`${sn(k*n)} chia ${sn(k)} bằng mấy?`,ans:n,max:50}}
+  if(mode=='tinh'){const plus=Math.random()<.5;let a,b;
+    if(g=='l1'){if(Math.random()<.3){a=rnd(1,8)*10;b=plus?rnd(1,9-a/10)*10:rnd(1,a/10)*10}else if(plus){a=rnd(2,15);b=rnd(1,20-a)}else{a=rnd(5,20);b=rnd(1,a-1)}}
+    else{if(plus){a=rnd(15,79);b=rnd(8,99-a)}else{a=rnd(30,99);b=rnd(11,a-5)}}
+    if(!plus&&b>a)[a,b]=[b,a];const ans=plus?a+b:a-b;
+    return {html:`<div class="meq">${a} ${plus?'+':'−'} ${b} = <span class="mq">?</span></div>`,say:`${sn(a)} ${plus?'cộng':'trừ'} ${sn(b)} bằng mấy?`,ans,max:100}}
+  const st=pick(g=='l1'?ST1:ST2)();return {html:`<p class="mstory">${st.t}</p><div class="mpics"><span class="mbig">${st.p}</span></div>`,say:st.t,ans:st.a,max:100};
+ }
+ lim=g=='choi'?5:10;
  if(mode=='dem'){const n=rnd(1,lim==5?5:10),[e,w]=pick(ITEMS);return {html:`<div class="mcount">${Array.from({length:n},()=>`<button class="mi tap">${e}</button>`).join('')}</div>`,say:`Có bao nhiêu ${w}? Bé bấm vào từng ${w.split(' ')[0]} để đếm nhé!`,ans:n,max:10}}
  if(mode=='tinh'){const plus=Math.random()<.55;let a,b;if(plus){a=rnd(1,lim-1);b=rnd(1,lim-a)}else{a=rnd(2,lim);b=rnd(1,a-1)}const [e]=pick(ITEMS);
   const ans=plus?a+b:a-b;return {html:`<div class="meq">${a} ${plus?'+':'−'} ${b} = <span class="mq">?</span></div>`+(plus?row(e,a)+'<b class="mop">+</b>'+row(e,b,'new'):row(e,a-b)+row(e,b,'gone')),say:`${NUM[a]} ${plus?'cộng':'trừ'} ${NUM[b]} bằng mấy?`,ans,max:10}}
  const st=pick(STORIES)();return {html:`<p class="mstory">${st.t}</p><div class="mpics">${st.p}</div>`,say:st.t,ans:st.a,max:10};
 }
-function render(){for(const k of ['dem','tinh','do','viet'])$('mt_'+k).setAttribute('aria-pressed',mode==k);
- $('mLim').hidden=mode=='do'||mode=='viet';if(mode=='viet'){window.WRITE.mount($('mBody'),'digits');return}for(const n of [5,10])$('ml_'+n).setAttribute('aria-pressed',lim==n);
+const LBL={choi:'Đếm số',la:'Đếm số',l1:'So sánh',l2:'Nhân chia'};
+function render(){for(const k of ['dem','tinh','do','viet'])$('mt_'+k).setAttribute('aria-pressed',mode==k);$('mt_dem').textContent=LBL[GR()];
+ $('mLim').hidden=true;if(mode=='viet'){window.WRITE.mount($('mBody'),'digits');return}for(const n of [5,10])$('ml_'+n).setAttribute('aria-pressed',lim==n);
  if(!R)R={i:0,ok:0,n:5};const B=$('mBody');
  if(R.i>=R.n){B.innerHTML=`<div class="vdone"><span>${R.ok==R.n?'🏆':'🎉'}</span><p>${kid()} làm đúng ${R.ok}/${R.n} câu!</p><button class="btn blue big" id="mAgain">Chơi tiếp</button></div>`;
   if(R.ok>=R.n-1)A.confetti();say(R.ok==R.n?`Hoan hô! ${kid()} giỏi toán quá!`:`${kid()} giỏi lắm! Mình chơi tiếp nhé!`);$('mAgain').onclick=()=>{R=null;render()};return}
  const q=newQ();R.q=q;let cnt=0;
- B.innerHTML=`<p class="vhint">Câu ${R.i+1}/${R.n}</p>${q.html}<button class="btn fun" id="mHear">🔊 Nghe lại</button><div class="mopts">${opts(q.ans,q.max).map(n=>`<button data-n="${n}">${n}</button>`).join('')}</div>`;
+ B.innerHTML=`<p class="vhint">${GRADE.G[GR()].vi} · Câu ${R.i+1}/${R.n}</p>${q.html}<button class="btn fun" id="mHear">🔊 Nghe lại</button><div class="mopts">${opts(q.ans,q.max).map(n=>`<button data-n="${n}">${n}</button>`).join('')}</div>`;
  $('mHear').onclick=()=>say(q.say);
  B.querySelectorAll('.tap').forEach(b=>b.onclick=()=>{if(b.classList.contains('on'))return;b.classList.add('on');cnt++;b.dataset.k=cnt;say(NUM[cnt]||String(cnt))});
- B.querySelector('.mopts').onclick=async e=>{const b=e.target.closest('button');if(!b||busy)return;busy=true;const n=+b.dataset.n;
+ B.querySelector('.mopts').onclick=async e=>{const b=e.target.closest('button');if(!b||busy)return;busy=true;const n=typeof q.ans=='string'?b.dataset.n:+b.dataset.n;const nm=x=>typeof x=='string'?SYM[x]:sn(x);
   const qm=B.querySelector('.mq');
-  if(n==q.ans){b.classList.add('ok');if(qm)qm.textContent=n;R.ok++;A.addStar();A.owlDo&&A.owlDo('joy');await say(pick(['Đúng rồi!','Giỏi quá!','Hoan hô!','Chính xác!'])+' Là '+NUM[n]+'.')}
-  else{b.classList.add('no');B.querySelector(`.mopts [data-n="${q.ans}"]`).classList.add('ok');if(qm)qm.textContent=q.ans;await say('Chưa đúng rồi. Mình cùng đếm lại nhé: đáp án là '+NUM[q.ans]+'.')}
+  if(n==q.ans){b.classList.add('ok');if(qm)qm.textContent=n;R.ok++;A.addStar();A.owlDo&&A.owlDo('joy');await say(pick(['Đúng rồi!','Giỏi quá!','Hoan hô!','Chính xác!'])+' Là '+nm(n)+'.')}
+  else{b.classList.add('no');B.querySelector(`.mopts [data-n="${q.ans}"]`).classList.add('ok');if(qm)qm.textContent=q.ans;await say('Chưa đúng rồi. Đáp án là '+nm(q.ans)+'.')}
   setTimeout(()=>{busy=false;R.i++;render()},700)};
  say(q.say);
 }
 for(const k of ['dem','tinh','do','viet'])$('mt_'+k).onclick=()=>{mode=k;R=null;render()};
 for(const n of [5,10])$('ml_'+n).onclick=()=>{lim=n;R=null;render()};
+GRADE.mount($('gradeM'),{kid:true});GRADE.on(()=>{if(!$('math').hidden){R=null;render()}});
 $('mathBtn').onclick=()=>{$('pick').hidden=true;$('math').hidden=false;mode='dem';R=null;render();$('math').scrollIntoView({behavior:'smooth',block:'start'});A.bubble('Mình cùng chơi toán nhé!')};
 $('mBack').onclick=()=>{try{window.VI&&VI.stop()}catch(e){}$('math').hidden=true;$('pick').hidden=false};
 }

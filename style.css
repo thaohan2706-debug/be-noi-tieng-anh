@@ -313,3 +313,28 @@ html,body{background-color:#ffd23f;color:#1d2440}.vibox{color:#1d2440}
 /* v31: no zoom like a native app (no double-tap zoom, no iOS zoom when typing) */
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 input,select,textarea{font-size:16px!important}
+/* v32: grade levels */
+.grades{margin:4px 0 10px}.glabel{margin:0 0 4px;font-weight:800;font-size:14px;color:#5c6378}
+.grow{display:grid;grid-template-columns:auto repeat(4,1fr);gap:6px;align-items:center;margin:4px 0}
+.grow.one{grid-template-columns:repeat(4,1fr)}
+.gname{font-weight:800;font-size:14px;padding-right:2px}
+.grow button{display:flex;flex-direction:column;align-items:center;padding:6px 4px;border-radius:14px;background:#fff6d6;border:2px solid transparent;font-weight:700;min-height:48px}
+.grow button b{font-size:15px}.grow button small{font-size:11px;font-weight:600;color:#6b7280}
+.grow button[aria-pressed=true]{background:#2bb673;color:#fff;border-color:#1f9d5f}.grow button[aria-pressed=true] small{color:#eafff3}
+.glearn{display:flex;gap:6px;margin-bottom:4px}.glearn button{flex:1;padding:8px;border-radius:14px;background:#fff6d6;font-weight:800;min-height:44px}
+.glearn button[aria-pressed=true]{background:var(--blue,#2f6fed);color:#fff}
+.vcau{font-size:26px;line-height:1.7;text-align:center;margin:10px 0}.vw{font:inherit;background:#fff6d6;border:0;border-radius:10px;padding:0 6px;margin:2px 0;color:inherit}
+.vopts.txt button{font-size:24px;font-weight:800;padding:14px 18px;min-width:120px}
+.mbig{font-size:64px}
+.dtop{display:flex;gap:12px;align-items:flex-start;background:#eef4ff;border-radius:18px;padding:12px;margin:6px 0}.dpic{font-size:52px;line-height:1}
+.dtitle{font-size:20px}.dgy{margin:6px 0 0;padding-left:20px;font-size:15px;line-height:1.5}
+.dpaper{background:#fff;border:2px dashed #c9cfdd;border-radius:16px;padding:12px 14px;font-size:20px;line-height:1.6;min-height:70px;margin:8px 0}
+.dpaper i{color:#9aa1b2;font-size:16px}.ds{background:#fff6d6;border-radius:8px;padding:0 4px}
+.dcount{font-weight:800;text-align:center;margin:4px 0}
+.dtext{width:100%;box-sizing:border-box;font:inherit;font-size:16px!important;border-radius:14px;border:2px solid #e3e6ee;padding:10px;margin:6px 0}
+.btn.dmic{background:#ff6b6b;color:#fff;font-size:20px;border-radius:24px;width:auto;height:auto;padding:14px 22px}.btn.dmic.on{animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.05);box-shadow:0 0 0 8px rgba(255,107,107,.25)}}
+.dfb{background:#f0fff6;border-radius:18px;padding:12px 14px;margin-top:8px}.dfb ul{padding-left:20px}.dfb small{color:#5c6378}.dstars{font-size:32px;margin:0}
+/* v32: hold the page still on iPad: no double-tap or pinch zoom, no sideways scroll */
+*{touch-action:manipulation}html,body{overflow-x:hidden;max-width:100%}
+button,.vcard,.vw{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
