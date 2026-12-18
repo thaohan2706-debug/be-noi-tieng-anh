@@ -297,3 +297,13 @@ body.call .status{color:#1d2440}
 .wdemo{fill:none;stroke:#ff922b;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}.wpen{fill:#e8590c}
 .wmsg{text-align:center;font-weight:800;font-size:18px;min-height:28px;margin:6px 0;color:#2b8a3e}
 @media(max-width:780px){.vtabs{flex-wrap:nowrap;gap:4px}.vtabs button{min-width:0;flex:1;font-size:15px;padding:10px 2px;white-space:nowrap}.wsvg{width:min(100%,260px)}}
+
+/* v24 voice settings */
+.vibox{background:#fff;border-radius:18px;padding:12px 14px;margin:8px 0 14px;box-shadow:0 2px 8px #0001}
+.vibox h4{margin:0 0 8px}
+.seg{display:flex;background:#eef1f7;border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;padding:10px 6px;border-radius:11px;font:inherit;font-weight:700;color:#6b7280}
+.seg button[aria-pressed=true]{background:#fff;color:#1f2937;box-shadow:0 1px 4px #0002}
+.vibox .note{background:#ecfdf3;border-radius:12px;padding:8px 10px;margin:8px 0}
+.spd{display:block;font-weight:600;margin:6px 0 10px}.spd input{width:100%;margin-top:6px}
+.btn.green{background:#3fb37f;color:#fff;width:100%}

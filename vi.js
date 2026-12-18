@@ -48,27 +48,48 @@ function playUrl(u){return new Promise(r=>{let done=false;const f=()=>{if(!done)
 function synth(t,o){return new Promise(r=>{try{const u=new SpeechSynthesisUtterance(low(t));u.lang='vi-VN';const v=voice();if(v)u.voice=v;
   u.rate=o.rate||.85;u.pitch=o.pitch||1.1;let done=false;const f=()=>{if(!done){done=true;r()}};u.onend=u.onerror=f;
   speechSynthesis.speak(u);setTimeout(f,Math.max(3000,t.length*160))}catch(e){r()}})}
-let mode='';const useGem=()=>{try{return localStorage.getItem('kidsEnViGem')!=='0'}catch(e){return true}};
+let mode='';
+const LS=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},SS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+// voice choice: 'google' (Google voice, no key), 'gemini' (needs key), 'device'
+const vmode=()=>{const m=LS('kidsEnViMode','google');return m=='gemini'&&!key()?'google':m};
+const speed=()=>Math.min(1.3,Math.max(.6,+LS('kidsEnViSpeed','0.9')||.9));
 // iOS voices read a capitalised short word (Bé, Bơ) like an abbreviation ("Bớ"),
 // so Vietnamese text is spoken in lower case; tones and meaning stay the same.
 const low=t=>t.toLocaleLowerCase('vi-VN');
 async function say(t,o={}){t=String(t||'').trim();if(!t)return;return say1(t,o)}
 function stop(){try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}try{au.pause()}catch(e){}}
+// Google voice: same voice as Google Translate; long text is sent in short pieces
+let gOff=0;
+function chunks(t){const out=[];for(const s of t.split(/(?<=[.!?:,;])\s+/)){let x=s;while(x.length>180){const k=x.lastIndexOf(' ',180)||180;out.push(x.slice(0,k));x=x.slice(k).trim()}if(x)out.push(x)}return out}
+function gUrl(t){return 'https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&ttsspeed=1&q='+encodeURIComponent(t)}
+function playG(t){return new Promise(r=>{let started=false,done=false;const end=ok=>{if(!done){done=true;clearTimeout(t1);clearTimeout(t2);r(ok)}};
+  au.onplaying=()=>{started=true};au.onended=()=>end(true);au.onerror=()=>end(started);
+  try{au.preservesPitch=true;au.webkitPreservesPitch=true}catch(e){}
+  au.src=gUrl(t);au.playbackRate=speed();au.play().then(()=>{try{au.playbackRate=speed()}catch(e){}},()=>end(false));
+  const t1=setTimeout(()=>{if(!started)end(false)},5000),t2=setTimeout(()=>end(started),20000)})}
+async function google(t){if(Date.now()<gOff)return false;
+  for(const c of chunks(t)){if(!await playG(c)){gOff=Date.now()+120000;return false}}return true}
 async function say1(t,o={}){await ready();
   if(o.cancel!==false){try{if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();await wait(80)}}catch(e){}
     try{au.pause()}catch(e){}}
-  if(key()&&(useGem()||!voice())){const u=await gemUrl(t);if(u&&await playUrl(u)){mode='gemini';return}}
-  mode=voice()?'voice':'none';return synth(t,o)}
+  const m=vmode();
+  if(m=='google'){if(await google(t)){mode='google';return}}
+  if(m=='gemini'||(m=='google'&&key())||(!voice()&&key())){const u=await gemUrl(t);if(u){au.playbackRate=speed();if(await playUrl(u)){mode='gemini';return}}}
+  mode=voice()?'voice':'none';return synth(t,{...o,rate:(o.rate||.85)*speed()/.9})}
 async function info(){await ready();const v=voice();
-  return{voice:v?v.name+' ('+v.lang+')':'',count:VO.length,gem:!!key(),mode}}
-window.VI={say,voice,info,ready,version:'v23'};
+  return{voice:v?v.name+' ('+v.lang+')':'',count:VO.length,gem:!!key(),mode,vmode:vmode()}}
+window.VI={say,voice,info,ready,version:'v24'};
 async function showInfo(){const el=document.getElementById('viInfo');if(!el)return;const i=await info();
-  el.innerHTML=(i.gem&&useGem()?'✅ Đang đọc tiếng Việt bằng <b>giọng AI Gemini</b> (câu đã đọc được lưu lại, lần sau không cần mạng). ':'')+(i.voice?'✅ Máy đang dùng giọng <b>'+i.voice+'</b>.'
-   :(i.gem?'⚠️ Máy chưa có giọng tiếng Việt. App sẽ đọc tiếng Việt bằng AI Gemini (cần mạng).'
-     :'⚠️ Máy chưa có giọng tiếng Việt nên tên Bơ, Bắp và chữ Việt có thể bị đọc sai. ')+
-   (i.voice||(i.gem&&useGem())?'':'<br>iPhone: <b>Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Việt → tải giọng Linh</b>, rồi tắt hẳn app và mở lại. Hoặc dán khoá Gemini ở trên để AI đọc thay.'))}
-document.addEventListener('DOMContentLoaded',()=>{const cb=document.getElementById('viGem');if(cb){cb.checked=useGem();cb.onchange=()=>{try{localStorage.setItem('kidsEnViGem',cb.checked?'1':'0')}catch(e){}showInfo()}}
+  document.querySelectorAll('#viModes button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m==i.vmode);if(b.dataset.m=='gemini')b.hidden=!i.gem});
+  const used=i.mode||i.vmode;let h='';
+  if(i.vmode=='google')h=used=='google'||!i.mode?'✅ Đang dùng giọng Google (cần mạng).':'⚠️ Chưa phát được giọng Google, đang dùng '+(used=='gemini'?'giọng AI Gemini':'giọng của máy')+'.';
+  else if(i.vmode=='gemini')h='✅ Đang dùng giọng AI Gemini. Câu đã đọc được lưu lại trên máy.';
+  else h=i.voice?'✅ Đang dùng giọng của máy: <b>'+i.voice+'</b>.':'⚠️ Máy chưa có giọng tiếng Việt. iPhone: <b>Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Việt → tải giọng Linh</b>.';
+  el.innerHTML=h;const sp=document.getElementById('viSpeedV');if(sp)sp.textContent=speed().toFixed(2)+'×'}
+document.addEventListener('DOMContentLoaded',()=>{
+  document.querySelectorAll('#viModes button').forEach(b=>b.onclick=()=>{SS('kidsEnViMode',b.dataset.m);mode='';showInfo()});
+  const r=document.getElementById('viSpeed');if(r){r.value=speed();r.oninput=()=>{SS('kidsEnViSpeed',r.value);showInfo()}}
   const b=document.getElementById('viTest');
-  if(b)b.onclick=async()=>{await say('Xin chào Bơ, xin chào Bắp. Bờ ơ bơ.');showInfo()};showInfo();
+  if(b)b.onclick=async()=>{await say('Xin chào Bơ, xin chào Bắp. Bé bấm vào từng con để đếm nhé!');showInfo()};showInfo();
   try{speechSynthesis.addEventListener('voiceschanged',showInfo)}catch(e){}});
 }
