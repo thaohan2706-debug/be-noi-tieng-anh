@@ -42,13 +42,16 @@ let gemKey='';try{apiKey=localStorage.getItem('kidsEnKey')||'';gemKey=localStora
 $('apiKey').value=apiKey?'••••••••':'';$('gemKey').value=gemKey?'••••••••':'';
 
 /* ---------- speaking check ---------- */
+// close enough for a child's accent / speech recognizer slip: one letter off (words of 4+ letters), or same start for long words
+function lev(a,b){if(Math.abs(a.length-b.length)>1)return 9;const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let pr=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,pr+(a[i-1]==b[j-1]?0:1));pr=t}}return m[b.length]}
+function near(x,y){if(!x||!y)return false;const a=x.replace(/s$/,''),b=y.replace(/s$/,'');if(a==b)return true;if(a.length>=4&&b.length>=3&&lev(a,b)<=1)return true;return a.length>=5&&b.length>=5&&a.slice(0,4)==b.slice(0,4)}
 const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
 const SKIP=new Set(['a','an','the','is','am','are','i','it','my','to','and','of','you','yes','no']);
 function check(said,targets){
   const w=new Set(norm(said).split(' '));let best={s:0,t:'',miss:[]};
   for(const t of targets||[]){const tw=norm(t).split(' ').filter(Boolean);if(!tw.length)continue;
     const key=tw.filter(x=>!SKIP.has(x));const use=key.length?key:tw;
-    const miss=use.filter(x=>!w.has(x)&&!w.has(x.replace(/s$/,''))&&!w.has(x+'s'));
+    const miss=use.filter(x=>!w.has(x)&&!w.has(x.replace(/s$/,''))&&!w.has(x+'s')&&![...w].some(y=>near(x,y)));
     const s=1-miss.length/use.length;if(s>best.s||!best.t)best={s,t,miss}}
   return best;
 }
@@ -177,7 +180,7 @@ function showFix(d,fx){
 }
 function prompt(extra){
   const t=ALLT.find(x=>x.id==S.topic);
-  const convo=S.hist.slice(-6).map(h=>(h.r=='ai'?P().name+': ':(h.n||'Child')+': ')+h.t).join('\n')||'(start of conversation)';
+  const convo=S.hist.slice(-6).map(h=>(h.r=='ai'?P().name+': ':(h.n||'Child')+': ')+h.t+(h.alts&&h.alts.length>1?`   [speech recognizer also heard: ${h.alts.slice(0,4).map(a=>'"'+a+'"').join(', ')}]`:'')).join('\n')||'(start of conversation)';
   const gr=w=>GRADE.G[GRADE.get(w)];
   const who=S.duo?`You are talking with TWO Vietnamese siblings at the same time: ${nm('o')} (older brother, ${gr('o').vi}) and ${nm('y')} (younger, ${gr('y').vi}).
 Older one: ${gr('o').en}
@@ -196,7 +199,7 @@ Reply with JSON only, no other text: {"say": "your next line in the role-play, m
 Be playful: silly sound effects (your own sound "${P().snd}", boing, splash), gentle jokes about yourself (your wobbly hat, your clumsy feet), funny surprises and imagination. Kids should giggle every couple of turns, but keep the English simple.
 ${who}
 Today's topic: ${t.goal}. Keep the talk on this topic and move forward step by step; after about 8 turns, wrap up with a goodbye and a recap of 2 to 3 key phrases.
-Speak ONLY English in "say". Never ask for personal details beyond first name and age. Keep content gentle and child safe. Speech recognition may garble the child's words: guess kindly, and if the child spoke Vietnamese, give the English for it and invite them to repeat.
+Speak ONLY English in "say". Never ask for personal details beyond first name and age. Keep content gentle and child safe. The child's words come from speech recognition of a young Vietnamese child speaking English, so words are often misheard ("I like track" may be "I like trucks", "bus" may come out as "boss"). Use the other things the recognizer heard, your last question, the topic and the answers you suggested to work out what the child most likely meant, and treat that as what they said. ALWAYS answer what the child actually said first, even when it does not answer your question (asked about buses, the child says "I like trucks": talk about trucks, then come back to the topic). Never ignore the child's words or repeat your question as if they said nothing. If you truly cannot tell, ask a simple choice question ("Do you like cars or trucks?"). If the child spoke Vietnamese, give the English for it and invite them to repeat.
 ${extra||''}
 Conversation so far:
 ${convo}
@@ -294,7 +297,7 @@ function send(text,voice){
   const d=addMsg('me',text);d.dataset.t=text;lastMe=d;const c=check(text,S.sug);const lf=localFix(text);if(lf)showFix(d,lf);
   if(voice&&S.sug&&S.sug.length){const ok=c.s>=.6;feedback(d,c,ok);if(!ok){noteHard(c.miss);
     if(!hasAI()&&retry<1){retry++;return tryAgain(c)}}}
-  retry=0;S.hist.push({r:'me',t:text,n:S.duo?nm(S.who):''});showSay([]);
+  retry=0;S.hist.push({r:'me',t:text,n:S.duo?nm(S.who):'',alts:voice&&lastAlts.length>1?lastAlts.filter(a=>norm(a)!=norm(text)):null});lastAlts=[];showSay([]);
   if(hasAI()&&S.hist.filter(h=>h.r=='me').length>=8)finishTopic();
   ask();
 }
@@ -428,6 +431,11 @@ $('saveKey').onclick=()=>{const v=$('apiKey').value.trim();if(v&&!v.startsWith('
   else if(!v){apiKey='';try{localStorage.removeItem('kidsEnKey')}catch(e){}$('keyNote').textContent='Đã xoá khoá. '+PV()+' dùng bài có sẵn.'}setBtns()};
 
 /* ---------- listening ---------- */
+let lastAlts=[];
+// pick the recognizer guess that best fits what we expect: suggested answers, topic words, names
+function bestAlt(a){if(!a||a.length<2)return (a&&a[0])||'';const V=(VOCAB[S.topic]||{w:[]}).w.map(w=>w[0]);
+  const sc=t=>{let s=check(t,S.sug||[]).s*2;const ws=norm(t).split(' ');for(const v of V)if(ws.some(x=>near(norm(v).split(' ').pop(),x)))s+=.6;return s};
+  let best=a[0],bs=sc(a[0])+.3;for(const t of a.slice(1)){const x=sc(t);if(x>bs){bs=x;best=t}}return best}
 function flush(){const t=(heard+' '+part).trim();heard='';part='';if(t)send(t,true)}
 function setListen(on){listening=on;$('mic').classList.toggle('on',on);$('stage').classList.toggle('listening',on);if(on)status(PV()+U(' đang nghe... nói đi con!',' đang nghe... mời bạn nói!'))}
 $('mic').onclick=()=>{
@@ -444,9 +452,9 @@ $('mic').onclick=()=>{
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function setupSR(){
   if(!SR)return;
-  sr=new SR();sr.lang='en-US';sr.interimResults=true;sr.continuous=false;sr.maxAlternatives=1;
+  sr=new SR();sr.lang='en-US';sr.interimResults=true;sr.continuous=false;sr.maxAlternatives=5;
   sr.onstart=()=>setListen(true);
-  sr.onresult=e=>{let f='',p='';for(const r of e.results)(r.isFinal?(f+=r[0].transcript+' '):(p+=r[0].transcript));heard=f.trim();part=p;status(U('Bé','Bạn')+' nói: '+(heard+' '+part).trim())};
+  sr.onresult=e=>{let f='',p='',alts=[];for(const r of e.results){if(r.isFinal){const a=[...Array(r.length).keys()].map(i=>r[i].transcript.trim()).filter(Boolean);alts=a;f+=bestAlt(a)+' '}else p+=r[0].transcript}heard=f.trim();part=p;if(alts.length)lastAlts=alts;status(U('Bé','Bạn')+' nói: '+(heard+' '+part).trim())};
   sr.onerror=e=>{if(e.error=='not-allowed')status('Micro chưa được cho phép. Bấm biểu tượng ổ khoá trên thanh địa chỉ để cho phép nhé.');else if(e.error=='no-speech')status(PV()+' chưa nghe thấy gì, bấm lại và nói to hơn nhé!')};
   sr.onend=()=>{setListen(false);setTimeout(flush,100)};
 }
