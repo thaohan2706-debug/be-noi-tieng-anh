@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A playful English speaking practice app for a family: children aged 4 and 7 (alone or two siblings taking turns) talk out loud with a funny cartoon pal about 33 everyday topics, and a parents section role-plays 22 real situations for Vietnamese adults moving to the United States (airport, bank, doctor, job interview, work). It gently corrects mistakes with simple Vietnamese explanations.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -35,11 +35,14 @@
 
 <main>
 <section class="stage" id="stage">
+  <div class="callbar" id="callBar" hidden><span class="rec"></span><b id="callWho"></b><span id="callTime">00:00</span></div>
+  <div class="scene" id="scene" aria-hidden="true"></div>
   <div class="bubble" id="bubble">Hi! Let's talk!</div>
   <div class="owlbox">
     <svg class="owl" id="owl" viewBox="0 0 300 280" role="img" aria-label="Bạn học"></svg>
     <div class="cam" id="camBox" hidden><video id="video" autoplay playsinline muted></video><span id="seeYou">Thấy bé rồi nè!</span></div>
   </div>
+  <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <p class="status" id="status">Chọn một chủ đề để bắt đầu nhé!</p>
   <button class="mic" id="mic" aria-label="Bấm để nói" disabled>
     <svg viewBox="0 0 24 24" fill="currentColor"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0h-2a5 5 0 0 1-10 0zM11 18h2v4h-2z"/></svg>
@@ -47,6 +50,7 @@
   <div class="row">
     <button class="btn" id="again" disabled>Nghe lại</button>
     <button class="btn" id="slow" disabled>Nói chậm</button>
+    <button class="btn call" id="callBtn">📞 Gọi video</button>
     <button class="btn blue" id="camOn">Bật camera</button>
     <button class="btn fun kidonly" id="funBtn" aria-expanded="false">🎉 Vui</button>
   </div>
@@ -118,16 +122,17 @@
 <p class="foot" id="foot">Bạn học là bạn vui vẻ, bố mẹ nên ngồi cạnh bé khi học nhé.</p>
 </div>
 <canvas id="confetti" aria-hidden="true"></canvas>
+<div class="badgepop" id="badgePop" hidden><div class="badgecard"><div class="medal" id="bIcon"></div><p class="bnew">Huy hiệu mới!</p><h2 id="bName"></h2><p id="bDesc"></p><button class="btn blue big" id="bOk">Tuyệt vời!</button></div></div>
 <div class="lock" id="lock" hidden><div class="lockcard"><svg id="lockPal" viewBox="-10 -45 320 330"></svg><h2>Hết giờ học rồi!</h2><p>Hôm nay bé giỏi lắm. Nghỉ ngơi, uống nước rồi đi chơi nhé!</p>
 <label id="lockQ" for="lockA"></label><div class="type"><input id="lockA" inputmode="numeric" autocomplete="off"><button class="btn blue" id="lockGo">Học thêm 10 phút</button></div></div></div>
-<script src="config.js?v=15"></script>
-<script src="data.js?v=15"></script>
-<script src="vocab.js?v=15"></script>
-<script src="adult.js?v=15"></script>
-<script src="pals.js?v=15"></script>
-<script src="app.js?v=15"></script>
-<script src="viet.js?v=15"></script>
-<script src="math.js?v=15"></script>
-<script src="nav.js?v=15"></script>
+<script src="config.js?v=16"></script>
+<script src="data.js?v=16"></script>
+<script src="vocab.js?v=16"></script>
+<script src="adult.js?v=16"></script>
+<script src="pals.js?v=16"></script>
+<script src="app.js?v=16"></script>
+<script src="viet.js?v=16"></script>
+<script src="math.js?v=16"></script>
+<script src="nav.js?v=16"></script>
 </body>
 </html>

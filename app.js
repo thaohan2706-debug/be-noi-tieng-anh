@@ -67,7 +67,7 @@ function renderStars(pop){$('starN').textContent=S.stars;$('level').textContent=
   try{localStorage.setItem('kidsEnStars',S.stars)}catch(e){}
   if(pop){$('starN').parentNode.classList.remove('pop');void $('starN').offsetWidth;$('starN').parentNode.classList.add('pop');confetti()}}
 renderStars();
-function addStar(){S.stars++;LS.stars++;renderStars(true);owlDo('joy')}
+function addStar(){S.stars++;LS.stars++;setTimeout(checkBadges,900);renderStars(true);owlDo('joy')}
 function dots(){const L=OFF[S.topic]?.length||5;const n=Math.min(L,S.hist.filter(h=>h.r=='me').length);$('dots').innerHTML=Array.from({length:L},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}
 
 /* ---------- kids ---------- */
@@ -101,25 +101,33 @@ $('say').onclick=e=>{const b=e.target.closest('button');if(b&&!busy)send(b.datas
 
 /* ---------- owl ---------- */
 function owlDo(c){const o=$('owl');o.classList.remove(...TRICKS.map(t=>t.c));void o.getBoundingClientRect();o.classList.add(c);setTimeout(()=>o.classList.remove(c),1400)}
-/* Vietnamese names (Bắp, Bơ...) are read with a Vietnamese voice, the rest in English */
-const viV=()=>{try{return speechSynthesis.getVoices().find(v=>/^vi/i.test(v.lang))}catch(e){return null}};
-const ASCII_NAME={'bơ':'Buh','bắp':'Bup','bờ':'Buh'};
-function sayVi(t){return new Promise(r=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='vi-VN';const v=viV();if(v)u.voice=v;u.rate=.9;u.onend=u.onerror=r;speechSynthesis.speak(u);setTimeout(r,4000)}catch(e){r()}})}
-async function speak(text,slow){
-  const names=[nm('o'),nm('y')].filter(n=>/[^\x00-\x7f]/.test(n)).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
-  if(names.length&&'speechSynthesis' in window){const re=new RegExp('('+names.join('|')+')','gi');
-    if(re.test(text)){
-      if(!viV())return speak1(text.replace(re,m=>ASCII_NAME[m.toLowerCase()]||m.normalize('NFD').replace(/[\u0300-\u036f]/g,'')),slow,text);
-      bubble(text);const parts=text.split(re).filter(x=>x.trim());
-      for(const part of parts){if(new RegExp('^('+names.join('|')+')$','i').test(part.trim()))await sayVi(part.trim());else await speak1(part,slow,text)}return}}
-  return speak1(text,slow,text);
+/* Vietnamese names (Bắp, Bơ...) are always read in their own Vietnamese utterance, the rest in English */
+let VOICES=[];const loadV=()=>{try{VOICES=speechSynthesis.getVoices()}catch(e){}};loadV();try{speechSynthesis.addEventListener('voiceschanged',loadV)}catch(e){}
+const viV=()=>{if(!VOICES.length)loadV();return VOICES.find(v=>/^vi/i.test(v.lang))||VOICES.find(v=>/linh|an\b|vietnam/i.test(v.name))||null};
+const plain=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D');
+function sayVi(t){return new Promise(r=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='vi-VN';const v=viV();if(v)u.voice=v;u.rate=.85;u.pitch=1.1;let done=false;const f=()=>{if(!done){done=true;r()}};u.onend=u.onerror=f;speechSynthesis.speak(u);setTimeout(f,3500)}catch(e){r()}})}
+function nameParts(text){
+  const real=[nm('o'),nm('y')].filter(n=>/[^\x00-\x7f]/.test(n));if(!real.length)return null;
+  const alts=[];for(const n of real){alts.push([n,n]);const p=plain(n);if(p!=n)alts.push([p,n])}
+  const esc2=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const re=new RegExp('(?<![\\p{L}])('+alts.map(a=>esc2(a[0])).join('|')+')(?![\\p{L}])','gu');
+  if(!re.test(text))return null;re.lastIndex=0;
+  const out=[];let last=0,m;while((m=re.exec(text))){if(m.index>last)out.push({t:text.slice(last,m.index)});out.push({t:alts.find(a=>a[0]==m[1])[1],vi:true});last=m.index+m[1].length}
+  if(last<text.length)out.push({t:text.slice(last)});return out;
 }
-async function speak1(text,slow,show){
+async function speak(text,slow){
+  const parts='speechSynthesis' in window&&!tts?nameParts(text):null;
+  if(!parts)return speak1(text,slow,text);
+  const shown=text.replace(new RegExp('\\b('+[nm('o'),nm('y')].map(plain).join('|')+')\\b','g'),m=>[nm('o'),nm('y')].find(n=>plain(n)==m)||m);
+  bubble(shown);try{speechSynthesis.cancel()}catch(e){}
+  for(const p of parts){if(!/[\p{L}\d]/u.test(p.t))continue;if(p.vi)await sayVi(p.t);else await speak1(p.t,slow,shown,true)}
+}
+async function speak1(text,slow,show,noCancel){
   bubble(show||text);const stage=$('stage');stage.classList.add('talking');
   const rate=slow?.7:KID[S.kid].rate;
   try{
     if(tts){await tts.speak(text,{voice:P().voice,rate,language:'en'})}
-    else if('speechSynthesis' in window){await new Promise(r=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate;u.pitch=P().pitch;
+    else if('speechSynthesis' in window){await new Promise(r=>{if(!noCancel)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate;u.pitch=P().pitch;
       const v=speechSynthesis.getVoices().find(v=>/en(-|_)(US|GB)/.test(v.lang)&&/female|samantha|zira|aria|jenny|google us/i.test(v.name))||speechSynthesis.getVoices().find(v=>/^en/.test(v.lang));if(v)u.voice=v;
       u.onend=u.onerror=r;speechSynthesis.speak(u);setTimeout(r,15000)})}
   }catch(e){}
@@ -164,7 +172,7 @@ function prompt(extra){
   const who=S.duo?`You are talking with TWO Vietnamese siblings at the same time: ${nm('o')} (older brother, 7) and ${nm('y')} (younger, 4).
 Older one: ${KID[7].rules.replace(/^The child is 7 years old, an early learner\. /,'')}
 Younger one: ${KID[4].rules.replace(/^The child is 4 years old, a total beginner\. /,'')}
-Address ONE child by name each turn and take turns (usually switch after an answer). Sometimes ask the older one to help or show the younger one, or ask both to say a phrase together. Praise both, never compare them. Set "to" to "o" for ${nm('o')}, "y" for ${nm('y')}, and use that child's level for "say" and "suggest".`:KID[S.kid].rules;
+Always write the children's names exactly as given, with Vietnamese accents. Address ONE child by name each turn and take turns (usually switch after an answer). Sometimes ask the older one to help or show the younger one, or ask both to say a phrase together. Praise both, never compare them. Set "to" to "o" for ${nm('o')}, "y" for ${nm('y')}, and use that child's level for "say" and "suggest".`:KID[S.kid].rules;
   if(S.adult)return `You are ${P().name}, a friendly, patient and lightly humorous English coach for Vietnamese adults.
 ${window.ADULT_RULES}
 In this lesson you role-play: ${t.role}. Situation: ${t.goal}. Move the scene forward step by step; after about 8 turns, end the scene politely and recap 3 key phrases.
@@ -286,7 +294,7 @@ function setBtns(){
   $('typeI').disabled=!on;
 }
 function startTopic(id){
-  if(locked())return;
+  if(locked())return;setTimeout(()=>{if(document.body.classList.contains('call'))sceneFor()},0);
   S.topic=id;S.hist=[];step=0;retry=0;S.last=null;drill=null;LS={stars:0,said:0,fixes:[]};$('log').innerHTML='';showSay([]);if(S.duo)setWho('y');
   const t=ALLT.find(x=>x.id==S.topic);$('tTitle').textContent=t.en;dots();
   const V=VOCAB[id];$('words').innerHTML=V?V.w.map((w,i)=>`<button data-i="${i}"><span>${w[1]}</span>${esc(w[0])}<small>${esc(w[2])}</small></button>`).join(''):'';
@@ -494,5 +502,23 @@ const READY=(async()=>{
   setBtns();
 })();
 setBtns();
+/* ---------- badges ---------- */
+const BADGES=[['s5','⭐',5,'Ngôi sao nhỏ','Đạt 5 sao đầu tiên'],['s20','🌟',20,'Siêu sao','Đạt 20 sao'],['s50','🏅',50,'Nhà vô địch','Đạt 50 sao'],['s100','🏆',100,'Huyền thoại','Đạt 100 sao'],
+ ['d3','🔥',-3,'Chăm chỉ','Học 3 ngày liên tiếp'],['d7','💎',-7,'Kiên trì','Học 7 ngày liên tiếp'],['t5','📚',-105,'Nhà thám hiểm','Học xong 5 chủ đề']];
+let bq=[];
+function checkBadges(){ST.badges=ST.badges||{};const st=streak(),tn=Object.keys(S.done).length;
+  for(const [id,ic,n,name,desc] of BADGES){if(ST.badges[id])continue;const ok=n>0?S.stars>=n:n>-100?st>=-n:tn>=-n-100;if(ok){ST.badges[id]=today();bq.push([ic,name,desc])}}
+  saveST();if(bq.length&&$('badgePop').hidden)showBadge()}
+function showBadge(){const b=bq.shift();if(!b)return;$('bIcon').textContent=b[0];$('bName').textContent=b[1];$('bDesc').textContent=b[2];$('badgePop').hidden=false;confetti();speak(S.adult?'New badge! Well done!':'Yay! A new badge for you!')}
+$('bOk').onclick=()=>{$('badgePop').hidden=true;setTimeout(showBadge,300)};
+/* ---------- video call mode ---------- */
+let callT=null,callS=0;
+function sceneFor(){const V=VOCAB[S.topic];$('scene').textContent=V?V.w.map(w=>w[1]).join(' '):'☁️ ⭐ ☁️'}
+$('callBtn').onclick=()=>{const on=!document.body.classList.contains('call');document.body.classList.toggle('call',on);$('callBar').hidden=!on;
+  $('callBtn').textContent=on?'📴 Kết thúc gọi':'📞 Gọi video';$('callBtn').classList.toggle('end',on);
+  if(on){$('callWho').textContent=(S.adult?'Đang gọi với ':'Đang gọi với ')+P().name;sceneFor();callS=0;$('callTime').textContent='00:00';
+    callT=setInterval(()=>{callS++;$('callTime').textContent=String(Math.floor(callS/60)).padStart(2,'0')+':'+String(callS%60).padStart(2,'0')},1000);
+    if($('camBox').hidden&&!$('camOn').hidden)$('camOn').click();if(!S.last)speak(S.adult?`Hi! This is ${P().name}. Can you see me?`:`${P().snd}! Hi! It's ${P().name}! I can see you! Let's talk!`)}
+  else{clearInterval(callT);if(!$('camBox').hidden)$('camOn').click()}};
 window.APP={confetti,addStar,owlDo,bubble,status,setKid,isAdult:()=>S.adult};
 }

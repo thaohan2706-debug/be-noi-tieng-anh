@@ -252,3 +252,32 @@ body[data-view=viet] main,body[data-view=math] main{grid-template-columns:minmax
  #talk .top .btn{min-height:40px;padding:4px 12px;font-size:15px}
  .words button,.little .words button{width:calc(25% - 6px)!important;min-width:0;padding:4px 2px}.words span{font-size:30px}.words button{font-size:13px}
 }
+/* v16: video call mode, voice wave, badges */
+.btn.call{background:#2bb673;color:#fff}.btn.call.end{background:#e03131}
+.stage{position:relative;overflow:hidden}
+.callbar{position:absolute;top:10px;left:12px;z-index:3;display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.45);color:#fff;padding:4px 12px;border-radius:16px;font-size:14px}
+.callbar .rec{width:10px;height:10px;border-radius:50%;background:#ff4d4f;animation:blinkrec 1s infinite}@keyframes blinkrec{50%{opacity:.2}}
+.scene{display:none}
+body.call .stage{background:linear-gradient(180deg,#8fd3ff 0%,#c9ecff 55%,#bfe9a8 56%,#9fd88a 100%);padding-top:46px}
+body.call .scene{display:block;position:absolute;left:0;right:0;top:52%;text-align:center;font-size:44px;letter-spacing:10px;opacity:.55;pointer-events:none;z-index:0}
+body.call .stage>*{position:relative;z-index:1}body.call .stage>.callbar{position:absolute;z-index:3}body.call .stage>.scene{position:absolute;z-index:0}
+body.call .cam{position:absolute;top:-36px;right:-4px;bottom:auto;width:38%;max-width:170px;aspect-ratio:3/4;border-radius:18px;border:4px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+body.call .bubble{background:#fff}body.call .bubble::after{border-top-color:#fff}
+body.call .status{color:#1d2440}
+.wave{display:none;gap:5px;align-items:center;height:34px}
+.listening .wave{display:flex}.wave i{width:7px;height:10px;border-radius:4px;background:var(--pink);animation:wv .9s ease-in-out infinite}
+.wave i:nth-child(2){animation-delay:.1s}.wave i:nth-child(3){animation-delay:.2s}.wave i:nth-child(4){animation-delay:.3s}.wave i:nth-child(5){animation-delay:.2s}.wave i:nth-child(6){animation-delay:.1s}
+@keyframes wv{50%{height:32px}}
+.badgepop{position:fixed;inset:0;z-index:60;background:rgba(20,25,50,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.badgepop[hidden]{display:none}
+.badgecard{background:var(--panel);border-radius:28px;padding:22px 26px;text-align:center;max-width:340px;animation:vpop .6s}
+.medal{font-size:90px;line-height:1.1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25));animation:spinb 1.2s ease-out}@keyframes spinb{from{transform:rotateY(540deg) scale(.4)}}
+.bnew{margin:0;color:#e8590c;font-weight:800}.badgecard h2{margin:4px 0}
+@media(max-width:780px){
+ body.call[data-view=talk] .stage{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:44px}
+ body.call[data-view=talk] .stage .owlbox{width:100%}body.call[data-view=talk] .owl{width:170px}
+ body.call[data-view=talk] .cam{top:-8px;right:0;width:110px}
+ body.call[data-view=talk] .stage .row:not(.funrow){justify-content:center}
+ body.call .scene{font-size:30px;top:40%}
+}
+@media(min-width:781px){body.call .cam{top:-40px;right:0;width:32%}body.call .scene{top:auto;bottom:24%;font-size:34px;opacity:.4}}
