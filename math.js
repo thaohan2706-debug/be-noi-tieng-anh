@@ -47,5 +47,5 @@ function render(){for(const k of ['dem','tinh','do','viet'])$('mt_'+k).setAttrib
 for(const k of ['dem','tinh','do','viet'])$('mt_'+k).onclick=()=>{mode=k;R=null;render()};
 for(const n of [5,10])$('ml_'+n).onclick=()=>{lim=n;R=null;render()};
 $('mathBtn').onclick=()=>{$('pick').hidden=true;$('math').hidden=false;mode='dem';R=null;render();$('math').scrollIntoView({behavior:'smooth',block:'start'});A.bubble('Mình cùng chơi toán nhé!')};
-$('mBack').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}$('math').hidden=true;$('pick').hidden=false};
+$('mBack').onclick=()=>{try{window.VI&&VI.stop()}catch(e){}$('math').hidden=true;$('pick').hidden=false};
 }

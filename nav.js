@@ -4,7 +4,7 @@ const A=window.APP,$=i=>document.getElementById(i);
 const views=['pick','talk','viet','math'];
 let last='4';try{last=localStorage.getItem('kidsEnLastKid')||'4'}catch(e){}
 for(const [id,k] of [['k4','4'],['k7','7'],['kd','d']])$(id).addEventListener('click',()=>{last=k;try{localStorage.setItem('kidsEnLastKid',k)}catch(e){}});
-function leave(){try{speechSynthesis.cancel()}catch(e){}if(!$('talk').hidden)$('back').click();$('viet').hidden=true;$('math').hidden=true;$('pick').hidden=false}
+function leave(){try{window.VI&&VI.stop()}catch(e){}if(!$('talk').hidden)$('back').click();$('viet').hidden=true;$('math').hidden=true;$('pick').hidden=false}
 function sync(){const v=views.find(x=>!$(x).hidden)||'pick';document.body.dataset.view=v;
   const tab=v=='viet'?'nav_vi':v=='math'?'nav_math':A.isAdult()?'kp':'nav_en';
   for(const t of ['nav_en','nav_vi','nav_math','kp'])$(t).setAttribute('aria-pressed',t==tab)}

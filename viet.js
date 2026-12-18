@@ -66,5 +66,5 @@ $('vBody').addEventListener('click',async e=>{const c=e.target.closest('.vcard')
  c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');A.bubble(l[0].toUpperCase()+' '+l[0]+'  '+l[3]);await say(l[4])});
 for(const k of ['abc','ghep','game','write'])$('vt_'+k).onclick=()=>{mode=k;if(k=='game')game=null;render()};
 $('vietBtn').onclick=()=>{$('pick').hidden=true;$('viet').hidden=false;mode='abc';render();$('viet').scrollIntoView({behavior:'smooth',block:'start'});A.bubble('Xin chào! Mình cùng học chữ nhé!');say('Xin chào bé! Mình cùng học chữ cái tiếng Việt nhé!')};
-$('vBack').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}$('viet').hidden=true;$('pick').hidden=false};
+$('vBack').onclick=()=>{try{window.VI&&VI.stop()}catch(e){}$('viet').hidden=true;$('pick').hidden=false};
 }

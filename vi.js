@@ -51,7 +51,7 @@ function synth(t,o){return new Promise(r=>{try{const u=new SpeechSynthesisUttera
 let mode='';
 const LS=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},SS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 // voice choice: 'google' (Google voice, no key), 'gemini' (needs key), 'device'
-const vmode=()=>{const m=LS('kidsEnViMode','google');return m=='gemini'&&!key()?'google':m};
+const vmode=()=>'google';
 const speed=()=>Math.min(1.3,Math.max(.6,+LS('kidsEnViSpeed','0.9')||.9));
 // iOS voices read a capitalised short word (Bé, Bơ) like an abbreviation ("Bớ"),
 // so Vietnamese text is spoken in lower case; tones and meaning stay the same.
@@ -61,35 +61,30 @@ function stop(){try{if(speechSynthesis.speaking||speechSynthesis.pending)speechS
 // Google voice: same voice as Google Translate; long text is sent in short pieces
 let gOff=0;
 function chunks(t){const out=[];for(const s of t.split(/(?<=[.!?:,;])\s+/)){let x=s;while(x.length>180){const k=x.lastIndexOf(' ',180)||180;out.push(x.slice(0,k));x=x.slice(k).trim()}if(x)out.push(x)}return out}
-function gUrl(t){return 'https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&ttsspeed=1&q='+encodeURIComponent(t)}
+function gUrl(t,lang){return 'https://translate.google.com/translate_tts?ie=UTF-8&tl='+(lang||'vi')+'&client=tw-ob&ttsspeed=1&q='+encodeURIComponent(t)}
 let gen=0;
 // resolves 'ok', 'fail' (real error) or 'cut' (a newer line interrupted it)
-function playG(t,my){return new Promise(r=>{let started=false,done=false;const end=v=>{if(!done){done=true;clearTimeout(t1);clearTimeout(t2);r(my!==gen?'cut':v)}};
+function playG(t,my,lang,rate){return new Promise(r=>{let started=false,done=false;const end=v=>{if(!done){done=true;clearTimeout(t1);clearTimeout(t2);r(my!==gen?'cut':v)}};
   au.onplaying=()=>{started=true};au.onended=()=>end('ok');au.onerror=()=>end(started?'ok':'fail');au.onpause=()=>{if(my!==gen)end('cut')};
   try{au.preservesPitch=true;au.webkitPreservesPitch=true}catch(e){}
-  au.src=gUrl(t);au.playbackRate=speed();au.play().then(()=>{try{au.playbackRate=speed()}catch(e){}},e=>end(e&&e.name=='AbortError'?'cut':'fail'));
+  const pr=rate||speed();au.src=gUrl(t,lang);au.playbackRate=pr;au.play().then(()=>{try{au.playbackRate=pr}catch(e){}},e=>end(e&&e.name=='AbortError'?'cut':'fail'));
   const t1=setTimeout(()=>{if(!started)end('fail')},6000),t2=setTimeout(()=>end(started?'ok':'fail'),20000)})}
-async function google(t,my){if(Date.now()<gOff)return false;
-  for(const c of chunks(t)){const v=await playG(c,my);if(v=='cut')return true;if(v=='fail'){if(my===gen)gOff=Date.now()+30000;return false}}return true}
+async function google(t,my,lang,rate){
+  for(const c of chunks(t)){const v=await playG(c,my,lang,rate);if(v=='cut')return true;if(v=='fail'){if(my===gen){mode='fail';showInfo()}return false}}if(my===gen)mode='google';return true}
 async function say1(t,o={}){await ready();const my=++gen;
   if(o.cancel!==false){try{if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();await wait(80)}}catch(e){}
     try{au.pause()}catch(e){}}
-  const m=vmode();
-  if(m=='google'){if(await google(t,my)){mode='google';return}if(my!==gen)return}
-  if(m=='gemini'||(m=='google'&&key())||(!voice()&&key())){const u=await gemUrl(t);if(u){au.playbackRate=speed();if(await playUrl(u)){mode='gemini';return}}}
-  mode=voice()?'voice':'none';return synth(t,{...o,rate:(o.rate||.85)*speed()/.9})}
+  await google(t,my,'vi')}
+// English lines, also with the Google voice (app.js)
+async function en(t,rate,cut){t=String(t||'').trim();if(!t)return;const my=++gen;if(cut!==false){stop()}
+  return google(t,my,'en',Math.min(1.4,Math.max(.5,(rate||.9)*speed()/.9)))}
 async function info(){await ready();const v=voice();
   return{voice:v?v.name+' ('+v.lang+')':'',count:VO.length,gem:!!key(),mode,vmode:vmode()}}
-window.VI={say,voice,info,ready,version:'v26'};
+window.VI={say,en,stop:()=>{gen++;stop()},voice,info,ready,version:'v27'};
 async function showInfo(){const el=document.getElementById('viInfo');if(!el)return;const i=await info();
-  document.querySelectorAll('#viModes button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m==i.vmode);if(b.dataset.m=='gemini')b.hidden=!i.gem});
-  const used=i.mode||i.vmode;let h='';
-  if(i.vmode=='google')h=used=='google'||!i.mode?'✅ Đang dùng giọng Google (cần mạng).':'⚠️ Chưa phát được giọng Google, đang dùng '+(used=='gemini'?'giọng AI Gemini':'giọng của máy')+'.';
-  else if(i.vmode=='gemini')h='✅ Đang dùng giọng AI Gemini. Câu đã đọc được lưu lại trên máy.';
-  else h=i.voice?'✅ Đang dùng giọng của máy: <b>'+i.voice+'</b>.':'⚠️ Máy chưa có giọng tiếng Việt. iPhone: <b>Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Việt → tải giọng Linh</b>.';
+  const h=i.mode=='fail'?'⚠️ Chưa phát được giọng Google. Bạn kiểm tra mạng rồi bấm Nghe thử lại nhé.':'✅ Đang dùng giọng Google cho mọi câu (cần mạng).';
   el.innerHTML=h;const sp=document.getElementById('viSpeedV');if(sp)sp.textContent=speed().toFixed(2)+'×'}
 document.addEventListener('DOMContentLoaded',()=>{
-  document.querySelectorAll('#viModes button').forEach(b=>b.onclick=()=>{SS('kidsEnViMode',b.dataset.m);mode='';showInfo()});
   const r=document.getElementById('viSpeed');if(r){r.value=speed();r.oninput=()=>{SS('kidsEnViSpeed',r.value);showInfo()}}
   const b=document.getElementById('viTest');
   if(b)b.onclick=async()=>{await say('Xin chào Bơ, xin chào Bắp. Bé bấm vào từng con để đếm nhé!');showInfo()};showInfo();

@@ -116,10 +116,10 @@ function nameParts(text){
   if(last<text.length)out.push({t:text.slice(last)});return out;
 }
 async function speak(text,slow){
-  const parts='speechSynthesis' in window&&!tts?nameParts(text):null;
+  const parts=window.VI&&!tts?nameParts(text):null;
   if(!parts)return speak1(text,slow,text);
   const shown=text.replace(new RegExp('\\b('+[nm('o'),nm('y')].map(plain).join('|')+')\\b','g'),m=>[nm('o'),nm('y')].find(n=>plain(n)==m)||m);
-  bubble(shown);try{speechSynthesis.cancel()}catch(e){}
+  bubble(shown);try{window.VI&&VI.stop()}catch(e){}
   for(const p of parts){if(!/[\p{L}\d]/u.test(p.t))continue;if(p.vi)await sayVi(p.t);else await speak1(p.t,slow,shown,true)}
 }
 async function speak1(text,slow,show,noCancel){
@@ -127,13 +127,11 @@ async function speak1(text,slow,show,noCancel){
   const rate=slow?.7:KID[S.kid].rate;
   try{
     if(tts){await tts.speak(text,{voice:P().voice,rate,language:'en'})}
-    else if('speechSynthesis' in window){await new Promise(r=>{if(!noCancel)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate;u.pitch=P().pitch;
-      const v=speechSynthesis.getVoices().find(v=>/en(-|_)(US|GB)/.test(v.lang)&&/female|samantha|zira|aria|jenny|google us/i.test(v.name))||speechSynthesis.getVoices().find(v=>/^en/.test(v.lang));if(v)u.voice=v;
-      u.onend=u.onerror=r;speechSynthesis.speak(u);setTimeout(r,15000)})}
+    else if(window.VI){await VI.en(text,rate,!noCancel)}
   }catch(e){}
   stage.classList.remove('talking');
 }
-function stopTalk(){try{tts&&tts.stop()}catch(e){};try{speechSynthesis.cancel()}catch(e){}}
+function stopTalk(){try{tts&&tts.stop()}catch(e){};try{window.VI&&VI.stop()}catch(e){}}
 $('trick').onclick=()=>{const t=pick(TRICKS);owlDo(t.c);status(t.vi);speak(t.en)};
 $('joke').onclick=()=>{const j=pick(JOKES);owlDo('wobble');status(j[1]);speak(j[0]+' Ha ha ha!')};
 
