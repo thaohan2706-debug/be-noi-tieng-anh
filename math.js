@@ -28,8 +28,8 @@ function newQ(){
   const ans=plus?a+b:a-b;return {html:`<div class="meq">${a} ${plus?'+':'−'} ${b} = <span class="mq">?</span></div>`+(plus?row(e,a)+'<b class="mop">+</b>'+row(e,b,'new'):row(e,a-b)+row(e,b,'gone')),say:`${NUM[a]} ${plus?'cộng':'trừ'} ${NUM[b]} bằng mấy?`,ans,max:10}}
  const st=pick(STORIES)();return {html:`<p class="mstory">${st.t}</p><div class="mpics">${st.p}</div>`,say:st.t,ans:st.a,max:10};
 }
-function render(){for(const k of ['dem','tinh','do'])$('mt_'+k).setAttribute('aria-pressed',mode==k);
- $('mLim').hidden=mode=='do';for(const n of [5,10])$('ml_'+n).setAttribute('aria-pressed',lim==n);
+function render(){for(const k of ['dem','tinh','do','viet'])$('mt_'+k).setAttribute('aria-pressed',mode==k);
+ $('mLim').hidden=mode=='do'||mode=='viet';if(mode=='viet'){window.WRITE.mount($('mBody'),'digits');return}for(const n of [5,10])$('ml_'+n).setAttribute('aria-pressed',lim==n);
  if(!R)R={i:0,ok:0,n:5};const B=$('mBody');
  if(R.i>=R.n){B.innerHTML=`<div class="vdone"><span>${R.ok==R.n?'🏆':'🎉'}</span><p>${kid()} làm đúng ${R.ok}/${R.n} câu!</p><button class="btn blue big" id="mAgain">Chơi tiếp</button></div>`;
   if(R.ok>=R.n-1)A.confetti();say(R.ok==R.n?`Hoan hô! ${kid()} giỏi toán quá!`:`${kid()} giỏi lắm! Mình chơi tiếp nhé!`);$('mAgain').onclick=()=>{R=null;render()};return}
@@ -44,7 +44,7 @@ function render(){for(const k of ['dem','tinh','do'])$('mt_'+k).setAttribute('ar
   setTimeout(()=>{busy=false;R.i++;render()},700)};
  say(q.say);
 }
-for(const k of ['dem','tinh','do'])$('mt_'+k).onclick=()=>{mode=k;R=null;render()};
+for(const k of ['dem','tinh','do','viet'])$('mt_'+k).onclick=()=>{mode=k;R=null;render()};
 for(const n of [5,10])$('ml_'+n).onclick=()=>{lim=n;R=null;render()};
 $('mathBtn').onclick=()=>{$('pick').hidden=true;$('math').hidden=false;mode='dem';R=null;render();$('math').scrollIntoView({behavior:'smooth',block:'start'});A.bubble('Mình cùng chơi toán nhé!')};
 $('mBack').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}$('math').hidden=true;$('pick').hidden=false};

@@ -35,8 +35,9 @@ const CONS={b:'bờ',c:'cờ',k:'cờ',q:'cờ',d:'dờ','đ':'đờ',g:'gờ',h
 function spell(g){const d=g[1].normalize('NFD');const tone=[...d].map(c=>TONE[c]).find(Boolean);
   const base=[...d].filter(c=>!TONE[c]).join('').normalize('NFC');const syl=g[0]+base;
   return [CONS[g[0]]||g[0],base,syl,...(tone?[tone,g[2]]:[])]}
-function tabs(){for(const k of ['abc','ghep','game'])$('vt_'+k).setAttribute('aria-pressed',mode==k)}
+function tabs(){for(const k of ['abc','ghep','game','write'])$('vt_'+k).setAttribute('aria-pressed',mode==k)}
 function render(){tabs();const B=$('vBody');
+ if(mode=='write'){window.WRITE.mount(B,'letters');return}
  if(mode=='abc'){B.innerHTML=`<p class="vhint">Bấm vào chữ để nghe đọc nhé!</p><div class="vgrid">${LET.map((l,i)=>`<button class="vcard" data-i="${i}" style="--c:${COL[i%COL.length]}"><span class="vbig">${l[0].toUpperCase()} ${l[0]}</span><span class="vpic">${l[3]}</span><span class="vword">${l[2].replace(l[0],`<u>${l[0]}</u>`)}</span></button>`).join('')}</div>`;return}
  if(mode=='ghep'){const g=GHEP[gi];B.innerHTML=`<p class="vhint">Ghép chữ ${gi+1}/${GHEP.length}: bấm "Ghép lại" nhé!</p>
   <div class="vmerge" id="vm"><span class="vt a">${g[0]}</span><span class="plus">+</span><span class="vt b">${g[1]}</span></div>
@@ -63,7 +64,7 @@ function render(){tabs();const B=$('vBody');
 }
 $('vBody').addEventListener('click',async e=>{const c=e.target.closest('.vcard');if(!c)return;const l=LET[+c.dataset.i];
  c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');A.bubble(l[0].toUpperCase()+' '+l[0]+'  '+l[3]);await say(l[4])});
-for(const k of ['abc','ghep','game'])$('vt_'+k).onclick=()=>{mode=k;if(k=='game')game=null;render()};
+for(const k of ['abc','ghep','game','write'])$('vt_'+k).onclick=()=>{mode=k;if(k=='game')game=null;render()};
 $('vietBtn').onclick=()=>{$('pick').hidden=true;$('viet').hidden=false;mode='abc';render();$('viet').scrollIntoView({behavior:'smooth',block:'start'});A.bubble('Xin chào! Mình cùng học chữ nhé!');say('Xin chào bé! Mình cùng học chữ cái tiếng Việt nhé!')};
 $('vBack').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}$('viet').hidden=true;$('pick').hidden=false};
 }
