@@ -1,5 +1,6 @@
 // Cloudflare Worker for "Bé nói tiếng Anh": free AI with Workers AI (no API key, no card).
 // Setup: add a Workers AI binding named AI (Settings > Bindings > Add > Workers AI).
+// Sync (optional): add a KV namespace binding named SYNC so all family devices share progress.
 // The free plan gives 10,000 Neurons a day (about 500+ chat turns); past that, requests
 // simply fail until 00:00 UTC (7:00 sáng giờ Việt Nam) and the app uses its built-in lessons.
 const ORIGINS = ['https://thaohan2706-debug.github.io'];
@@ -10,9 +11,12 @@ export default {
   async fetch(req, env) {
     const origin = req.headers.get('Origin') || '';
     const ok = ORIGINS.includes(origin) || (env.ALLOWED_ORIGIN || '').split(',').map(s => s.trim()).includes(origin);
-    const cors = { 'Access-Control-Allow-Origin': ok ? origin : 'null', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'content-type', 'Vary': 'Origin' };
+    const cors = { 'Access-Control-Allow-Origin': ok ? origin : 'null', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'content-type', 'Vary': 'Origin' };
     if (req.method === 'OPTIONS') return new Response(null, { status: ok ? 204 : 403, headers: cors });
-    if (!ok || req.method !== 'POST') return new Response('Forbidden', { status: 403, headers: cors });
+    if (!ok) return new Response('Forbidden', { status: 403, headers: cors });
+    const url = new URL(req.url);
+    if (url.pathname === '/sync') return sync(req, env, url, cors);
+    if (req.method !== 'POST') return new Response('Forbidden', { status: 403, headers: cors });
     if (!env.AI) return json({ error: 'no_ai_binding' }, 500, cors);
 
     let body;
@@ -47,4 +51,24 @@ export default {
     }
   }
 };
+// Family sync: one JSON record per family code, merged key by key (newest wins).
+async function sync(req, env, url, cors) {
+  if (!env.SYNC) return json({ error: 'no_sync_binding' }, 500, cors);
+  const code = String(url.searchParams.get('c') || '');
+  if (!/^[A-Z0-9-]{10,40}$/.test(code)) return json({ error: 'bad_code' }, 400, cors);
+  const k = 'fam:' + code;
+  const cur = (await env.SYNC.get(k, 'json')) || { data: {} };
+  if (req.method === 'GET') return json(cur, 200, cors);
+  if (req.method !== 'POST') return json({ error: 'method' }, 405, cors);
+  let body; try { body = await req.json(); } catch { return json({ error: 'bad_json' }, 400, cors); }
+  const inc = body && typeof body.data === 'object' ? body.data : {};
+  let changed = false;
+  for (const [key, val] of Object.entries(inc)) {
+    if (!/^kidsEn[A-Za-z]{1,30}$/.test(key) || !Array.isArray(val) || val.length !== 2) continue;
+    const [v, ts] = val; if (typeof ts !== 'number' || (v !== null && typeof v !== 'string') || (v && v.length > 200000)) continue;
+    if (!cur.data[key] || cur.data[key][1] < ts) { cur.data[key] = [v, ts]; changed = true; }
+  }
+  if (changed) { cur.t = Date.now(); const s = JSON.stringify(cur); if (s.length > 1000000) return json({ error: 'too_big' }, 413, cors); await env.SYNC.put(k, s); }
+  return json(cur, 200, cors);
+}
 const json = (o, s, h) => new Response(JSON.stringify(o), { status: s, headers: { ...h, 'content-type': 'application/json' } });

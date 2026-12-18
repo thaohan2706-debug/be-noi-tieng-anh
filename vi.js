@@ -80,7 +80,7 @@ async function say1(t,o={}){await ready();const my=++gen;
   mode=voice()?'voice':'none';return synth(t,{...o,rate:(o.rate||.85)*speed()/.9})}
 async function info(){await ready();const v=voice();
   return{voice:v?v.name+' ('+v.lang+')':'',count:VO.length,gem:!!key(),mode,vmode:vmode()}}
-window.VI={say,voice,info,ready,version:'v25'};
+window.VI={say,voice,info,ready,version:'v26'};
 async function showInfo(){const el=document.getElementById('viInfo');if(!el)return;const i=await info();
   document.querySelectorAll('#viModes button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m==i.vmode);if(b.dataset.m=='gemini')b.hidden=!i.gem});
   const used=i.mode||i.vmode;let h='';
