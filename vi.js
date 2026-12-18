@@ -52,7 +52,7 @@ let mode='';
 const LS=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},SS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 // voice choice: 'google' (Google voice, no key), 'gemini' (needs key), 'device'
 const vmode=()=>'google';
-const speed=()=>Math.min(1.3,Math.max(.6,+LS('kidsEnViSpeed','0.9')||.9));
+const speed=()=>Math.min(1.3,Math.max(.6,+LS('kidsEnViSpeed','0.95')||.95));
 // iOS voices read a capitalised short word (Bé, Bơ) like an abbreviation ("Bớ"),
 // so Vietnamese text is spoken in lower case; tones and meaning stay the same.
 const low=t=>t.toLocaleLowerCase('vi-VN');
@@ -80,7 +80,7 @@ async function en(t,rate,cut){t=String(t||'').trim();if(!t)return;const my=++gen
   return google(t,my,'en',Math.min(1.4,Math.max(.5,(rate||.9)*speed()/.9)))}
 async function info(){await ready();const v=voice();
   return{voice:v?v.name+' ('+v.lang+')':'',count:VO.length,gem:!!key(),mode,vmode:vmode()}}
-window.VI={say,en,stop:()=>{gen++;stop()},voice,info,ready,version:'v27'};
+window.VI={say,en,stop:()=>{gen++;stop()},voice,info,ready,version:'v28'};
 async function showInfo(){const el=document.getElementById('viInfo');if(!el)return;const i=await info();
   const h=i.mode=='fail'?'⚠️ Chưa phát được giọng Google. Bạn kiểm tra mạng rồi bấm Nghe thử lại nhé.':'✅ Đang dùng giọng Google cho mọi câu (cần mạng).';
   el.innerHTML=h;const sp=document.getElementById('viSpeedV');if(sp)sp.textContent=speed().toFixed(2)+'×'}
