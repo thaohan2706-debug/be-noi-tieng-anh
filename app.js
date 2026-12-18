@@ -38,8 +38,8 @@ const saveST=()=>{try{localStorage.setItem('kidsEnStats',JSON.stringify(ST))}cat
 const dayST=()=>ST.days[today()]||(ST.days[today()]={sec:0,said:0});
 let retry=0,review=[],hunt=null,lastMe=null,drill=null,LS={stars:0,said:0,fixes:[]};
 let sample=null,tts=null,dict=null,sr=null,busy=false,listening=false,heard='',part='',step=0,stream=null,apiKey='';
-try{apiKey=localStorage.getItem('kidsEnKey')||''}catch(e){}
-$('apiKey').value=apiKey?'••••••••':'';
+let gemKey='';try{apiKey=localStorage.getItem('kidsEnKey')||'';gemKey=localStorage.getItem('kidsEnGem')||''}catch(e){}
+$('apiKey').value=apiKey?'••••••••':'';$('gemKey').value=gemKey?'••••••••':'';
 
 /* ---------- speaking check ---------- */
 const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
@@ -138,7 +138,7 @@ $('trick').onclick=()=>{const t=pick(TRICKS);owlDo(t.c);status(t.vi);speak(t.en)
 $('joke').onclick=()=>{const j=pick(JOKES);owlDo('wobble');status(j[1]);speak(j[0]+' Ha ha ha!')};
 
 /* ---------- AI ---------- */
-const FIXSPEC='null if the last answer was fine (ignore capital letters and punctuation), otherwise an object {"en": "the corrected sentence, keeping the learner\'s meaning", "vi": "a very short, simple and kind Vietnamese explanation of what to change, e.g. Sau he/she thì like thêm s"}';
+const FIXSPEC='null if the last answer is already correct English, even if it is short or different from what you expected (ignore capital letters and punctuation). Only fix real grammar or word mistakes, keep the learner\'s exact meaning and as many of their words as possible, never change what they said into a different sentence. If the learner spoke Vietnamese, put the natural English translation of exactly what they said. Otherwise an object {"en": "the corrected sentence, keeping the learner\'s meaning", "vi": "a very short, simple and kind Vietnamese explanation of what to change, e.g. Sau he/she thì like thêm s"}';
 /* ---------- local grammar helper: common mistakes of Vietnamese learners ---------- */
 const BEADJ='happy|sad|hungry|thirsty|tired|sleepy|fine|ok|okay|good|hot|cold|sick|ready|busy|late|full|bored|scared|excited|sorry|here|home|new|five|six|seven|four|three|two';
 const FIXES=[
@@ -160,10 +160,16 @@ function localFix(text){
   out=out.replace(/(^|[.!?]\s+)i\b/g,(m,p)=>p+'I').replace(/\bi\b(?=['\s])/g,'I');
   return why.length?{en:out[0].toUpperCase()+out.slice(1),vi:why.join(' ')}:null;
 }
+const isVi=t=>/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(t);
+function goodFix(said,fx){if(isVi(said)){fx.vi=fx.vi||'Câu tiếng Anh tương ứng';fx.tr=true;return true}
+  const a=norm(said).split(' ').filter(Boolean),b=norm(fx.en).split(' ').filter(Boolean);if(!a.length||!b.length)return false;
+  const keep=a.filter(w=>b.includes(w)||b.includes(w+'s')||b.includes(w.replace(/s$/,''))).length/a.length;
+  return keep>=.6&&b.length<=a.length*1.8+2}
+try{ST.fixes=(ST.fixes||[]).filter(f=>goodFix(f.said||'',{...f}));saveST()}catch(e){}
 function showFix(d,fx){
   if(!fx||!fx.en||norm(fx.en)==norm(d.dataset.t||''))return false;
   const f=document.createElement('div');f.className='fix';
-  f.innerHTML=`<b>✏️ ${S.adult?'Nói đúng hơn':'Nói thế này nhé'}:</b> <button class="say1">🔊 ${esc(fx.en)}</button>${fx.vi?`<small>${esc(fx.vi)}</small>`:''}`;
+  f.innerHTML=`<b>${fx.tr?'🇬🇧 Tiếng Anh nói là':'✏️ '+(S.adult?'Nói đúng hơn':'Nói thế này nhé')}:</b> <button class="say1">🔊 ${esc(fx.en)}</button>${fx.vi?`<small>${esc(fx.vi)}</small>`:''}`;
   f.querySelector('button').onclick=()=>speak(fx.en);d.append(f);LS.fixes.push(fx);ST.fixes=[{en:fx.en,vi:fx.vi||'',said:d.dataset.t||''},...(ST.fixes||[]).filter(x=>x.en!=fx.en)].slice(0,30);saveST();return true;
 }
 function prompt(extra){
@@ -193,7 +199,22 @@ ${convo}
 
 Reply with JSON only, no other text: {"say": "what ${P().name} says next, max 2 short sentences", "vi": "Vietnamese meaning of say, for the parent", "suggest": ["2 or 3 very short English answers the child could say next"], "star": true if the child's last answer was a good English try else false, "fix": ${FIXSPEC}, "trick": one of "spin","wobble","flapfly","hatfly","joy" or "" for a funny owl move that fits${S.duo?', "to": "o" or "y"':''}}`;
 }
+const GEM_MODELS=['gemini-3.8-flash','gemini-flash-latest'];
+async function callGemini(text,images){
+  const parts=[{text}];for(const b of images||[]){const d=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});parts.push({inline_data:{mime_type:'image/jpeg',data:d.split(',')[1]}})}
+  let last;for(const m of GEM_MODELS){
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':gemKey},
+      body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{responseMimeType:'application/json',maxOutputTokens:1024,temperature:.7}})});
+    if(r.status==400||r.status==403){const j=await r.json().catch(()=>({}));const msg=JSON.stringify(j);if(/API_KEY|PERMISSION|key/i.test(msg))throw {code:'bad_gem'};last={code:'http'};continue}
+    if(r.status==404){last={code:'http'};continue}
+    if(r.status==429)throw {code:'rate_limited'};if(!r.ok){last={code:'http'};continue}
+    const j=await r.json();const txt=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('');
+    if(!txt){last={code:'empty'};continue}
+    return JSON.parse(txt.slice(txt.indexOf('{'),txt.lastIndexOf('}')+1))}
+  throw last||{code:'http'};
+}
 async function callApi(text,images){
+  if(gemKey){try{return await callGemini(text,images)}catch(e){if(e&&e.code=='bad_gem'){status('Khoá Gemini không đúng, dùng AI dự phòng.');}if(!apiKey&&!AI_PROXY)throw e}}
   if(AI_PROXY){const imgs=[];for(const b of images||[]){const d=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});imgs.push(d.split(',')[1])}
     const r=await fetch(AI_PROXY,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text,images:imgs})});
     if(!r.ok)throw {code:r.status==429?'rate_limited':'http'};const j=await r.json();if(j.error)throw {code:j.error};
@@ -209,7 +230,7 @@ async function callApi(text,images){
   return JSON.parse(txt.slice(txt.indexOf('{'),txt.lastIndexOf('}')+1));
 }
 let aiOff=false;
-const hasAI=()=>!aiOff&&(!!sample||!!apiKey||!!AI_PROXY);
+const hasAI=()=>!aiOff&&(!!sample||!!gemKey||!!apiKey||!!AI_PROXY);
 async function ask(extra,images){
   if(!hasAI()){busy=true;setBtns();status('Đang gọi '+PV()+'...');await READY;busy=false}
   if(!hasAI())return offTurn(!!extra&&S.hist.length==0);
@@ -223,7 +244,7 @@ async function ask(extra,images){
     S.hist.push({r:'ai',t:r.say});S.last=r.say;
     if(S.duo)setWho(r.to=='o'?'o':r.to=='y'?'y':(S.who=='o'?'y':'o'));
     if(r.star&&S.hist.length>1)addStar();else if(r.trick&&TRICKS.some(t=>t.c==r.trick))owlDo(r.trick);
-    let fixed=false;if(r.fix&&r.fix.en&&lastMe&&!lastMe.querySelector('.fix'))fixed=showFix(lastMe,r.fix);
+    let fixed=false;if(r.fix&&r.fix.en&&lastMe&&!lastMe.querySelector('.fix')&&goodFix(lastMe.dataset.t||'',r.fix))fixed=showFix(lastMe,r.fix);
     addMsg('ai',r.say,r.vi);showSay(r.suggest);dots();
     busy=false;setBtns();status(r.star&&S.hist.length>2?'Giỏi quá! +1 sao':PV()+' đang nói...');
     if(fixed){await speak(r.fix.en);await new Promise(z=>setTimeout(z,300))}await speak(r.say);
@@ -383,6 +404,8 @@ $('back').onclick=()=>{S.topic=null;review=[];drill=null;stopTalk();$('pick').hi
 $('again').onclick=()=>S.last&&speak(S.last);
 $('slow').onclick=()=>S.last&&speak(S.last,true);
 $('typeF').onsubmit=e=>{e.preventDefault();const v=$('typeI').value;$('typeI').value='';send(v)};
+$('saveGem').onclick=()=>{const v=$('gemKey').value.trim();aiOff=false;if(v&&!v.startsWith('•')){gemKey=v;try{localStorage.setItem('kidsEnGem',v)}catch(e){}$('gemKey').value='••••••••';$('gemNote').textContent='Đã lưu khoá Gemini. '+PV()+' sẽ trò chuyện bằng Gemini.'}
+  else if(!v){gemKey='';try{localStorage.removeItem('kidsEnGem')}catch(e){}$('gemNote').textContent='Đã xoá khoá Gemini.'}setBtns()};
 $('saveKey').onclick=()=>{const v=$('apiKey').value.trim();if(v&&!v.startsWith('•')){apiKey=v;try{localStorage.setItem('kidsEnKey',v)}catch(e){}$('apiKey').value='••••••••';$('keyNote').textContent='Đã lưu. '+PV()+' sẽ trò chuyện bằng AI.'}
   else if(!v){apiKey='';try{localStorage.removeItem('kidsEnKey')}catch(e){}$('keyNote').textContent='Đã xoá khoá. '+PV()+' dùng bài có sẵn.'}setBtns()};
 
@@ -497,7 +520,7 @@ const READY=(async()=>{
   if(!dict)setupSR();
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||inClaude){$('camOn').hidden=true}
   $('snap').hidden=!hasAI()||(!$('camOn').hidden&&!stream);
-  $('aiNote').textContent=sample?'Đang dùng AI của claude.ai.':AI_PROXY?'Đang dùng AI qua máy chủ riêng của gia đình.':apiKey?'Đang dùng AI bằng khoá đã lưu trên máy này.':'Chưa có AI: bạn học nói theo bài soạn sẵn.';
+  $('aiNote').textContent=sample?'Đang dùng AI của claude.ai.':gemKey?'Đang dùng AI Gemini bằng khoá đã lưu trên máy này.':AI_PROXY?'Đang dùng AI qua máy chủ riêng của gia đình.':apiKey?'Đang dùng AI bằng khoá đã lưu trên máy này.':'Chưa có AI: bạn học nói theo bài soạn sẵn.';
   if(!dict&&!sr)$('capNote').textContent='Trình duyệt này chưa nghe được giọng nói. Dùng Chrome hoặc Edge để nói nhé, ở đây hãy bấm câu gợi ý.';
   setBtns();
 })();
