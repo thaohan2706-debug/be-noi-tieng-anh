@@ -56,7 +56,7 @@ function noteHard(miss){for(const m of miss){ST.hard[m]=(ST.hard[m]||0)+1}saveST
 /* ---------- pals ---------- */
 const P=()=>PALS[S.pal],PV=()=>S.adult?'Trợ lý '+P().name:P().vi,U=(k,a)=>S.adult?a:k;
 function renderPals(){$('pals').innerHTML=Object.entries(PALS).map(([k,p])=>`<button data-k="${k}" aria-pressed="${k==S.pal}"><svg viewBox="-10 -45 320 330">${drawPal(p)}</svg>${S.adult?p.name:p.vi}</button>`).join('')}
-function setPal(k){S.pal=k;try{localStorage.setItem('kidsEnPal',k)}catch(e){}$('owl').innerHTML=drawPal(P());$('owl').setAttribute('aria-label',PV());renderPals()}
+function setPal(k){S.pal=k;try{if(document.body.classList.contains('call'))$('callWho').textContent='Đang gọi với '+PV()}catch(e){}try{localStorage.setItem('kidsEnPal',k)}catch(e){}$('owl').innerHTML=drawPal(P());$('owl').setAttribute('aria-label',PV());renderPals()}
 $('pals').onclick=e=>{const b=e.target.closest('button');if(!b)return;setPal(b.dataset.k);owlDo('joy');speak(S.adult?`Hi! I am ${P().name}, your English coach. Let's practice!`:`${P().snd}! Hi! I am ${P().name}, a little ${P().kind}. Let's talk!`)};
 setPal(S.pal);
 /* ---------- topics, stars ---------- */
@@ -174,7 +174,7 @@ function showFix(d,fx){
 }
 function prompt(extra){
   const t=ALLT.find(x=>x.id==S.topic);
-  const convo=S.hist.map(h=>(h.r=='ai'?P().name+': ':(h.n||'Child')+': ')+h.t).join('\n')||'(start of conversation)';
+  const convo=S.hist.slice(-6).map(h=>(h.r=='ai'?P().name+': ':(h.n||'Child')+': ')+h.t).join('\n')||'(start of conversation)';
   const who=S.duo?`You are talking with TWO Vietnamese siblings at the same time: ${nm('o')} (older brother, 7) and ${nm('y')} (younger, 4).
 Older one: ${KID[7].rules.replace(/^The child is 7 years old, an early learner\. /,'')}
 Younger one: ${KID[4].rules.replace(/^The child is 4 years old, a total beginner\. /,'')}
@@ -199,13 +199,15 @@ ${convo}
 
 Reply with JSON only, no other text: {"say": "what ${P().name} says next, max 2 short sentences", "vi": "Vietnamese meaning of say, for the parent", "suggest": ["2 or 3 very short English answers the child could say next"], "star": true if the child's last answer was a good English try else false, "fix": ${FIXSPEC}, "trick": one of "spin","wobble","flapfly","hatfly","joy" or "" for a funny owl move that fits${S.duo?', "to": "o" or "y"':''}}`;
 }
-const GEM_MODELS=['gemini-3.8-flash','gemini-flash-latest'];
+const GEM_MODELS=['gemini-3.8-flash-lite','gemini-3.8-flash','gemini-flash-latest'];let gemThink=true;
 async function callGemini(text,images){
   const parts=[{text}];for(const b of images||[]){const d=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});parts.push({inline_data:{mime_type:'image/jpeg',data:d.split(',')[1]}})}
   let last;for(const m of GEM_MODELS){
-    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':gemKey},
-      body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{responseMimeType:'application/json',maxOutputTokens:1024,temperature:.7}})});
-    if(r.status==400||r.status==403){const j=await r.json().catch(()=>({}));const msg=JSON.stringify(j);if(/API_KEY|PERMISSION|key/i.test(msg))throw {code:'bad_gem'};last={code:'http'};continue}
+    const gc={responseMimeType:'application/json',maxOutputTokens:400,temperature:.7};if(gemThink)gc.thinkingConfig={thinkingLevel:'minimal'};
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',signal:AIS(),headers:{'content-type':'application/json','x-goog-api-key':gemKey},
+      body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:gc})});
+    if(r.status==400||r.status==403){const j=await r.json().catch(()=>({}));const msg=JSON.stringify(j);if(/API_KEY|PERMISSION|api key/i.test(msg))throw {code:'bad_gem'};
+      if(gemThink&&/thinking/i.test(msg)){gemThink=false;return callGemini(text,images)}last={code:'http'};continue}
     if(r.status==404){last={code:'http'};continue}
     if(r.status==429)throw {code:'rate_limited'};if(!r.ok){last={code:'http'};continue}
     const j=await r.json();const txt=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('');
@@ -216,28 +218,34 @@ async function callGemini(text,images){
 async function callApi(text,images){
   if(gemKey){try{return await callGemini(text,images)}catch(e){if(e&&e.code=='bad_gem'){status('Khoá Gemini không đúng, dùng AI dự phòng.');}if(!apiKey&&!AI_PROXY)throw e}}
   if(AI_PROXY){const imgs=[];for(const b of images||[]){const d=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});imgs.push(d.split(',')[1])}
-    const r=await fetch(AI_PROXY,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text,images:imgs})});
+    const r=await fetch(AI_PROXY,{method:'POST',signal:AIS(),headers:{'content-type':'application/json'},body:JSON.stringify({text,images:imgs})});
     if(!r.ok)throw {code:r.status==429?'rate_limited':'http'};const j=await r.json();if(j.error)throw {code:j.error};
     const txt=j.text||'';return JSON.parse(txt.slice(txt.indexOf('{'),txt.lastIndexOf('}')+1))}
   const content=[];
   for(const b of images||[]){const d=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:d.split(',')[1]}})}
   content.push({type:'text',text});
-  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-    body:JSON.stringify({model:'claude-opus-5-5',max_tokens:2048,output_config:{effort:'low'},messages:[{role:'user',content}]})});
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:AIS(),headers:{'content-type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:'claude-opus-5-5',max_tokens:600,output_config:{effort:'low'},messages:[{role:'user',content}]})});
   if(!r.ok)throw {code:r.status==429?'rate_limited':r.status==401?'bad_key':'http'};
   const j=await r.json();if(j.stop_reason=='refusal')throw {code:'refusal'};
   const txt=(j.content||[]).filter(c=>c.type=='text').map(c=>c.text).join('');
   return JSON.parse(txt.slice(txt.indexOf('{'),txt.lastIndexOf('}')+1));
 }
-let aiOff=false;
+let aiOff=false,slowN=0;let aiCtl=null;const AIS=()=>aiCtl&&aiCtl.signal;
+const FILL=['Hmm...','Ooh, let me think!','Good one!','Hmm, wait wait...'];
 const hasAI=()=>!aiOff&&(!!sample||!!gemKey||!!apiKey||!!AI_PROXY);
 async function ask(extra,images){
   if(!hasAI()){busy=true;setBtns();status('Đang gọi '+PV()+'...');await READY;busy=false}
   if(!hasAI())return offTurn(!!extra&&S.hist.length==0);
   busy=true;setBtns();$('owl').classList.add('think');status(PV()+' đang nghĩ... hừm hừm');
   try{
-    const p=prompt(extra);
-    const r=sample?await sample.json(p,{cache:false,modelTier:'quick',...(images?{images}:{})}):await callApi(p,images);
+    const p=prompt(extra);aiCtl=new AbortController();const ctl=aiCtl;let got=false;
+    const fill=setTimeout(()=>{if(!got&&!S.adult)bubble(FILL[Math.floor(Math.random()*FILL.length)])},1200);
+    const lim=images?15000:6000;const to=setTimeout(()=>ctl.abort(),lim);
+    let r;try{r=await Promise.race([sample?sample.json(p,{cache:false,modelTier:'quick',...(images?{images}:{})}):callApi(p,images),
+      new Promise((_,j)=>setTimeout(()=>j({code:'slow'}),lim+300))])}
+    catch(e){if(e&&(e.code=='slow'||e.name=='AbortError'))throw {code:'slow'};throw e}
+    finally{got=true;clearTimeout(fill);clearTimeout(to)}
     $('owl').classList.remove('think');
     if(!r||!r.say)throw {message:'no reply'};
     if(hunt&&r.star){hunt=null;$('found').hidden=true}
@@ -252,6 +260,7 @@ async function ask(extra,images){
   }catch(e){
     busy=false;setBtns();$('owl').classList.remove('think');
     if(e&&e.code=='bad_key'){status('Khoá API không đúng, '+PV()+' dùng bài có sẵn nhé.');apiKey='';return offTurn(S.hist.length==0)}
+    if(e&&e.code=='slow'&&!images){slowN=(slowN||0)+1;if(slowN>=3)aiOff=true;status(PV()+' trả lời nhanh bằng bài soạn sẵn nhé.');if(!S.hist.length||S.hist[S.hist.length-1].r=='me')return offTurn(S.hist.filter(h=>h.r=='ai').length==0);return}
     if(!sample&&!images){aiOff=true;status('AI đang nghỉ, '+PV()+' dùng bài soạn sẵn nhé.');if(!S.hist.length||S.hist[S.hist.length-1].r=='me')return offTurn(S.hist.filter(h=>h.r=='ai').length==0);return}
     status(e&&e.code=='rate_limited'?PV()+' hơi mệt, đợi chút rồi thử lại nhé.':e&&e.code=='not_granted'?'Cần cho phép AI để '+PV()+' trò chuyện.':'Có lỗi nhỏ, bấm gửi lại nhé.');
   }
@@ -438,6 +447,7 @@ $('camOn').onclick=async()=>{
   if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;$('camBox').hidden=true;$('camOn').textContent='Bật camera';$('snap').hidden=!hasAI();return}
   try{
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:640,height:480},audio:false});
+    $('seeYou').textContent=U('Thấy bé rồi nè!','Đã thấy bạn rồi!');
     $('video').srcObject=stream;$('camBox').hidden=false;$('camOn').textContent='Tắt camera';$('snap').hidden=!hasAI();
     owlDo('joy');speak(pick(['Peekaboo! I see you!','Hello there! I can see you! Wave to me!','Wow! Nice smile!']));
   }catch(e){$('camOn').hidden=true;$('snap').hidden=!hasAI();$('capNote').textContent='Không mở được webcam ở đây. '+U('Bé','Bạn')+' vẫn có thể chụp ảnh đồ vật cho '+PV()+' xem.'}
@@ -539,7 +549,7 @@ let callT=null,callS=0;
 function sceneFor(){const V=VOCAB[S.topic];$('scene').textContent=V?V.w.map(w=>w[1]).join(' '):'☁️ ⭐ ☁️'}
 $('callBtn').onclick=()=>{const on=!document.body.classList.contains('call');document.body.classList.toggle('call',on);$('callBar').hidden=!on;
   $('callBtn').textContent=on?'📴 Kết thúc gọi':'📞 Gọi video';$('callBtn').classList.toggle('end',on);
-  if(on){$('callWho').textContent=(S.adult?'Đang gọi với ':'Đang gọi với ')+P().name;sceneFor();callS=0;$('callTime').textContent='00:00';
+  if(on){$('callWho').textContent='Đang gọi với '+PV();sceneFor();callS=0;$('callTime').textContent='00:00';
     callT=setInterval(()=>{callS++;$('callTime').textContent=String(Math.floor(callS/60)).padStart(2,'0')+':'+String(callS%60).padStart(2,'0')},1000);
     if($('camBox').hidden&&!$('camOn').hidden)$('camOn').click();if(!S.last)speak(S.adult?`Hi! This is ${P().name}. Can you see me?`:`${P().snd}! Hi! It's ${P().name}! I can see you! Let's talk!`)}
   else{clearInterval(callT);if(!$('camBox').hidden)$('camOn').click()}};

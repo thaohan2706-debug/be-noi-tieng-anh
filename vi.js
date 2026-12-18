@@ -39,7 +39,23 @@ function synth(t,o){return new Promise(r=>{try{const u=new SpeechSynthesisUttera
   u.rate=o.rate||.85;u.pitch=o.pitch||1.1;let done=false;const f=()=>{if(!done){done=true;r()}};u.onend=u.onerror=f;
   speechSynthesis.speak(u);setTimeout(f,Math.max(3000,t.length*160))}catch(e){r()}})}
 let mode='';
-async function say(t,o={}){t=String(t||'').trim();if(!t)return;await ready();
+// recorded clips: names always sound right, whatever voice the phone has
+const CLIP={'bơ':'audio/vi/bo.mp3','bắp':'audio/vi/bap.mp3','bé':'audio/vi/be.mp3'};
+const NAME=/(^|[^\p{L}])(Bơ|Bắp|bơ|bắp)(?=$|[^\p{L}])/u;
+const pre={};for(const k in CLIP){const a=new Audio();a.preload='auto';a.src=CLIP[k];pre[k]=a}
+function clipFor(w){return CLIP[w.toLowerCase().replace(/[^\p{L}]/gu,'')]}
+async function say(t,o={}){t=String(t||'').trim();if(!t)return;
+  const one=clipFor(t);if(one&&t.replace(/[\s!.,?]/g,'').length<=4){stop();if(await playUrl(one))return}
+  if(NAME.test(t)){stop();const parts=[];let rest=t,m;
+    while((m=NAME.exec(rest))){const i=m.index+m[1].length;if(i)parts.push(rest.slice(0,i));parts.push(m[2]);rest=rest.slice(i+m[2].length)}
+    if(rest)parts.push(rest);
+    for(const p of parts){if(!/[\p{L}\d]/u.test(p))continue;const c=clipFor(p);
+      if(c&&p.trim().length<=4){if(await playUrl(c))continue}
+      await say1(p,{...o,cancel:false})}
+    return}
+  return say1(t,o)}
+function stop(){try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}try{au.pause()}catch(e){}}
+async function say1(t,o={}){await ready();
   if(o.cancel!==false){try{if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();await wait(80)}}catch(e){}
     try{au.pause()}catch(e){}}
   if(!voice()&&key()){const u=await gemUrl(t);if(u&&await playUrl(u)){mode='gemini';return}}
