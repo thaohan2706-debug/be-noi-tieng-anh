@@ -37,9 +37,24 @@ const ST2=[
  ()=>{const a=rnd(20,60),b=rnd(5,30);return {t:`${big()} có ${a} nhãn vở. ${kid()} có nhiều hơn ${big()} ${b} nhãn vở. Hỏi ${kid()} có bao nhiêu nhãn vở?`,p:'🏷️',a:a+b}},
  ()=>{const a=rnd(60,99),b=rnd(15,40);return {t:`Sợi dây dài ${a} xăng-ti-mét. Bố cắt đi ${b} xăng-ti-mét. Hỏi sợi dây còn lại dài bao nhiêu xăng-ti-mét?`,p:'🧵',a:a-b}}
 ];
+// Lớp 1: hình phẳng. Lớp 2: xem đồng hồ.
+const SH={tron:'hình tròn',vuong:'hình vuông',tamgiac:'hình tam giác',chunhat:'hình chữ nhật'};
+const SHC=['#ff6b6b','#4dabf7','#69db7c','#ffa94d','#9775fa'];
+function shape(k,c){const f=`fill="${c}" stroke="#1d2440" stroke-width="3"`;
+ return `<svg viewBox="0 0 100 100" width="84" height="84">${k=='tron'?`<circle cx="50" cy="50" r="38" ${f}/>`:k=='vuong'?`<rect x="14" y="14" width="72" height="72" ${f}/>`:k=='tamgiac'?`<polygon points="50,10 92,88 8,88" ${f}/>`:`<rect x="6" y="26" width="88" height="48" ${f}/>`}</svg>`}
+function clock(h,m){const ha=((h%12)+m/60)*30-90,ma=m*6-90,rad=a=>a*Math.PI/180;
+ const hx=50+24*Math.cos(rad(ha)),hy=50+24*Math.sin(rad(ha)),mx=50+36*Math.cos(rad(ma)),my=50+36*Math.sin(rad(ma));
+ let n='';for(let i=1;i<=12;i++){const a=rad(i*30-90);n+=`<text x="${50+40*Math.cos(a)}" y="${50+40*Math.sin(a)+4}" text-anchor="middle" font-size="10" font-weight="700">${i}</text>`}
+ return `<svg viewBox="0 0 100 100" width="200" height="200"><circle cx="50" cy="50" r="48" fill="#fff" stroke="#1d2440" stroke-width="3"/>${n}<line x1="50" y1="50" x2="${hx}" y2="${hy}" stroke="#1d2440" stroke-width="5" stroke-linecap="round"/><line x1="50" y1="50" x2="${mx}" y2="${my}" stroke="#e8590c" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="50" r="3"/></svg>`}
+const tlab=(h,m)=>m?`${h} giờ ${m} phút`:`${h} giờ`;
 let mode='dem',lim=5,R=null,busy=false;
 function opts(ans,max){if(typeof ans=='string')return ['>','<','='];const s=new Set([ans]);const d=ans>20?[-10,-2,-1,1,2,10]:[-2,-1,1,2];let g=0;while(s.size<3&&g++<50){const x=ans+pick(d);if(x>=0&&x<=max)s.add(x)}return [...s].sort(()=>Math.random()-.5)}
 function newQ(){const g=GR();
+ if((g=='l1'||g=='l2')&&mode=='viet'){
+  if(g=='l1'){const ks=Object.keys(SH).sort(()=>Math.random()-.5).slice(0,3),k=ks[0];const o=[...ks].sort(()=>Math.random()-.5);
+    return {html:`<p class="mstory">Đâu là ${SH[k]}?</p>`,say:`Đâu là ${SH[k]}? Bé chọn đúng hình nhé!`,ans:k,choices:o.map((x,i)=>[x,shape(x,SHC[i])]),name:x=>SH[x]}}
+  const h=rnd(1,12),m=pick([0,0,15,30,30,45]);const c=new Set([tlab(h,m)]);for(const [a,b] of [[h,(m+30)%60],[h%12+1,m],[h,(m+15)%60],[(h+10)%12+1,m]]){if(c.size<3)c.add(tlab(a,b))}
+  const ans=tlab(h,m);return {html:`<p class="mstory">Đồng hồ chỉ mấy giờ?</p><div class="mclock">${clock(h,m)}</div>`,say:'Đồng hồ chỉ mấy giờ?',ans,choices:[...c].sort(()=>Math.random()-.5).map(x=>[x,x]),name:x=>x}}
  if(g=='l1'||g=='l2'){
   if(mode=='dem'&&g=='l1'){if(Math.random()<.6){const a=rnd(0,20),b=Math.random()<.2?a:rnd(0,20);const ans=a>b?'>':a<b?'<':'=';
      return {html:`<p class="mstory">Điền dấu đúng: lớn hơn, bé hơn hay bằng?</p><div class="meq">${a} <span class="mq">?</span> ${b}</div>`,say:`${sn(a)} và ${sn(b)}. Chọn dấu đúng nhé!`,ans,max:0}}
@@ -59,17 +74,17 @@ function newQ(){const g=GR();
   const ans=plus?a+b:a-b;return {html:`<div class="meq">${a} ${plus?'+':'−'} ${b} = <span class="mq">?</span></div>`+(plus?row(e,a)+'<b class="mop">+</b>'+row(e,b,'new'):row(e,a-b)+row(e,b,'gone')),say:`${NUM[a]} ${plus?'cộng':'trừ'} ${NUM[b]} bằng mấy?`,ans,max:10}}
  const st=pick(STORIES)();return {html:`<p class="mstory">${st.t}</p><div class="mpics">${st.p}</div>`,say:st.t,ans:st.a,max:10};
 }
-const LBL={choi:'Đếm số',la:'Đếm số',l1:'So sánh',l2:'Nhân chia'};
-function render(){for(const k of ['dem','tinh','do','viet'])$('mt_'+k).setAttribute('aria-pressed',mode==k);$('mt_dem').textContent=LBL[GR()];
- $('mLim').hidden=true;if(mode=='viet'){window.WRITE.mount($('mBody'),'digits');return}for(const n of [5,10])$('ml_'+n).setAttribute('aria-pressed',lim==n);
+const LBL={choi:'Đếm số',la:'Đếm số',l1:'So sánh',l2:'Nhân chia'},LBL4={choi:'Tập viết',la:'Tập viết',l1:'Hình học',l2:'Xem giờ'};
+function render(){for(const k of ['dem','tinh','do','viet'])$('mt_'+k).setAttribute('aria-pressed',mode==k);$('mt_dem').textContent=LBL[GR()];$('mt_viet').textContent=LBL4[GR()];
+ $('mLim').hidden=true;if(mode=='viet'&&(GR()=='choi'||GR()=='la')){window.WRITE.mount($('mBody'),'digits');return}for(const n of [5,10])$('ml_'+n).setAttribute('aria-pressed',lim==n);
  if(!R)R={i:0,ok:0,n:5};const B=$('mBody');
  if(R.i>=R.n){B.innerHTML=`<div class="vdone"><span>${R.ok==R.n?'🏆':'🎉'}</span><p>${kid()} làm đúng ${R.ok}/${R.n} câu!</p><button class="btn blue big" id="mAgain">Chơi tiếp</button></div>`;
   if(R.ok>=R.n-1)A.confetti();say(R.ok==R.n?`Hoan hô! ${kid()} giỏi toán quá!`:`${kid()} giỏi lắm! Mình chơi tiếp nhé!`);$('mAgain').onclick=()=>{R=null;render()};return}
  const q=newQ();R.q=q;let cnt=0;
- B.innerHTML=`<p class="vhint">${GRADE.G[GR()].vi} · Câu ${R.i+1}/${R.n}</p>${q.html}<button class="btn fun" id="mHear">🔊 Nghe lại</button><div class="mopts">${opts(q.ans,q.max).map(n=>`<button data-n="${n}">${n}</button>`).join('')}</div>`;
+ B.innerHTML=`<p class="vhint">${GRADE.G[GR()].vi} · Câu ${R.i+1}/${R.n}</p>${q.html}<button class="btn fun" id="mHear">🔊 Nghe lại</button><div class="mopts${q.choices?' wide':''}">${(q.choices||opts(q.ans,q.max).map(n=>[n,n])).map(([v,h])=>`<button data-n="${v}">${h}</button>`).join('')}</div>`;
  $('mHear').onclick=()=>say(q.say);
  B.querySelectorAll('.tap').forEach(b=>b.onclick=()=>{if(b.classList.contains('on'))return;b.classList.add('on');cnt++;b.dataset.k=cnt;say(NUM[cnt]||String(cnt))});
- B.querySelector('.mopts').onclick=async e=>{const b=e.target.closest('button');if(!b||busy)return;busy=true;const n=typeof q.ans=='string'?b.dataset.n:+b.dataset.n;const nm=x=>typeof x=='string'?SYM[x]:sn(x);
+ B.querySelector('.mopts').onclick=async e=>{const b=e.target.closest('button');if(!b||busy)return;busy=true;const n=typeof q.ans=='string'?b.dataset.n:+b.dataset.n;const nm=x=>q.name?q.name(x):typeof x=='string'?SYM[x]:sn(x);
   const qm=B.querySelector('.mq');
   if(n==q.ans){b.classList.add('ok');if(qm)qm.textContent=n;R.ok++;A.addStar();A.owlDo&&A.owlDo('joy');await say(pick(['Đúng rồi!','Giỏi quá!','Hoan hô!','Chính xác!'])+' Là '+nm(n)+'.')}
   else{b.classList.add('no');B.querySelector(`.mopts [data-n="${q.ans}"]`).classList.add('ok');if(qm)qm.textContent=q.ans;await say('Chưa đúng rồi. Đáp án là '+nm(q.ans)+'.')}

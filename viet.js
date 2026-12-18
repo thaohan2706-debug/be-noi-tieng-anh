@@ -49,6 +49,22 @@ const CT=[
  ['con gà','con ghà','con gá','🐔'],['cái ghế','cái gế','cái ghé','🪑'],['con dê','con giê','con rê','🐐'],['con sóc','con xóc','con sốc','🐿️'],
  ['quả dừa','quả giừa','quả rừa','🥥'],['bông hoa','bông hao','bông khoa','🌸'],['cái giỏ','cái dỏ','cái giõ','🧺'],['xe buýt','se buýt','xe bít','🚌']
 ];
+// Lớp 2: điền từ vào chỗ trống [câu, đúng, sai1, sai2, hình]
+const DIEN=[
+ ['Con mèo đang ___ chuột.','bắt','bay','hát','🐱'],['Em ___ răng trước khi đi ngủ.','đánh','ăn','đọc','🪥'],['Bầu trời hôm nay rất ___.','xanh','mặn','cay','🌤️'],
+ ['Chú chim ___ trên cành cây.','hót','bơi','nấu','🐦'],['Bé ___ sách ở thư viện.','đọc','uống','ngủ','📖'],['Cá ___ dưới nước.','bơi','bay','chạy','🐟'],
+ ['Mùa đông trời rất ___.','lạnh','nóng','ngọt','❄️'],['Em ___ mẹ quét nhà.','giúp','ăn','khóc','🧹'],['Quả chanh có vị ___.','chua','ngọt','mặn','🍋'],
+ ['Bố lái ___ đưa em đi học.','xe','nhà','cây','🚗'],['Ban đêm, ông ___ chiếu sáng.','trăng','mưa','gió','🌙'],['Em ___ tay trước khi ăn cơm.','rửa','vẽ','hát','🧼']
+];
+function dien(B){if(!game)game={i:0,ok:0,qs:[...DIEN].sort(()=>Math.random()-.5).slice(0,6)};
+ if(game.i>=game.qs.length)return done(B,game.ok,game.qs.length,'câu');
+ const q=game.qs[game.i],full=q[0].replace('___',q[1]),opts=[q[1],q[2],q[3]].sort(()=>Math.random()-.5);
+ B.innerHTML=`<p class="vhint">Câu ${game.i+1}/${game.qs.length}: chọn từ đúng điền vào chỗ trống nhé!</p><div class="vres"><span class="vpic2">${q[4]}</span></div><p class="vcau" id="dq">${q[0].replace('___','<b class="blank">.....</b>')}</p><div class="vopts txt">${opts.map(o=>`<button data-l="${o}">${o}</button>`).join('')}</div>`;
+ say(q[0].replace('___','gì'));
+ B.querySelector('.vopts').onclick=async e=>{const b=e.target.closest('button');if(!b||game.lock)return;game.lock=true;$('dq').textContent=full;
+  if(b.dataset.l==q[1]){b.classList.add('ok');game.ok++;A.addStar();A.owlDo('joy');await say(pick(['Đúng rồi! ','Giỏi quá! '])+full)}
+  else{b.classList.add('no');B.querySelector(`[data-l="${q[1]}"]`).classList.add('ok');await say('Chưa đúng rồi. Câu đúng là: '+full)}
+  setTimeout(()=>{game.lock=false;game.i++;render()},700)}}
 // Viết đoạn văn bằng giọng nói (Lớp 1 và Lớp 2) [đề, hình, gợi ý, đoạn mẫu]
 const DOAN={
  l1:[
@@ -84,11 +100,12 @@ const GR=()=>GRADE.cur(),kid=()=>GRADE.name(GRADE.learner());
 const TL={choi:['Chữ cái','Ghép chữ','Tìm chữ'],la:['Chữ cái','Ghép chữ','Tìm chữ'],l1:['Vần','Ghép vần','Tìm vần'],l2:['Đọc câu','Vần khó','Chính tả']};
 const LIST=()=>({choi:GHEP.slice(0,8),la:GHEP,l1:VAN1,l2:VAN2})[GR()];
 const vbase=g=>g[1].normalize('NFD').replace(/[\u0300\u0301\u0303\u0309\u0323]/g,'').normalize('NFC');
-function tabs(){const t=TL[GR()];['abc','ghep','game'].forEach((k,i)=>$('vt_'+k).textContent=t[i]);$('vt_doan').hidden=!(GR()=='l1'||GR()=='l2');if(mode=='doan'&&$('vt_doan').hidden)mode='abc';
- for(const k of ['abc','ghep','game','write','doan'])$('vt_'+k).setAttribute('aria-pressed',mode==k)}
+function tabs(){const t=TL[GR()];['abc','ghep','game'].forEach((k,i)=>$('vt_'+k).textContent=t[i]);$('vt_doan').hidden=!(GR()=='l1'||GR()=='l2');$('vt_write').hidden=GR()=='l2';$('vt_dien').hidden=GR()!='l2';if((mode=='doan'&&$('vt_doan').hidden)||(mode=='write'&&$('vt_write').hidden)||(mode=='dien'&&$('vt_dien').hidden))mode='abc';
+ for(const k of ['abc','ghep','game','write','dien','doan'])$('vt_'+k).setAttribute('aria-pressed',mode==k)}
 function render(){tabs();const B=$('vBody'),g0=GR();
  if(mode=='write'){window.WRITE.mount(B,'letters');return}
  if(mode=='doan')return doan(B);
+ if(mode=='dien')return dien(B);
  if(mode=='abc'&&g0=='l1'){B.innerHTML=`<p class="vhint">Bấm vào vần để nghe đọc nhé!</p><div class="vgrid">${VAN1.map((v,i)=>`<button class="vcard van" data-v="${i}" style="--c:${COL[i%COL.length]}"><span class="vbig">${vbase(v)}</span><span class="vpic">${v[3]}</span><span class="vword">${v[2]}</span></button>`).join('')}</div>`;return}
  if(mode=='abc'&&g0=='l2'){if(gi>=CAU.length)gi=0;const c=CAU[gi];B.innerHTML=`<p class="vhint">Đọc câu ${gi+1}/${CAU.length}: bấm từng chữ để nghe, rồi đọc to cả câu nhé!</p>
   <div class="vres"><span class="vpic2">${c[1]}</span></div><p class="vcau">${c[0].split(' ').map(w=>`<button class="vw">${w}</button>`).join(' ')}</p>
@@ -182,7 +199,7 @@ GRADE.mount($('gradeV'),{kid:true});GRADE.on(()=>{if(!$('viet').hidden){game=nul
 $('vBody').addEventListener('click',async e=>{const v=e.target.closest('.van');if(v){const q=VAN1[+v.dataset.v];v.classList.remove('pop');void v.offsetWidth;v.classList.add('pop');A.bubble(vbase(q)+'  '+q[3]);await say(vbase(q)+'. '+q[4]);return}
  const c=e.target.closest('.vcard');if(!c)return;const l=LET[+c.dataset.i];
  c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');A.bubble(l[0].toUpperCase()+' '+l[0]+'  '+l[3]);await say(l[4])});
-for(const k of ['abc','ghep','game','write','doan'])$('vt_'+k).onclick=()=>{mode=k;if(k=='game')game=null;render()};
+for(const k of ['abc','ghep','game','write','dien','doan'])$('vt_'+k).onclick=()=>{mode=k;if(k=='game'||k=='dien')game=null;render()};
 $('vietBtn').onclick=()=>{$('pick').hidden=true;$('viet').hidden=false;mode='abc';render();$('viet').scrollIntoView({behavior:'smooth',block:'start'});A.bubble('Xin chào! Mình cùng học chữ nhé!');say('Xin chào '+kid()+'! Mình cùng học tiếng Việt nhé!')};
 $('vBack').onclick=()=>{try{window.VI&&VI.stop()}catch(e){}$('viet').hidden=true;$('pick').hidden=false};
 }

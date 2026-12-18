@@ -338,3 +338,6 @@ input,select,textarea{font-size:16px!important}
 /* v32: hold the page still on iPad: no double-tap or pinch zoom, no sideways scroll */
 *{touch-action:manipulation}html,body{overflow-x:hidden;max-width:100%}
 button,.vcard,.vw{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
+/* v34 */
+.mopts.wide{flex-wrap:wrap}.mopts.wide button{width:auto;height:auto;min-height:96px;min-width:110px;font-size:20px;padding:10px 12px}.mclock{display:flex;justify-content:center;margin:6px 0}.blank{color:#e8590c}
