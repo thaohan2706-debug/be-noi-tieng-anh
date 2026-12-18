@@ -105,7 +105,7 @@ function owlDo(c){const o=$('owl');o.classList.remove(...TRICKS.map(t=>t.c));voi
 let VOICES=[];const loadV=()=>{try{VOICES=speechSynthesis.getVoices()}catch(e){}};loadV();try{speechSynthesis.addEventListener('voiceschanged',loadV)}catch(e){}
 const viV=()=>{if(!VOICES.length)loadV();return VOICES.find(v=>/^vi/i.test(v.lang))||VOICES.find(v=>/linh|an\b|vietnam/i.test(v.name))||null};
 const plain=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D');
-function sayVi(t){return new Promise(r=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='vi-VN';const v=viV();if(v)u.voice=v;u.rate=.85;u.pitch=1.1;let done=false;const f=()=>{if(!done){done=true;r()}};u.onend=u.onerror=f;speechSynthesis.speak(u);setTimeout(f,3500)}catch(e){r()}})}
+function sayVi(t){return window.VI?VI.say(t,{cancel:false}):Promise.resolve()}
 function nameParts(text){
   const real=[nm('o'),nm('y')].filter(n=>/[^\x00-\x7f]/.test(n));if(!real.length)return null;
   const alts=[];for(const n of real){alts.push([n,n]);const p=plain(n);if(p!=n)alts.push([p,n])}

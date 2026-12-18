@@ -6,7 +6,7 @@ const NUM=['không','một','hai','ba','bốn','năm','sáu','bảy','tám','ch�
 const ITEMS=[['🍎','quả táo'],['🐟','con cá'],['🍬','cái kẹo'],['🎈','quả bóng bay'],['🐥','con gà con'],['⭐','ngôi sao'],['🍌','quả chuối'],['🚗','chiếc xe'],['🐸','con ếch'],['🌸','bông hoa']];
 let viVoice=null;const lv=()=>{try{viVoice=speechSynthesis.getVoices().find(v=>/^vi/i.test(v.lang))||null}catch(e){}};lv();
 try{speechSynthesis.addEventListener('voiceschanged',lv)}catch(e){}
-function say(t){return new Promise(r=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='vi-VN';if(viVoice)u.voice=viVoice;u.rate=.85;u.pitch=1.15;u.onend=u.onerror=r;speechSynthesis.speak(u);setTimeout(r,9000)}catch(e){r()}})}
+function say(t){return window.VI?VI.say(t,{rate:.85,pitch:1.15}):Promise.resolve()}
 const kid=()=>{const v=($('nY')||{}).value;return (v||'').trim()||'Bơ'},big=()=>{const v=($('nO')||{}).value;return (v||'').trim()||'Bắp'};
 const row=(e,n,cls='')=>`<div class="mrow">${Array.from({length:n},()=>`<span class="mi ${cls}">${e}</span>`).join('')}</div>`;
 // word problems: return {text, pics html, ans}

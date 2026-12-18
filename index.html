@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A playful English speaking practice app for a family: children aged 4 and 7 (alone or two siblings taking turns) talk out loud with a funny cartoon pal about 33 everyday topics, and a parents section role-plays 22 real situations for Vietnamese adults moving to the United States (airport, bank, doctor, job interview, work). It gently corrects mistakes with simple Vietnamese explanations.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=20">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -93,6 +93,9 @@
       <p><b>AI Gemini (miễn phí):</b> tạo khoá tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> rồi dán vào ô dưới và bấm Lưu. Khoá chỉ lưu trên máy này.</p>
       <div class="type"><input id="gemKey" type="password" placeholder="Dán khoá Gemini (AIza...)" autocomplete="off"><button class="btn blue" id="saveGem">Lưu</button></div>
       <p class="note" id="gemNote"></p>
+      <h4>🔊 Giọng tiếng Việt</h4>
+      <p><button id="viTest" class="mini">🔊 Thử giọng tiếng Việt</button></p>
+      <p class="note" id="viInfo"></p>
       <div class="type"><input id="apiKey" type="password" placeholder="sk-ant-... (không bắt buộc)" autocomplete="off"><button class="btn" id="saveKey">Lưu</button></div>
       <p class="note" id="keyNote"></p>
       <button class="btn" id="resetStats">Xoá tiến độ học</button>
@@ -128,15 +131,16 @@
 <div class="badgepop" id="badgePop" hidden><div class="badgecard"><div class="medal" id="bIcon"></div><p class="bnew">Huy hiệu mới!</p><h2 id="bName"></h2><p id="bDesc"></p><button class="btn blue big" id="bOk">Tuyệt vời!</button></div></div>
 <div class="lock" id="lock" hidden><div class="lockcard"><svg id="lockPal" viewBox="-10 -45 320 330"></svg><h2>Hết giờ học rồi!</h2><p>Hôm nay bé giỏi lắm. Nghỉ ngơi, uống nước rồi đi chơi nhé!</p>
 <label id="lockQ" for="lockA"></label><div class="type"><input id="lockA" inputmode="numeric" autocomplete="off"><button class="btn blue" id="lockGo">Học thêm 10 phút</button></div></div></div>
-<script src="config.js?v=19"></script>
-<script src="data.js?v=19"></script>
-<script src="vocab.js?v=19"></script>
-<script src="adult.js?v=19"></script>
-<script src="pals.js?v=19"></script>
-<script src="app.js?v=19"></script>
-<script src="write.js?v=19"></script>
-<script src="viet.js?v=19"></script>
-<script src="math.js?v=19"></script>
-<script src="nav.js?v=19"></script>
+<script src="config.js?v=20"></script>
+<script src="data.js?v=20"></script>
+<script src="vocab.js?v=20"></script>
+<script src="adult.js?v=20"></script>
+<script src="pals.js?v=20"></script>
+<script src="vi.js?v=20"></script>
+<script src="app.js?v=20"></script>
+<script src="write.js?v=20"></script>
+<script src="viet.js?v=20"></script>
+<script src="math.js?v=20"></script>
+<script src="nav.js?v=20"></script>
 </body>
 </html>

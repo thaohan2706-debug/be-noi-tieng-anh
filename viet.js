@@ -26,7 +26,7 @@ const COL=['#ff6b6b','#ffa94d','#ffd43b','#69db7c','#4dabf7','#9775fa','#f783ac'
 let viVoice=null;
 function loadVoice(){const vs=speechSynthesis.getVoices();viVoice=vs.find(v=>/^vi/i.test(v.lang))||null;$('vNote').hidden=!!viVoice||!vs.length}
 try{loadVoice();speechSynthesis.onvoiceschanged=()=>{loadVoice();A.voicesChanged&&A.voicesChanged()}}catch(e){}
-function say(t){return new Promise(r=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='vi-VN';if(viVoice)u.voice=viVoice;u.rate=.8;u.pitch=1.15;u.onend=r;u.onerror=r;speechSynthesis.speak(u);setTimeout(r,6000)}catch(e){r()}})}
+function say(t){return window.VI?VI.say(t,{rate:.8,pitch:1.15}):Promise.resolve()}
 const big=(ch,i)=>`<b class="vl" style="--c:${COL[i%COL.length]}">${ch.toUpperCase()}<i>${ch}</i></b>`;
 let mode='abc',gi=0,game=null;let busy=false;
 // Đánh vần theo cách dạy lớp 1 hiện nay: cờ - a - ca - sắc - cá

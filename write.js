@@ -46,7 +46,7 @@ const DIGITS=[
 const NS='http://www.w3.org/2000/svg';
 const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
 let viVoice=null;const lv=()=>{try{viVoice=speechSynthesis.getVoices().find(v=>/^vi/i.test(v.lang))||null}catch(e){}};lv();try{speechSynthesis.addEventListener('voiceschanged',lv)}catch(e){}
-function say(t){return new Promise(r=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='vi-VN';if(viVoice)u.voice=viVoice;u.rate=.85;u.pitch=1.15;u.onend=u.onerror=r;speechSynthesis.speak(u);setTimeout(r,5000)}catch(e){r()}})}
+function say(t){return window.VI?VI.say(t,{rate:.85,pitch:1.15}):Promise.resolve()}
 function mount(box,kind){
   const list=kind=='digits'?DIGITS:LETTERS,H=kind=='digits'?135:160;let i=0;
   box.innerHTML=`<p class="vhint">Tô theo các chấm, đi theo mũi tên nhé! Bắt đầu ở chấm xanh số 1.</p>
