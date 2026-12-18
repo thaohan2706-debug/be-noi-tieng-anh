@@ -494,5 +494,5 @@ const READY=(async()=>{
   setBtns();
 })();
 setBtns();
-window.APP={confetti,addStar,owlDo,bubble,status};
+window.APP={confetti,addStar,owlDo,bubble,status,setKid,isAdult:()=>S.adult};
 }

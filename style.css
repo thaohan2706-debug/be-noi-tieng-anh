@@ -202,3 +202,53 @@ body.adult .vietbtn{display:none}
 #mHear{display:block;margin:8px auto}
 .mopts{display:flex;justify-content:center;gap:14px;margin:12px 0}.mopts button{width:96px;height:96px;border-radius:26px;font-size:56px;font-weight:800;background:#fff;border:4px solid #4dabf7;color:#1d2440}
 .mopts button.ok{border-color:#2bb673;background:#d3f9e2}.mopts button.no{border-color:#e8590c;background:#ffe3d6}
+/* v14: layout review */
+header{flex-wrap:nowrap;gap:8px}header h1{flex:1;font-size:clamp(24px,5vw,40px)}
+.gear{width:48px;height:48px;padding:0;border-radius:50%;background:var(--panel);font-size:24px;flex:none}
+.goal span:first-of-type{white-space:nowrap}
+.tabbar{display:flex;gap:6px;margin-top:12px;background:var(--panel);padding:6px;border-radius:24px;box-shadow:0 6px 0 light-dark(#e8b900,#141e45)}
+.tabbar button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 6px;background:transparent;font-weight:800;font-size:17px;border-radius:18px}
+.tabbar button span{font-size:22px}
+.tabbar button[aria-pressed=true]{background:var(--blue);color:#fff}
+.tabbar #kp[aria-pressed=true]{background:#7b4fd6}
+#vietBtn,#mathBtn{display:none!important}
+#pick .kids{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:none;padding:0;margin:4px 0 10px}
+body.adult #pick .kids{display:none}
+#pick .kids button{display:flex;flex-direction:column;align-items:center;padding:10px 6px;background:light-dark(#fff1c2,#33458f);border-radius:20px;line-height:1.15}
+#pick .kids button b{font-size:20px}#pick .kids button small{font-size:13px;font-weight:600;opacity:.8}
+#pick .kids button[aria-pressed=true]{background:var(--blue);color:#fff}
+.funrow{margin-top:-2px}
+body[data-view=viet] .stage,body[data-view=math] .stage{display:none}
+body[data-view=viet] main,body[data-view=math] main{grid-template-columns:minmax(0,1fr)}
+@media(max-width:780px){
+ .wrap{padding:10px 10px 96px}
+ header .stars small{display:none}.goal .fire{display:none}.goal{padding:4px 10px}.stars{padding:6px 12px}
+ .tabbar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:20;margin:0;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+ .tabbar button{flex-direction:column;gap:0;font-size:13px;padding:6px 2px;min-height:56px}.tabbar button span{font-size:24px}
+ main{margin-top:10px;gap:10px}
+ body[data-view=pick] .stage{flex-direction:row;padding:10px 12px;gap:10px;text-align:left}
+ body[data-view=pick] .stage .owlbox{width:84px;flex:none}body[data-view=pick] .owl{width:84px}
+ body[data-view=pick] .stage .bubble{font-size:17px;order:2;flex:1}body[data-view=pick] .bubble::after{display:none}
+ body[data-view=pick] .stage>:not(.bubble):not(.owlbox){display:none}
+ body[data-view=talk] .owl{width:150px}body[data-view=talk] .bubble{font-size:18px}
+ body[data-view=talk] .mic{width:110px;height:110px}
+ .foot{display:none}
+}
+@media(max-width:780px){header h1{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.goal span:first-of-type{font-size:0}.goal span:first-of-type b{font-size:16px}.gear{width:42px;height:42px;font-size:20px}}
+@media(max-width:780px){
+ header h1{display:none}header{justify-content:flex-end}header .stars{margin-right:auto}
+ body[data-view=talk] .stage{display:grid;grid-template-columns:100px minmax(0,1fr);gap:8px 12px;align-items:center;text-align:left;padding:12px}
+ body[data-view=talk] .stage .owlbox{grid-column:1;grid-row:1;width:100px}body[data-view=talk] .owl{width:100px}
+ body[data-view=talk] .stage .bubble{grid-column:2;grid-row:1;font-size:17px;padding:8px 12px}body[data-view=talk] .bubble::after{display:none}
+ body[data-view=talk] .stage .status{grid-column:1/-1;margin:0;text-align:center;font-size:15px}
+ body[data-view=talk] .stage .mic{grid-column:1;width:92px;height:92px;justify-self:center}
+ body[data-view=talk] .stage .row:not(.funrow){grid-column:2;justify-content:flex-start}
+ body[data-view=talk] .stage .funrow,body[data-view=talk] .stage .note{grid-column:1/-1}
+ body[data-view=talk] .stage .btn{min-height:42px;padding:6px 12px;font-size:15px}
+ body[data-view=talk] .cam{width:96px;height:96px}
+}
+@media(max-width:780px){
+ #talk .top{flex-wrap:wrap;gap:6px}#talk .top h2{flex:1 1 auto;font-size:22px}
+ #talk .top .btn{min-height:40px;padding:4px 12px;font-size:15px}
+ .words button,.little .words button{width:calc(25% - 6px)!important;min-width:0;padding:4px 2px}.words span{font-size:30px}.words button{font-size:13px}
+}

@@ -1,0 +1,20 @@
+// Bottom tab bar: Tiếng Anh, Chữ Việt, Toán, Ba Mẹ
+{
+const A=window.APP,$=i=>document.getElementById(i);
+const views=['pick','talk','viet','math'];
+let last='4';try{last=localStorage.getItem('kidsEnLastKid')||'4'}catch(e){}
+for(const [id,k] of [['k4','4'],['k7','7'],['kd','d']])$(id).addEventListener('click',()=>{last=k;try{localStorage.setItem('kidsEnLastKid',k)}catch(e){}});
+function leave(){try{speechSynthesis.cancel()}catch(e){}if(!$('talk').hidden)$('back').click();$('viet').hidden=true;$('math').hidden=true;$('pick').hidden=false}
+function sync(){const v=views.find(x=>!$(x).hidden)||'pick';document.body.dataset.view=v;
+  const tab=v=='viet'?'nav_vi':v=='math'?'nav_math':A.isAdult()?'kp':'nav_en';
+  for(const t of ['nav_en','nav_vi','nav_math','kp'])$(t).setAttribute('aria-pressed',t==tab)}
+new MutationObserver(sync).observe($('chat')||document.querySelector('.chat'),{attributes:true,subtree:true,attributeFilter:['hidden']});
+new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
+$('nav_en').onclick=()=>{leave();if(A.isAdult())A.setKid(last=='d'?'d':+last);A.bubble("Hi! Let's talk!");sync();window.scrollTo({top:0,behavior:'smooth'})};
+$('kp').addEventListener('click',()=>{leave();A.bubble("Hello! Let's practice English for life in the U.S.");sync();window.scrollTo({top:0,behavior:'smooth'})});
+$('nav_vi').onclick=()=>{leave();if(A.isAdult())A.setKid(last=='d'?'d':+last);$('vietBtn').click();window.scrollTo({top:0,behavior:'smooth'})};
+$('nav_math').onclick=()=>{leave();if(A.isAdult())A.setKid(last=='d'?'d':+last);$('mathBtn').click();window.scrollTo({top:0,behavior:'smooth'})};
+$('setBtn').onclick=()=>{leave();const p=$('parentBox');p.open=true;setTimeout(()=>p.scrollIntoView({behavior:'smooth',block:'start'}),50)};
+$('funBtn').onclick=()=>{const r=$('funRow');r.hidden=!r.hidden;$('funBtn').setAttribute('aria-expanded',!r.hidden)};
+sync();
+}
