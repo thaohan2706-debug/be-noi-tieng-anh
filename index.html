@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A playful English speaking practice app for a family: children aged 4 and 7 (alone or two siblings taking turns) talk out loud with a funny cartoon pal about 33 everyday topics, and a parents section role-plays 22 real situations for Vietnamese adults moving to the United States (airport, bank, doctor, job interview, work). It gently corrects mistakes with simple Vietnamese explanations.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -67,6 +67,7 @@
     <h3 class="sub">Chọn bạn học</h3>
     <div class="pals" id="pals" role="group" aria-label="Chọn bạn học"></div>
     <button class="vietbtn kidonly" id="vietBtn"><span>A Ă Â</span>Học chữ tiếng Việt<small>Bảng chữ cái, ghép chữ, trò chơi</small></button>
+    <button class="vietbtn mathbtn kidonly" id="mathBtn"><span>1 2 3</span>Toán vui<small>Đếm số, cộng trừ, toán đố</small></button>
     <h3 class="sub kidonly">Chọn chủ đề</h3><h3 class="sub adultonly">Tiếng Anh cho Ba Mẹ sắp sang Mỹ: chọn tình huống</h3>
     <div class="topics" id="topics"></div>
     <details class="parent" id="parentBox">
@@ -87,6 +88,12 @@
     <p class="note" id="vNote" hidden>Máy này chưa có giọng đọc tiếng Việt. Trên iPhone vào Cài đặt, Trợ năng, Nội dung được đọc, Giọng nói, tải giọng Tiếng Việt.</p>
     <div id="vBody"></div>
   </div>
+  <div id="math" hidden>
+    <div class="top"><h2>Toán vui</h2><button class="btn" id="mBack">Quay lại</button></div>
+    <div class="vtabs"><button id="mt_dem">Đếm số</button><button id="mt_tinh">Cộng trừ</button><button id="mt_do">Toán đố</button></div>
+    <div class="mlim" id="mLim">Phạm vi: <button id="ml_5">Đến 5</button><button id="ml_10">Đến 10</button></div>
+    <div id="mBody"></div>
+  </div>
   <div id="talk" hidden>
     <div class="top"><h2 id="tTitle"></h2><div class="dots" id="dots"></div><button class="btn fun" id="chant">Đọc vè</button><button class="btn fun" id="drillBtn">Luyện nói</button><button class="btn fun" id="quizBtn">Đố vui</button><button class="btn" id="back">Đổi chủ đề</button></div>
     <div class="words" id="words" aria-label="Từ mới"></div>
@@ -104,12 +111,13 @@
 <canvas id="confetti" aria-hidden="true"></canvas>
 <div class="lock" id="lock" hidden><div class="lockcard"><svg id="lockPal" viewBox="-10 -45 320 330"></svg><h2>Hết giờ học rồi!</h2><p>Hôm nay bé giỏi lắm. Nghỉ ngơi, uống nước rồi đi chơi nhé!</p>
 <label id="lockQ" for="lockA"></label><div class="type"><input id="lockA" inputmode="numeric" autocomplete="off"><button class="btn blue" id="lockGo">Học thêm 10 phút</button></div></div></div>
-<script src="config.js?v=12"></script>
-<script src="data.js?v=12"></script>
-<script src="vocab.js?v=12"></script>
-<script src="adult.js?v=12"></script>
-<script src="pals.js?v=12"></script>
-<script src="app.js?v=12"></script>
-<script src="viet.js?v=12"></script>
+<script src="config.js?v=13"></script>
+<script src="data.js?v=13"></script>
+<script src="vocab.js?v=13"></script>
+<script src="adult.js?v=13"></script>
+<script src="pals.js?v=13"></script>
+<script src="app.js?v=13"></script>
+<script src="viet.js?v=13"></script>
+<script src="math.js?v=13"></script>
 </body>
 </html>

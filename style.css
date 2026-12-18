@@ -187,3 +187,18 @@ body.adult .vietbtn{display:none}
 .vsteps{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:6px 0 10px;min-height:44px}
 .vstep{font-size:24px;font-weight:800;padding:6px 14px;border-radius:16px;background:#fff1c2;color:#1d2440;animation:vpop .4s}
 .vstep::after{content:' -';color:#aaa}.vstep.last::after{content:''}.vstep.last{background:#2bb673;color:#fff}
+/* v13: math for Bơ */
+.mathbtn{background:linear-gradient(135deg,#4dabf7,#9775fa);box-shadow:0 5px 0 #5f3dc4}.mathbtn span{color:#5f3dc4}
+.mlim{display:flex;gap:8px;align-items:center;justify-content:center;font-weight:700;margin:4px 0}.mlim button{padding:6px 14px;border-radius:14px;background:var(--panel);font-weight:800}.mlim button[aria-pressed=true]{background:#9775fa;color:#fff}
+.mrow{display:inline-flex;flex-wrap:wrap;gap:4px;justify-content:center;vertical-align:middle}
+.mi{font-size:44px;line-height:1.1;display:inline-block}.mi.new{animation:vpop .6s}.mi.gone{opacity:.25;filter:grayscale(1);position:relative}.mi.gone::after{content:'✖';position:absolute;inset:0;color:#e8590c;font-size:40px;text-align:center}
+.mi.fly{animation:mfly 2s infinite;opacity:.5}@keyframes mfly{50%{transform:translateY(-14px)}}.mi.q{opacity:.35}
+.mop{font-size:40px;margin:0 8px;vertical-align:middle;color:#e8590c}.mcat{font-size:48px;margin-left:8px;vertical-align:middle}.mtree{font-size:60px;text-align:center}
+.mcount{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 0}
+.mcount .mi{background:#fff;border-radius:18px;padding:6px 8px;border:3px solid #ffd43b;position:relative}.mcount .mi.on{border-color:#2bb673;background:#d3f9e2}
+.mcount .mi.on::before{content:attr(data-k);position:absolute;top:-10px;right:-8px;background:#2bb673;color:#fff;border-radius:50%;width:26px;height:26px;font-size:16px;line-height:26px;font-weight:800}
+.meq{text-align:center;font-size:64px;font-weight:800;color:#1d2440;margin:6px 0}.mq{color:#9775fa}
+.mstory{font-size:21px;font-weight:700;line-height:1.45;text-align:center;margin:6px 4px}.mpics{text-align:center;margin:6px 0}
+#mHear{display:block;margin:8px auto}
+.mopts{display:flex;justify-content:center;gap:14px;margin:12px 0}.mopts button{width:96px;height:96px;border-radius:26px;font-size:56px;font-weight:800;background:#fff;border:4px solid #4dabf7;color:#1d2440}
+.mopts button.ok{border-color:#2bb673;background:#d3f9e2}.mopts button.no{border-color:#e8590c;background:#ffe3d6}
