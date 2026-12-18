@@ -62,23 +62,25 @@ function stop(){try{if(speechSynthesis.speaking||speechSynthesis.pending)speechS
 let gOff=0;
 function chunks(t){const out=[];for(const s of t.split(/(?<=[.!?:,;])\s+/)){let x=s;while(x.length>180){const k=x.lastIndexOf(' ',180)||180;out.push(x.slice(0,k));x=x.slice(k).trim()}if(x)out.push(x)}return out}
 function gUrl(t){return 'https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&ttsspeed=1&q='+encodeURIComponent(t)}
-function playG(t){return new Promise(r=>{let started=false,done=false;const end=ok=>{if(!done){done=true;clearTimeout(t1);clearTimeout(t2);r(ok)}};
-  au.onplaying=()=>{started=true};au.onended=()=>end(true);au.onerror=()=>end(started);
+let gen=0;
+// resolves 'ok', 'fail' (real error) or 'cut' (a newer line interrupted it)
+function playG(t,my){return new Promise(r=>{let started=false,done=false;const end=v=>{if(!done){done=true;clearTimeout(t1);clearTimeout(t2);r(my!==gen?'cut':v)}};
+  au.onplaying=()=>{started=true};au.onended=()=>end('ok');au.onerror=()=>end(started?'ok':'fail');au.onpause=()=>{if(my!==gen)end('cut')};
   try{au.preservesPitch=true;au.webkitPreservesPitch=true}catch(e){}
-  au.src=gUrl(t);au.playbackRate=speed();au.play().then(()=>{try{au.playbackRate=speed()}catch(e){}},()=>end(false));
-  const t1=setTimeout(()=>{if(!started)end(false)},5000),t2=setTimeout(()=>end(started),20000)})}
-async function google(t){if(Date.now()<gOff)return false;
-  for(const c of chunks(t)){if(!await playG(c)){gOff=Date.now()+120000;return false}}return true}
-async function say1(t,o={}){await ready();
+  au.src=gUrl(t);au.playbackRate=speed();au.play().then(()=>{try{au.playbackRate=speed()}catch(e){}},e=>end(e&&e.name=='AbortError'?'cut':'fail'));
+  const t1=setTimeout(()=>{if(!started)end('fail')},6000),t2=setTimeout(()=>end(started?'ok':'fail'),20000)})}
+async function google(t,my){if(Date.now()<gOff)return false;
+  for(const c of chunks(t)){const v=await playG(c,my);if(v=='cut')return true;if(v=='fail'){if(my===gen)gOff=Date.now()+30000;return false}}return true}
+async function say1(t,o={}){await ready();const my=++gen;
   if(o.cancel!==false){try{if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();await wait(80)}}catch(e){}
     try{au.pause()}catch(e){}}
   const m=vmode();
-  if(m=='google'){if(await google(t)){mode='google';return}}
+  if(m=='google'){if(await google(t,my)){mode='google';return}if(my!==gen)return}
   if(m=='gemini'||(m=='google'&&key())||(!voice()&&key())){const u=await gemUrl(t);if(u){au.playbackRate=speed();if(await playUrl(u)){mode='gemini';return}}}
   mode=voice()?'voice':'none';return synth(t,{...o,rate:(o.rate||.85)*speed()/.9})}
 async function info(){await ready();const v=voice();
   return{voice:v?v.name+' ('+v.lang+')':'',count:VO.length,gem:!!key(),mode,vmode:vmode()}}
-window.VI={say,voice,info,ready,version:'v24'};
+window.VI={say,voice,info,ready,version:'v25'};
 async function showInfo(){const el=document.getElementById('viInfo');if(!el)return;const i=await info();
   document.querySelectorAll('#viModes button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m==i.vmode);if(b.dataset.m=='gemini')b.hidden=!i.gem});
   const used=i.mode||i.vmode;let h='';
