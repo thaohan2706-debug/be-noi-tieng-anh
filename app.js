@@ -481,4 +481,5 @@ const READY=(async()=>{
   setBtns();
 })();
 setBtns();
+window.APP={confetti,addStar,owlDo,bubble,status};
 }
