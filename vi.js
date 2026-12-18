@@ -35,25 +35,14 @@ async function gemUrl(t){if(cache.has(t))return cache.get(t);const k=key();if(!k
   return null}
 function playUrl(u){return new Promise(r=>{let done=false;const f=()=>{if(!done){done=true;r(true)}};
   au.onended=au.onerror=f;au.src=u;au.play().then(()=>{},()=>{done=true;r(false)});setTimeout(f,15000)})}
-function synth(t,o){return new Promise(r=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='vi-VN';const v=voice();if(v)u.voice=v;
+function synth(t,o){return new Promise(r=>{try{const u=new SpeechSynthesisUtterance(low(t));u.lang='vi-VN';const v=voice();if(v)u.voice=v;
   u.rate=o.rate||.85;u.pitch=o.pitch||1.1;let done=false;const f=()=>{if(!done){done=true;r()}};u.onend=u.onerror=f;
   speechSynthesis.speak(u);setTimeout(f,Math.max(3000,t.length*160))}catch(e){r()}})}
 let mode='';
-// recorded clips: names always sound right, whatever voice the phone has
-const CLIP={'bơ':'audio/vi/bo.mp3','bắp':'audio/vi/bap.mp3','bé':'audio/vi/be.mp3'};
-const NAME=/(^|[^\p{L}])(Bơ|Bắp|bơ|bắp)(?=$|[^\p{L}])/u;
-const pre={};for(const k in CLIP){const a=new Audio();a.preload='auto';a.src=CLIP[k];pre[k]=a}
-function clipFor(w){return CLIP[w.toLowerCase().replace(/[^\p{L}]/gu,'')]}
-async function say(t,o={}){t=String(t||'').trim();if(!t)return;
-  const one=clipFor(t);if(one&&t.replace(/[\s!.,?]/g,'').length<=4){stop();if(await playUrl(one))return}
-  if(NAME.test(t)){stop();const parts=[];let rest=t,m;
-    while((m=NAME.exec(rest))){const i=m.index+m[1].length;if(i)parts.push(rest.slice(0,i));parts.push(m[2]);rest=rest.slice(i+m[2].length)}
-    if(rest)parts.push(rest);
-    for(const p of parts){if(!/[\p{L}\d]/u.test(p))continue;const c=clipFor(p);
-      if(c&&p.trim().length<=4){if(await playUrl(c))continue}
-      await say1(p,{...o,cancel:false})}
-    return}
-  return say1(t,o)}
+// iOS voices read a capitalised short word (Bé, Bơ) like an abbreviation ("Bớ"),
+// so Vietnamese text is spoken in lower case; tones and meaning stay the same.
+const low=t=>t.toLocaleLowerCase('vi-VN');
+async function say(t,o={}){t=String(t||'').trim();if(!t)return;return say1(t,o)}
 function stop(){try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}try{au.pause()}catch(e){}}
 async function say1(t,o={}){await ready();
   if(o.cancel!==false){try{if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();await wait(80)}}catch(e){}
@@ -62,7 +51,7 @@ async function say1(t,o={}){await ready();
   mode=voice()?'voice':'none';return synth(t,o)}
 async function info(){await ready();const v=voice();
   return{voice:v?v.name+' ('+v.lang+')':'',count:VO.length,gem:!!key(),mode}}
-window.VI={say,voice,info,ready};
+window.VI={say,voice,info,ready,version:'v22'};
 async function showInfo(){const el=document.getElementById('viInfo');if(!el)return;const i=await info();
   el.innerHTML=i.voice?'✅ Máy đang dùng giọng <b>'+i.voice+'</b>.'
    :(i.gem?'⚠️ Máy chưa có giọng tiếng Việt. App sẽ đọc tiếng Việt bằng AI Gemini (cần mạng).'
