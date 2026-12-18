@@ -184,3 +184,6 @@ body.adult .vietbtn{display:none}
 .vopts button.ok{border-color:#2bb673;background:#d3f9e2}.vopts button.no{border-color:#e8590c;background:#ffe3d6}
 .vdone{text-align:center}.vdone span{font-size:90px}.vdone p{font-size:26px;font-weight:800}
 .vmerge.merged .vt.a{padding-right:2px}.vmerge.merged .vt.b{padding-left:2px}
+.vsteps{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:6px 0 10px;min-height:44px}
+.vstep{font-size:24px;font-weight:800;padding:6px 14px;border-radius:16px;background:#fff1c2;color:#1d2440;animation:vpop .4s}
+.vstep::after{content:' -';color:#aaa}.vstep.last::after{content:''}.vstep.last{background:#2bb673;color:#fff}

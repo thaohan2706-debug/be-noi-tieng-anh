@@ -28,16 +28,26 @@ function loadVoice(){const vs=speechSynthesis.getVoices();viVoice=vs.find(v=>/^v
 try{loadVoice();speechSynthesis.onvoiceschanged=()=>{loadVoice();A.voicesChanged&&A.voicesChanged()}}catch(e){}
 function say(t){return new Promise(r=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='vi-VN';if(viVoice)u.voice=viVoice;u.rate=.8;u.pitch=1.15;u.onend=r;u.onerror=r;speechSynthesis.speak(u);setTimeout(r,6000)}catch(e){r()}})}
 const big=(ch,i)=>`<b class="vl" style="--c:${COL[i%COL.length]}">${ch.toUpperCase()}<i>${ch}</i></b>`;
-let mode='abc',gi=0,game=null;
+let mode='abc',gi=0,game=null;let busy=false;
+// Đánh vần theo cách dạy lớp 1 hiện nay: cờ - a - ca - sắc - cá
+const TONE={'\u0301':'sắc','\u0300':'huyền','\u0309':'hỏi','\u0303':'ngã','\u0323':'nặng'};
+const CONS={b:'bờ',c:'cờ',k:'cờ',q:'cờ',d:'dờ','đ':'đờ',g:'gờ',h:'hờ',l:'lờ',m:'mờ',n:'nờ',p:'pờ',r:'rờ',s:'sờ',t:'tờ',v:'vờ',x:'xờ'};
+function spell(g){const d=g[1].normalize('NFD');const tone=[...d].map(c=>TONE[c]).find(Boolean);
+  const base=[...d].filter(c=>!TONE[c]).join('').normalize('NFC');const syl=g[0]+base;
+  return [CONS[g[0]]||g[0],base,syl,...(tone?[tone,g[2]]:[])]}
 function tabs(){for(const k of ['abc','ghep','game'])$('vt_'+k).setAttribute('aria-pressed',mode==k)}
 function render(){tabs();const B=$('vBody');
  if(mode=='abc'){B.innerHTML=`<p class="vhint">Bấm vào chữ để nghe đọc nhé!</p><div class="vgrid">${LET.map((l,i)=>`<button class="vcard" data-i="${i}" style="--c:${COL[i%COL.length]}"><span class="vbig">${l[0].toUpperCase()} ${l[0]}</span><span class="vpic">${l[3]}</span><span class="vword">${l[2].replace(l[0],`<u>${l[0]}</u>`)}</span></button>`).join('')}</div>`;return}
  if(mode=='ghep'){const g=GHEP[gi];B.innerHTML=`<p class="vhint">Ghép chữ ${gi+1}/${GHEP.length}: bấm "Ghép lại" nhé!</p>
   <div class="vmerge" id="vm"><span class="vt a">${g[0]}</span><span class="plus">+</span><span class="vt b">${g[1]}</span></div>
+  <div class="vsteps" id="vsteps"></div>
   <div class="vres" id="vres" hidden><span class="vbig2">${g[2]}</span><span class="vpic2">${g[3]}</span><small>${g[4]}</small></div>
   <div class="vrow"><button class="btn" id="vPrev">◀</button><button class="btn blue big" id="vGo">Ghép lại</button><button class="btn" id="vNext">▶</button></div>`;
   $('vPrev').onclick=()=>{gi=(gi+GHEP.length-1)%GHEP.length;render()};$('vNext').onclick=()=>{gi=(gi+1)%GHEP.length;render()};
-  $('vGo').onclick=async()=>{const n=LET.find(l=>l[0]==g[0]);await say(n?n[1]:g[0]);await say(g[1]);$('vm').classList.add('merged');setTimeout(()=>{$('vres').hidden=false},450);await new Promise(r=>setTimeout(r,500));await say(g[2]+'. '+g[4]);A.addStar();A.owlDo('joy')};
+  $('vGo').onclick=async()=>{if(busy)return;busy=true;const st=spell(g);const box=$('vsteps');box.innerHTML='';
+   for(let i=0;i<st.length;i++){const c=document.createElement('span');c.className='vstep'+(i==st.length-1?' last':'');c.textContent=st[i];box.append(c);
+     if(i==2)$('vm').classList.add('merged');await say(st[i]);await new Promise(r=>setTimeout(r,250))}
+   $('vres').hidden=false;await say(g[4]);A.addStar();A.owlDo('joy');busy=false};
   return}
  // game
  if(!game)game={i:0,ok:0,qs:[...LET].sort(()=>Math.random()-.5).slice(0,6)};
