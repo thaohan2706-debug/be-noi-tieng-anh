@@ -110,9 +110,10 @@ function nameParts(text){
   const real=[nm('o'),nm('y')].filter(n=>/[^\x00-\x7f]/.test(n));if(!real.length)return null;
   const alts=[];for(const n of real){alts.push([n,n]);const p=plain(n);if(p!=n)alts.push([p,n])}
   const esc2=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-  const re=new RegExp('(?<![\\p{L}])('+alts.map(a=>esc2(a[0])).join('|')+')(?![\\p{L}])','gu');
+  // no lookbehind: older iPad Safari can't parse it
+  const re=new RegExp('(^|[^\\p{L}])('+alts.map(a=>esc2(a[0])).join('|')+')(?![\\p{L}])','gu');
   if(!re.test(text))return null;re.lastIndex=0;
-  const out=[];let last=0,m;while((m=re.exec(text))){if(m.index>last)out.push({t:text.slice(last,m.index)});out.push({t:alts.find(a=>a[0]==m[1])[1],vi:true});last=m.index+m[1].length}
+  const out=[];let last=0,m;while((m=re.exec(text))){const st=m.index+m[1].length;if(st>last)out.push({t:text.slice(last,st)});out.push({t:alts.find(a=>a[0]==m[2])[1],vi:true});last=st+m[2].length;re.lastIndex=last}
   if(last<text.length)out.push({t:text.slice(last)});return out;
 }
 async function speak(text,slow){
@@ -146,7 +147,7 @@ const FIXES=[
  [/\bi\s+has\b/gi,()=>'I have','Với I, dùng have chứ không phải has.'],
  [/\b(you|we|they)\s+is\b/gi,(m,a)=>a+' are','Với you, we, they, dùng are.'],
  [/\b(he|she|it)\s+are\b/gi,(m,a)=>a+' is','Với he, she, it, dùng is.'],
- [/\b([a-z]+)\s+(?:no|not)\s+(like|likes|want|wants|have|has|know|knows|go|goes|eat|eats|need|needs|understand|understands|speak|speaks|work|works)\b/gi,(m,a,v)=>{const pl=/^(i|you|we|they)$/i.test(a)||/s$/i.test(a)&&!/^(this|his|its)$/i.test(a);const base=v.toLowerCase()=='has'?'have':v.replace(/(?<=[^s])es$|s$/i,'').replace(/^goe$/i,'go');return a+(pl?" don't ":" doesn't ")+base},"Câu phủ định dùng don't (hoặc doesn't với he, she, 1 người) + động từ, không dùng no: I don't like, my wife doesn't like."],
+ [/\b([a-z]+)\s+(?:no|not)\s+(like|likes|want|wants|have|has|know|knows|go|goes|eat|eats|need|needs|understand|understands|speak|speaks|work|works)\b/gi,(m,a,v)=>{const pl=/^(i|you|we|they)$/i.test(a)||/s$/i.test(a)&&!/^(this|his|its)$/i.test(a);const base=v.toLowerCase()=='has'?'have':v.replace(/([^s])es$|s$/i,(m,c)=>c||'').replace(/^goe$/i,'go');return a+(pl?" don't ":" doesn't ")+base},"Câu phủ định dùng don't (hoặc doesn't với he, she, 1 người) + động từ, không dùng no: I don't like, my wife doesn't like."],
  [new RegExp('\\b(i|you|we|they|he|she)\\s+('+BEADJ+')\\b','gi'),(m,a,b)=>a+' '+({i:'am',you:'are',we:'are',they:'are',he:'is',she:'is'}[a.toLowerCase()])+' '+b,'Tiếng Anh cần am/is/are trước tính từ: I am happy (không nói I happy).'],
  [/\b(i|you|we|they)\s+very\s+(like|love|want)\b/gi,(m,a,v)=>a+' really '+v,'Không nói I very like, hãy nói I really like (hoặc I like it very much).'],
  [/\ba\s+(?=[aeio]|u(?!ni|s[eu]|ro))/gi,()=>'an ','Trước từ bắt đầu bằng nguyên âm a, e, i, o, u dùng an: an apple.'],

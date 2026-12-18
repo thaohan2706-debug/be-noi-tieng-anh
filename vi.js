@@ -60,7 +60,7 @@ async function say(t,o={}){t=String(t||'').trim();if(!t)return;return say1(t,o)}
 function stop(){try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}try{au.pause()}catch(e){}}
 // Google voice: same voice as Google Translate; long text is sent in short pieces
 let gOff=0;
-function chunks(t){const out=[];for(const s of t.split(/(?<=[.!?:,;])\s+/)){let x=s;while(x.length>180){const k=x.lastIndexOf(' ',180)||180;out.push(x.slice(0,k));x=x.slice(k).trim()}if(x)out.push(x)}return out}
+function chunks(t){const out=[];for(const s of (t.match(/[^.!?:,;]+[.!?:,;]*|[.!?:,;]+/g)||[t]).map(x=>x.trim()).filter(Boolean)){let x=s;while(x.length>180){const k=x.lastIndexOf(' ',180)||180;out.push(x.slice(0,k));x=x.slice(k).trim()}if(x)out.push(x)}return out}
 // Best: Google Cloud voice (vi-VN Neural2), the same as the family's "Đường đua sao nhí" app.
 // If it can't be reached, the Google Translate voice is used.
 const CLOUD='https://bap-bo-star-race.vercel.app/api/tts';let cloudOff=0;
@@ -85,7 +85,7 @@ async function en(t,rate,cut){t=String(t||'').trim();if(!t)return;const my=++gen
   return google(t,my,'en',Math.min(1.4,Math.max(.5,(rate||.9)*speed()/.9)))}
 async function info(){await ready();const v=voice();
   return{voice:v?v.name+' ('+v.lang+')':'',count:VO.length,gem:!!key(),mode,vmode:vmode()}}
-window.VI={say,en,stop:()=>{gen++;stop()},voice,info,ready,version:'v29'};
+window.VI={say,en,stop:()=>{gen++;stop()},voice,info,ready,version:'v30'};
 async function showInfo(){const el=document.getElementById('viInfo');if(!el)return;const i=await info();
   const h=i.mode=='fail'?'⚠️ Chưa phát được giọng Google. Bạn kiểm tra mạng rồi bấm Nghe thử lại nhé.':'✅ Đang dùng giọng Google cho mọi câu (cần mạng).';
   el.innerHTML=h;const sp=document.getElementById('viSpeedV');if(sp)sp.textContent=speed().toFixed(2)+'×'}
