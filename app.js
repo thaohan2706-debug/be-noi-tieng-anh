@@ -302,16 +302,21 @@ function makeReview(){
   const old=Object.keys(S.done).filter(k=>k!=S.topic&&VOCAB[k]&&isA(k)==S.adult).flatMap(k=>VOCAB[k].w);
   const hard=old.filter(w=>ST.hard[norm(w[0])]);
   const pool=[...hard,...old.sort(()=>Math.random()-.5)];const out=[];
-  for(const w of pool){if(out.length>=2)break;if(!out.includes(w))out.push(w)}
+  for(const w of pool){if(out.length>=1)break;if(!out.includes(w))out.push(w)}
   return out;
 }
 async function reviewAsk(){
-  const w=review[0];const line=pick(['Review time! What is this?','Quick! What is this?','Do you remember? What is this?']);
-  S.last=line;const d=addMsg('ai',line,'Ôn bài cũ: đây là gì nhỉ? ('+w[2]+')');const s=document.createElement('span');s.className='pics big';s.textContent=w[1];d.append(s);
+  const w=review[0],t=ALLT.find(x=>x.id==S.topic);const line=pick(['One quick old word, then '+t.en+'! What is this?','Warm up first! What is this? Then we talk about '+t.en+'.']);
+  S.last=line;const d=addMsg('ai',line,'Ôn 1 từ của bài cũ ('+w[2]+'), rồi mình học bài '+t.en+' nhé!');const s=document.createElement('span');s.className='pics big';s.textContent=w[1];d.append(s);
   bubble(w[1]+' ?');showSay([w[0]]);await speak(line);bubble(w[1]+' ?');readyToTalk();
 }
 async function reviewAnswer(text,voice){
   const w=review.shift();const d=addMsg('me',text);const c=check(text,[w[0]]);const ok=!voice||c.s>=.6;
+  if(!ok&&c.s<.3){review=[];showSay([]);const t=ALLT.find(x=>x.id==S.topic);
+    // the child talked about something else (often the new topic): don't drill the old word, answer them
+    await speak('That one was '+w[0]+'! Now, '+t.en+'!');
+    if(hasAI()){S.hist.push({r:'me',t:text,n:S.duo?nm(S.who):''});return ask('The child just said "'+text.replace(/"/g,"'")+'". Reply warmly to exactly what they said, linking it to the topic, then ask one easy question about the topic.')}
+    return startTalk()}
   feedback(d,c,ok);if(ok){addStar();await speak(pick(['Yes! ','Right! ','You remember! '])+'It is '+w[0]+'!')}else{noteHard(c.miss);await speak('It is '+w[0]+'. Say: '+w[0]+'!')}
   if(review.length)return reviewAsk();
   showSay([]);startTalk();
@@ -554,3 +559,6 @@ $('callBtn').onclick=()=>{const on=!document.body.classList.contains('call');doc
   else{clearInterval(callT);if(!$('camBox').hidden)$('camOn').click()}};
 window.APP={confetti,addStar,owlDo,bubble,status,setKid,isAdult:()=>S.adult};
 }
+/* v31: block pinch zoom on iOS Safari (it ignores user-scalable=no) */
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});

@@ -310,3 +310,6 @@ body.call .status{color:#1d2440}
 
 /* v30: always light theme (older iPad Safari had no light-dark()) */
 html,body{background-color:#ffd23f;color:#1d2440}.vibox{color:#1d2440}
+/* v31: no zoom like a native app (no double-tap zoom, no iOS zoom when typing) */
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+input,select,textarea{font-size:16px!important}
