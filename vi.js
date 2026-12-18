@@ -61,16 +61,21 @@ function stop(){try{if(speechSynthesis.speaking||speechSynthesis.pending)speechS
 // Google voice: same voice as Google Translate; long text is sent in short pieces
 let gOff=0;
 function chunks(t){const out=[];for(const s of t.split(/(?<=[.!?:,;])\s+/)){let x=s;while(x.length>180){const k=x.lastIndexOf(' ',180)||180;out.push(x.slice(0,k));x=x.slice(k).trim()}if(x)out.push(x)}return out}
+// Best: Google Cloud voice (vi-VN Neural2), the same as the family's "Đường đua sao nhí" app.
+// If it can't be reached, the Google Translate voice is used.
+const CLOUD='https://bap-bo-star-race.vercel.app/api/tts';let cloudOff=0;
+function cUrl(t,lang,rate){return CLOUD+'?'+new URLSearchParams({lang:lang=='en'?'en':'vi',rate:(rate||speed()).toFixed(2),text:t})}
 function gUrl(t,lang){return 'https://translate.google.com/translate_tts?ie=UTF-8&tl='+(lang||'vi')+'&client=tw-ob&ttsspeed=1&q='+encodeURIComponent(t)}
 let gen=0;
 // resolves 'ok', 'fail' (real error) or 'cut' (a newer line interrupted it)
-function playG(t,my,lang,rate){return new Promise(r=>{let started=false,done=false;const end=v=>{if(!done){done=true;clearTimeout(t1);clearTimeout(t2);r(my!==gen?'cut':v)}};
+function playG(t,my,lang,rate,cloud){return new Promise(r=>{let started=false,done=false;const end=v=>{if(!done){done=true;clearTimeout(t1);clearTimeout(t2);r(my!==gen?'cut':v)}};
   au.onplaying=()=>{started=true};au.onended=()=>end('ok');au.onerror=()=>end(started?'ok':'fail');au.onpause=()=>{if(my!==gen)end('cut')};
   try{au.preservesPitch=true;au.webkitPreservesPitch=true}catch(e){}
-  const pr=rate||speed();au.src=gUrl(t,lang);au.playbackRate=pr;au.play().then(()=>{try{au.playbackRate=pr}catch(e){}},e=>end(e&&e.name=='AbortError'?'cut':'fail'));
+  const pr=cloud?1:(rate||speed());au.src=cloud?cUrl(t,lang,rate):gUrl(t,lang);au.playbackRate=pr;au.play().then(()=>{try{au.playbackRate=pr}catch(e){}},e=>end(e&&e.name=='AbortError'?'cut':'fail'));
   const t1=setTimeout(()=>{if(!started)end('fail')},6000),t2=setTimeout(()=>end(started?'ok':'fail'),20000)})}
 async function google(t,my,lang,rate){
-  for(const c of chunks(t)){const v=await playG(c,my,lang,rate);if(v=='cut')return true;if(v=='fail'){if(my===gen){mode='fail';showInfo()}return false}}if(my===gen)mode='google';return true}
+  for(const c of chunks(t)){let v='fail';if(Date.now()>cloudOff){v=await playG(c,my,lang,rate,true);if(v=='fail')cloudOff=Date.now()+600000}
+    if(v=='fail')v=await playG(c,my,lang,rate);if(v=='cut')return true;if(v=='fail'){if(my===gen){mode='fail';showInfo()}return false}}if(my===gen)mode='google';return true}
 async function say1(t,o={}){await ready();const my=++gen;
   if(o.cancel!==false){try{if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();await wait(80)}}catch(e){}
     try{au.pause()}catch(e){}}
@@ -80,7 +85,7 @@ async function en(t,rate,cut){t=String(t||'').trim();if(!t)return;const my=++gen
   return google(t,my,'en',Math.min(1.4,Math.max(.5,(rate||.9)*speed()/.9)))}
 async function info(){await ready();const v=voice();
   return{voice:v?v.name+' ('+v.lang+')':'',count:VO.length,gem:!!key(),mode,vmode:vmode()}}
-window.VI={say,en,stop:()=>{gen++;stop()},voice,info,ready,version:'v28'};
+window.VI={say,en,stop:()=>{gen++;stop()},voice,info,ready,version:'v29'};
 async function showInfo(){const el=document.getElementById('viInfo');if(!el)return;const i=await info();
   const h=i.mode=='fail'?'⚠️ Chưa phát được giọng Google. Bạn kiểm tra mạng rồi bấm Nghe thử lại nhé.':'✅ Đang dùng giọng Google cho mọi câu (cần mạng).';
   el.innerHTML=h;const sp=document.getElementById('viSpeedV');if(sp)sp.textContent=speed().toFixed(2)+'×'}
