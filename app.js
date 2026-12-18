@@ -101,8 +101,21 @@ $('say').onclick=e=>{const b=e.target.closest('button');if(b&&!busy)send(b.datas
 
 /* ---------- owl ---------- */
 function owlDo(c){const o=$('owl');o.classList.remove(...TRICKS.map(t=>t.c));void o.getBoundingClientRect();o.classList.add(c);setTimeout(()=>o.classList.remove(c),1400)}
+/* Vietnamese names (Bắp, Bơ...) are read with a Vietnamese voice, the rest in English */
+const viV=()=>{try{return speechSynthesis.getVoices().find(v=>/^vi/i.test(v.lang))}catch(e){return null}};
+const ASCII_NAME={'bơ':'Buh','bắp':'Bup','bờ':'Buh'};
+function sayVi(t){return new Promise(r=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='vi-VN';const v=viV();if(v)u.voice=v;u.rate=.9;u.onend=u.onerror=r;speechSynthesis.speak(u);setTimeout(r,4000)}catch(e){r()}})}
 async function speak(text,slow){
-  bubble(text);const stage=$('stage');stage.classList.add('talking');
+  const names=[nm('o'),nm('y')].filter(n=>/[^\x00-\x7f]/.test(n)).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  if(names.length&&'speechSynthesis' in window){const re=new RegExp('('+names.join('|')+')','gi');
+    if(re.test(text)){
+      if(!viV())return speak1(text.replace(re,m=>ASCII_NAME[m.toLowerCase()]||m.normalize('NFD').replace(/[\u0300-\u036f]/g,'')),slow,text);
+      bubble(text);const parts=text.split(re).filter(x=>x.trim());
+      for(const part of parts){if(new RegExp('^('+names.join('|')+')$','i').test(part.trim()))await sayVi(part.trim());else await speak1(part,slow,text)}return}}
+  return speak1(text,slow,text);
+}
+async function speak1(text,slow,show){
+  bubble(show||text);const stage=$('stage');stage.classList.add('talking');
   const rate=slow?.7:KID[S.kid].rate;
   try{
     if(tts){await tts.speak(text,{voice:P().voice,rate,language:'en'})}
