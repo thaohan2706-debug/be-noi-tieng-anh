@@ -368,3 +368,6 @@ button,.vcard,.vw{-webkit-user-select:none;user-select:none;-webkit-touch-callou
 .tabbar button{min-width:0}
 #road,#road>*,#rMain>*,.rnodes,.rn,.runit,.rquest,.rq{flex:none;min-height:min-content}.rnodes{gap:14px}
 .rn>*,.rnode{flex:none}#rPath{display:block}
+
+/* v36: Bắp only Lớp 2, Bơ Chồi/Lá/Lớp 1 */
+.grow.one.n3{grid-template-columns:repeat(3,1fr)}.grow.one.n1{grid-template-columns:1fr}.grow.n3:not(.one){grid-template-columns:auto repeat(3,1fr)}.grow.n1:not(.one){grid-template-columns:auto 1fr}

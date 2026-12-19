@@ -11,19 +11,19 @@ const G={
  l2:{vi:'Lớp 2',age:'7-8 tuổi',rate:.95,
   en:'The child is in grade 2 (age 7-8). Use sentences up to 14 words. Use simple present, present continuous, "there is/are", and simple past when talking about yesterday. Ask why/how questions and encourage answers of one or two full sentences, for example with "because". Now and then teach one useful new word. Recast mistakes kindly once, never say "wrong".'}
 };
-const ORDER=['choi','la','l1','l2'],DEF={y:'choi',o:'l2'};
+const ORDER=['choi','la','l1','l2'],DEF={y:'choi',o:'l2'},ALLOW={y:['choi','la','l1'],o:['l2']};
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
 const key=w=>'kidsEnGrade'+(w=='o'?'O':'Y');
-function get(w){const g=ls(key(w));return G[g]?g:DEF[w]}
+function get(w){const g=ls(key(w));return ALLOW[w].includes(g)?g:DEF[w]}
 const subs=[];
-function set(w,g){if(!G[g])return;ls(key(w),g);paint();subs.forEach(f=>{try{f(w,g)}catch(e){}})}
+function set(w,g){if(!ALLOW[w].includes(g))return;ls(key(w),g);paint();subs.forEach(f=>{try{f(w,g)}catch(e){}})}
 let learner=ls('kidsEnLearn')=='o'?'o':'y';
 const name=w=>{const el=document.getElementById(w=='o'?'nO':'nY');return ((el&&el.value)||'').trim()||(w=='o'?'Bắp':'Bơ')};
 const mounts=[];
 // el: container; opt.kid: show a Bơ/Bắp switch (for Chữ Việt and Toán); opt.rows: function returning learners to show (English view)
 function mount(el,opt={}){if(!el)return;mounts.push([el,opt]);paint()}
 function row(w,withName){const g=get(w);
- return `<div class="grow${withName?'':' one'}">${withName?`<span class="gname">${name(w)}:</span>`:''}${ORDER.map(k=>`<button data-w="${w}" data-g="${k}" aria-pressed="${k==g}"><b>${G[k].vi}</b><small>${G[k].age}</small></button>`).join('')}</div>`}
+ const ks=ALLOW[w];return `<div class="grow${withName?'':' one'} n${ks.length}">${withName?`<span class="gname">${name(w)}:</span>`:''}${ks.map(k=>`<button data-w="${w}" data-g="${k}" aria-pressed="${k==g}"><b>${G[k].vi}</b><small>${G[k].age}</small></button>`).join('')}</div>`}
 function paint(){for(const [el,opt] of mounts){
  if(opt.kid){el.innerHTML=`<div class="glearn">${['y','o'].map(w=>`<button data-l="${w}" aria-pressed="${learner==w}">${name(w)}</button>`).join('')}</div>`+row(learner,false)}
  else{const ws=opt.rows?opt.rows():['y'];el.innerHTML=`<p class="glabel">Lớp đang học</p>`+ws.map(w=>row(w,ws.length>1)).join('')}}}
