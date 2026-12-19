@@ -1,4 +1,4 @@
-// Bottom tab bar: Tiếng Anh, Chữ Việt, Toán, Ba Mẹ
+// Bottom tab bar: Tiếng Anh, Tiếng Việt, Toán, Ba Mẹ
 {
 const A=window.APP,$=i=>document.getElementById(i);
 const views=['road','pick','talk','viet','math'];

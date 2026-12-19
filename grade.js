@@ -20,7 +20,7 @@ function set(w,g){if(!ALLOW[w].includes(g))return;ls(key(w),g);paint();subs.forE
 let learner=ls('kidsEnLearn')=='o'?'o':'y';
 const name=w=>{const el=document.getElementById(w=='o'?'nO':'nY');return ((el&&el.value)||'').trim()||(w=='o'?'Bắp':'Bơ')};
 const mounts=[];
-// el: container; opt.kid: show a Bơ/Bắp switch (for Chữ Việt and Toán); opt.rows: function returning learners to show (English view)
+// el: container; opt.kid: show a Bơ/Bắp switch (for Tiếng Việt and Toán); opt.rows: function returning learners to show (English view)
 function mount(el,opt={}){if(!el)return;mounts.push([el,opt]);paint()}
 function row(w,withName){const g=get(w);
  const ks=ALLOW[w];return `<div class="grow${withName?'':' one'} n${ks.length}">${withName?`<span class="gname">${name(w)}:</span>`:''}${ks.map(k=>`<button data-w="${w}" data-g="${k}" aria-pressed="${k==g}"><b>${G[k].vi}</b><small>${G[k].age}</small></button>`).join('')}</div>`}

@@ -1,12 +1,12 @@
 // Lộ trình học theo chương (kiểu bản đồ bài học), nhiệm vụ hằng ngày có rương quà, và trò chơi nhỏ.
-// Nội dung theo lớp của từng bé (GRADE), dùng lại bài của Toán, Chữ Việt, Tiếng Anh.
+// Nội dung theo lớp của từng bé (GRADE), dùng lại bài của Toán, Tiếng Việt, Tiếng Anh.
 {
 const A=window.APP,$=i=>document.getElementById(i);
 const pick=a=>a[Math.floor(Math.random()*a.length)],rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),mix=a=>[...a].sort(()=>Math.random()-.5);
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
 const say=t=>window.VI?VI.say(t,{rate:.9}):Promise.resolve();
 const GR=()=>GRADE.cur(),WHO=()=>GRADE.learner(),kid=()=>GRADE.name(WHO());
-// node: [kind, mode, label]; kinds: m (Toán), v (Chữ Việt), e (Tiếng Anh topic), noi (nối cặp), thieu (số còn thiếu), chest
+// node: [kind, mode, label]; kinds: m (Toán), v (Tiếng Việt), e (Tiếng Anh topic), noi (nối cặp), thieu (số còn thiếu), chest
 const M=(mode,l)=>['m',mode,l],V=(mode,l)=>['v',mode,l],C=['chest'],NOI=['noi','','Nối cặp'],TH=['thieu','','Số còn thiếu'];
 const U={
  m:{
