@@ -85,7 +85,7 @@ async function en(t,rate,cut){t=String(t||'').trim();if(!t)return;const my=++gen
   return google(t,my,'en',Math.min(1.4,Math.max(.5,(rate||.9)*speed()/.9)))}
 async function info(){await ready();const v=voice();
   return{voice:v?v.name+' ('+v.lang+')':'',count:VO.length,gem:!!key(),mode,vmode:vmode()}}
-window.VI={say,en,stop:()=>{gen++;stop()},voice,info,ready,version:'v37'};
+window.VI={say,en,stop:()=>{gen++;stop()},voice,info,ready,version:'v38'};
 async function showInfo(){const el=document.getElementById('viInfo');if(!el)return;const i=await info();
   const h=i.mode=='fail'?'⚠️ Chưa phát được giọng Google. Bạn kiểm tra mạng rồi bấm Nghe thử lại nhé.':'✅ Đang dùng giọng Google cho mọi câu (cần mạng).';
   el.innerHTML=h;const sp=document.getElementById('viSpeedV');if(sp)sp.textContent=speed().toFixed(2)+'×'}

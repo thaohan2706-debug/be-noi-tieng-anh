@@ -371,3 +371,8 @@ button,.vcard,.vw{-webkit-user-select:none;user-select:none;-webkit-touch-callou
 
 /* v36: Bắp only Lớp 2, Bơ Chồi/Lá/Lớp 1 */
 .grow.one.n3{grid-template-columns:repeat(3,1fr)}.grow.one.n1{grid-template-columns:1fr}.grow.n3:not(.one){grid-template-columns:auto repeat(3,1fr)}.grow.n1:not(.one){grid-template-columns:auto 1fr}
+
+/* v38: bilingual math */
+.mlang{display:flex;gap:6px;margin:0 0 8px}.mlang button{flex:1;padding:8px 4px;border-radius:14px;background:#fff6d6;font-weight:800;font-size:14px;min-height:42px}.mlang button[aria-pressed=true]{background:#2bb673;color:#fff}
+.men{font-size:17px;color:#2f6fec;font-weight:700;text-align:center;margin:4px 0 8px}
+#math .vtabs button small{display:block;font-size:10px;font-weight:600;opacity:.75}.mopts.wide button small{display:block;font-size:13px;color:#2f6fec}
