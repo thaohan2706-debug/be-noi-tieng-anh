@@ -47,7 +47,7 @@ function clock(h,m){const ha=((h%12)+m/60)*30-90,ma=m*6-90,rad=a=>a*Math.PI/180;
  let n='';for(let i=1;i<=12;i++){const a=rad(i*30-90);n+=`<text x="${50+40*Math.cos(a)}" y="${50+40*Math.sin(a)+4}" text-anchor="middle" font-size="10" font-weight="700">${i}</text>`}
  return `<svg viewBox="0 0 100 100" width="200" height="200"><circle cx="50" cy="50" r="48" fill="#fff" stroke="#1d2440" stroke-width="3"/>${n}<line x1="50" y1="50" x2="${hx}" y2="${hy}" stroke="#1d2440" stroke-width="5" stroke-linecap="round"/><line x1="50" y1="50" x2="${mx}" y2="${my}" stroke="#e8590c" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="50" r="3"/></svg>`}
 const tlab=(h,m)=>m?`${h} giờ ${m} phút`:`${h} giờ`;
-let mode='dem',lim=5,R=null,busy=false;
+let mode='dem',lim=5,R=null,busy=false,MCB=null;
 function opts(ans,max){if(typeof ans=='string')return ['>','<','='];const s=new Set([ans]);const d=ans>20?[-10,-2,-1,1,2,10]:[-2,-1,1,2];let g=0;while(s.size<3&&g++<50){const x=ans+pick(d);if(x>=0&&x<=max)s.add(x)}return [...s].sort(()=>Math.random()-.5)}
 function newQ(){const g=GR();
  if((g=='l1'||g=='l2')&&mode=='viet'){
@@ -79,7 +79,7 @@ function render(){for(const k of ['dem','tinh','do','viet'])$('mt_'+k).setAttrib
  $('mLim').hidden=true;if(mode=='viet'&&(GR()=='choi'||GR()=='la')){window.WRITE.mount($('mBody'),'digits');return}for(const n of [5,10])$('ml_'+n).setAttribute('aria-pressed',lim==n);
  if(!R)R={i:0,ok:0,n:5};const B=$('mBody');
  if(R.i>=R.n){B.innerHTML=`<div class="vdone"><span>${R.ok==R.n?'🏆':'🎉'}</span><p>${kid()} làm đúng ${R.ok}/${R.n} câu!</p><button class="btn blue big" id="mAgain">Chơi tiếp</button></div>`;
-  if(R.ok>=R.n-1)A.confetti();say(R.ok==R.n?`Hoan hô! ${kid()} giỏi toán quá!`:`${kid()} giỏi lắm! Mình chơi tiếp nhé!`);$('mAgain').onclick=()=>{R=null;render()};return}
+  if(MCB){const cb=MCB;MCB=null;const ok=R.ok,n=R.n;setTimeout(()=>cb(ok,n),1800)}if(R.ok>=R.n-1)A.confetti();say(R.ok==R.n?`Hoan hô! ${kid()} giỏi toán quá!`:`${kid()} giỏi lắm! Mình chơi tiếp nhé!`);$('mAgain').onclick=()=>{R=null;render()};return}
  const q=newQ();R.q=q;let cnt=0;
  B.innerHTML=`<p class="vhint">${GRADE.G[GR()].vi} · Câu ${R.i+1}/${R.n}</p>${q.html}<button class="btn fun" id="mHear">🔊 Nghe lại</button><div class="mopts${q.choices?' wide':''}">${(q.choices||opts(q.ans,q.max).map(n=>[n,n])).map(([v,h])=>`<button data-n="${v}">${h}</button>`).join('')}</div>`;
  $('mHear').onclick=()=>say(q.say);
@@ -95,5 +95,6 @@ for(const k of ['dem','tinh','do','viet'])$('mt_'+k).onclick=()=>{mode=k;R=null;
 for(const n of [5,10])$('ml_'+n).onclick=()=>{lim=n;R=null;render()};
 GRADE.mount($('gradeM'),{kid:true});GRADE.on(()=>{if(!$('math').hidden){R=null;render()}});
 $('mathBtn').onclick=()=>{$('pick').hidden=true;$('math').hidden=false;mode='dem';R=null;render();$('math').scrollIntoView({behavior:'smooth',block:'start'});A.bubble('Mình cùng chơi toán nhé!')};
+window.MATH={start(m,cb){$('pick').hidden=true;$('road').hidden=true;$('math').hidden=false;mode=m;R=null;MCB=cb||null;render();window.scrollTo({top:0})},cancel(){MCB=null}};
 $('mBack').onclick=()=>{try{window.VI&&VI.stop()}catch(e){}$('math').hidden=true;$('pick').hidden=false};
 }

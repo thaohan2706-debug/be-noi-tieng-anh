@@ -89,7 +89,7 @@ function loadVoice(){const vs=speechSynthesis.getVoices();viVoice=vs.find(v=>/^v
 try{loadVoice();speechSynthesis.onvoiceschanged=()=>{loadVoice();A.voicesChanged&&A.voicesChanged()}}catch(e){}
 function say(t){return window.VI?VI.say(t,{rate:.8,pitch:1.15}):Promise.resolve()}
 const big=(ch,i)=>`<b class="vl" style="--c:${COL[i%COL.length]}">${ch.toUpperCase()}<i>${ch}</i></b>`;
-let mode='abc',gi=0,game=null;let busy=false;
+let mode='abc',gi=0,game=null;let busy=false,VCB=null,gc=0;const fin=(ok,n)=>{if(VCB){const cb=VCB;VCB=null;setTimeout(()=>cb(ok,n),1800)}};
 // Đánh vần theo cách dạy lớp 1 hiện nay: cờ - a - ca - sắc - cá
 const TONE={'\u0301':'sắc','\u0300':'huyền','\u0309':'hỏi','\u0303':'ngã','\u0323':'nặng'};
 const CONS={ngh:'ngờ',ng:'ngờ',nh:'nhờ',ch:'chờ',tr:'trờ',th:'thờ',kh:'khờ',ph:'phờ',gi:'giờ',qu:'quờ',b:'bờ',c:'cờ',k:'cờ',q:'cờ',d:'dờ','đ':'đờ',g:'gờ',h:'hờ',l:'lờ',m:'mờ',n:'nờ',p:'pờ',r:'rờ',s:'sờ',t:'tờ',v:'vờ',x:'xờ'};
@@ -123,12 +123,12 @@ function render(){tabs();const B=$('vBody'),g0=GR();
   $('vGo').onclick=async()=>{if(busy)return;busy=true;const st=spell(g);const box=$('vsteps');box.innerHTML='';
    for(let i=0;i<st.length;i++){const c=document.createElement('span');c.className='vstep'+(i==st.length-1?' last':'');c.textContent=st[i];box.append(c);
      if(i==2)$('vm').classList.add('merged');await say(st[i]);await new Promise(r=>setTimeout(r,250))}
-   $('vres').hidden=false;await say(g[4]);A.addStar();A.owlDo('joy');busy=false};
+   $('vres').hidden=false;await say(g[4]);A.addStar();A.owlDo('joy');busy=false;if(VCB&&++gc>=4){gc=0;fin(4,4)}else if(VCB)setTimeout(()=>{gi=(gi+1)%L.length;render()},900)};
   return}
  // game
  if(g0=='l1'||g0=='l2')return game2(B,g0);
  if(!game)game={i:0,ok:0,qs:[...LET].sort(()=>Math.random()-.5).slice(0,6)};
- if(game.i>=game.qs.length){B.innerHTML=`<div class="vdone"><span>${game.ok==game.qs.length?'🏆':'🎉'}</span><p>Bé tìm đúng ${game.ok}/${game.qs.length} chữ!</p><button class="btn blue big" id="vAgain">Chơi lại</button></div>`;
+ if(game.i>=game.qs.length){fin(game.ok,game.qs.length);B.innerHTML=`<div class="vdone"><span>${game.ok==game.qs.length?'🏆':'🎉'}</span><p>Bé tìm đúng ${game.ok}/${game.qs.length} chữ!</p><button class="btn blue big" id="vAgain">Chơi lại</button></div>`;
   if(game.ok>=game.qs.length-1)A.confetti();say(game.ok==game.qs.length?'Giỏi quá! Bé tìm đúng hết rồi!':'Bé giỏi lắm! Chơi lại nhé!');$('vAgain').onclick=()=>{game=null;render()};return}
  const q=game.qs[game.i];const opts=[q,...LET.filter(l=>l!==q).sort(()=>Math.random()-.5).slice(0,2)].sort(()=>Math.random()-.5);
  B.innerHTML=`<p class="vhint">Câu ${game.i+1}/${game.qs.length}: nghe rồi bấm đúng chữ nhé!</p><button class="btn fun big" id="vHear">🔊 Nghe lại</button><div class="vopts">${opts.map((o,i)=>`<button data-l="${o[0]}">${big(o[0],LET.indexOf(o))}</button>`).join('')}</div>`;
@@ -138,7 +138,7 @@ function render(){tabs();const B=$('vBody'),g0=GR();
   else{b.classList.add('no');B.querySelector(`[data-l="${q[0]}"]`).classList.add('ok');await say('Chưa đúng rồi. Đây mới là chữ '+q[1])}
   setTimeout(()=>{game.lock=false;game.i++;render()},600)};
 }
-function done(B,ok,n,what){B.innerHTML=`<div class="vdone"><span>${ok==n?'🏆':'🎉'}</span><p>${kid()} làm đúng ${ok}/${n} ${what}!</p><button class="btn blue big" id="vAgain">Chơi lại</button></div>`;
+function done(B,ok,n,what){fin(ok,n);B.innerHTML=`<div class="vdone"><span>${ok==n?'🏆':'🎉'}</span><p>${kid()} làm đúng ${ok}/${n} ${what}!</p><button class="btn blue big" id="vAgain">Chơi lại</button></div>`;
  if(ok>=n-1)A.confetti();say(ok==n?`Giỏi quá! ${kid()} làm đúng hết rồi!`:`${kid()} giỏi lắm! Chơi lại nhé!`);$('vAgain').onclick=()=>{game=null;render()}}
 // Lớp 1: nghe chữ, chọn vần. Lớp 2: nghe từ, chọn cách viết đúng chính tả.
 function game2(B,g0){const l2=g0=='l2';
@@ -186,7 +186,7 @@ function doan(B){const g0=GR(),L=DOAN[g0];if(di>=L.length)di=0;const d=L[di],nee
   if(A.aiJSON){try{r=await A.aiJSON(`Bạn là cô giáo tiểu học Việt Nam hiền dịu, chấm bài "viết đoạn văn" ${GRADE.G[g0].vi} theo chương trình mới. Đề: "${d[0]}". Bài của học sinh ${kid()} (nói bằng giọng nói nên có thể sai vài chữ do máy nghe nhầm, đừng bắt lỗi chuyện đó):
 "${text}"
 Trả lời CHỈ bằng JSON: {"stars":1-3,"praise":"1-2 câu khen cụ thể, gọi tên bé","fixes":[{"sai":"cụm từ chưa hay","dung":"cách viết tốt hơn","vi_sao":"giải thích ngắn cho trẻ"}] (tối đa 3, có thể rỗng),"tip":"1 gợi ý để đoạn văn hay hơn (thêm ý gì)","better":"đoạn văn của bé sau khi sửa nhẹ, giữ ý của bé, ${need}-${need+2} câu"}. Văn phong đơn giản, ấm áp, phù hợp trẻ ${GRADE.G[g0].age}.`)}catch(e){r=null}}
-  const ok=sent.length>=need;
+  const ok=sent.length>=need;if(sent.length>=need)fin(1,1);
   if(r&&r.praise){const st=Math.max(1,Math.min(3,+r.stars||2));for(let i=0;i<st;i++)A.addStar();if(st==3)A.confetti();
    fb.innerHTML=`<div class="dfb"><p class="dstars">${'⭐'.repeat(st)}</p><p><b>${esc(r.praise)}</b></p>${(r.fixes||[]).length?`<p>✏️ <b>Sửa cho hay hơn:</b></p><ul>${r.fixes.map(f=>`<li><s>${esc(f.sai)}</s> → <b>${esc(f.dung)}</b><small> ${esc(f.vi_sao||'')}</small></li>`).join('')}</ul>`:''}${r.tip?`<p>💡 ${esc(r.tip)}</p>`:''}${r.better?`<p>📄 <b>Đoạn văn sau khi sửa:</b></p><p class="dpaper">${esc(r.better)}</p><button class="btn fun" id="dBetter">🔊 Nghe đoạn văn</button>`:''}</div>`;
    await say(r.praise);const bb=$('dBetter');if(bb)bb.onclick=()=>say(r.better);return}
@@ -195,6 +195,7 @@ Trả lời CHỈ bằng JSON: {"stars":1-3,"praise":"1-2 câu khen cụ thể, 
   await say(ok?`${kid()} viết được ${sent.length} câu, giỏi quá! Cô đọc lại bài của con nhé. ${text}`:`Mình thêm ${need-sent.length} câu nữa nhé. ${hint()}`);$('dBetter').onclick=()=>say(d[3])};
 }
 const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+window.VIET={start(m,cb){$('pick').hidden=true;$('road').hidden=true;$('viet').hidden=false;mode=m;game=null;gc=0;sent=[];VCB=cb||null;render();window.scrollTo({top:0})},cancel(){VCB=null},data:{LET,VAN1,VAN2,CT}};
 GRADE.mount($('gradeV'),{kid:true});GRADE.on(()=>{if(!$('viet').hidden){game=null;gi=0;sent=[];render()}});
 $('vBody').addEventListener('click',async e=>{const v=e.target.closest('.van');if(v){const q=VAN1[+v.dataset.v];v.classList.remove('pop');void v.offsetWidth;v.classList.add('pop');A.bubble(vbase(q)+'  '+q[3]);await say(vbase(q)+'. '+q[4]);return}
  const c=e.target.closest('.vcard');if(!c)return;const l=LET[+c.dataset.i];

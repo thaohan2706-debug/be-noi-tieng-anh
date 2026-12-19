@@ -287,7 +287,7 @@ async function offTurn(first){
   if(first)status(PV()+' đang nói theo bài có sẵn.');
   await speak(full);readyToTalk();
 }
-function finishTopic(){if(!LS.sum){LS.sum=1;setTimeout(summary,400)}S.done[S.topic]=1;try{localStorage.setItem('kidsEnDone',JSON.stringify(S.done))}catch(e){};renderTopics();renderPath();renderDash()}
+function finishTopic(){if(window.ROAD_EN_CB){const cb=window.ROAD_EN_CB;window.ROAD_EN_CB=null;setTimeout(()=>cb(1,1),300)}if(!LS.sum){LS.sum=1;setTimeout(summary,400)}S.done[S.topic]=1;try{localStorage.setItem('kidsEnDone',JSON.stringify(S.done))}catch(e){};renderTopics();renderPath();renderDash()}
 
 function send(text,voice){
   text=(text||'').trim();if(!text||busy)return;
@@ -571,7 +571,7 @@ $('callBtn').onclick=()=>{const on=!document.body.classList.contains('call');doc
     if($('camBox').hidden&&!$('camOn').hidden)$('camOn').click();if(!S.last)speak(S.adult?`Hi! This is ${P().name}. Can you see me?`:`${P().snd}! Hi! It's ${P().name}! I can see you! Let's talk!`)}
   else{clearInterval(callT);if(!$('camBox').hidden)$('camOn').click()}};
 async function aiJSON(text){if(!gemKey&&!apiKey&&!AI_PROXY)return null;aiCtl=new AbortController();const c=aiCtl;const t=setTimeout(()=>c.abort(),20000);try{return await callApi(text)}finally{clearTimeout(t)}}
-window.APP={confetti,addStar,owlDo,bubble,status,setKid,aiJSON,isAdult:()=>S.adult};
+window.APP={confetti,addStar,owlDo,bubble,status,setKid,aiJSON,startTopic:id=>startTopic(id),isAdult:()=>S.adult};
 }
 /* v31: block pinch zoom on iOS Safari (it ignores user-scalable=no) */
 ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
