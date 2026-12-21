@@ -4,7 +4,7 @@ Mini app luyện nói tiếng Anh cho bé 4 và 7 tuổi (hoặc hai anh em cùn
 
 - Nói bằng micro (Chrome, Edge), nghe giọng đọc tiếng Anh, bật webcam để bạn học "nhìn thấy" bé.
 - Không cần AI vẫn chạy với bài hội thoại soạn sẵn. Muốn trò chuyện tự do, bật AI miễn phí bằng Cloudflare Workers AI (xem bên dưới).
-- Chế độ **Ba Mẹ**: 22 tình huống nhập vai cho người sắp định cư Mỹ (sân bay, ngân hàng, thuê nhà, bác sĩ, phỏng vấn xin việc, đi làm...).
+- Chế độ **Ba Mẹ**: 26 tình huống nhập vai cho người sắp định cư Mỹ (phỏng vấn visa EB-3, vợ/chồng đi kèm, trên máy bay, sân bay, ngân hàng, thuê nhà, bác sĩ, phỏng vấn xin việc, đi làm...). Thẻ **Lộ trình định cư**: nhập ngày phỏng vấn và ngày bay, app gợi ý chặng học, việc mỗi ngày và tài liệu miễn phí.
 - Tự nhận ra câu sai thường gặp và gợi ý câu đúng kèm giải thích tiếng Việt.
 - Thêm vào màn hình điện thoại như một app (icon Bắp Bơ).
 - Mục tiêu mỗi ngày, chuỗi ngày học, luyện nói theo câu mẫu có chấm điểm, đố vui sau bài, bảng tổng kết và sổ câu đã sửa.
