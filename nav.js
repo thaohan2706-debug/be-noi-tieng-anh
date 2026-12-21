@@ -1,12 +1,12 @@
 // Bottom tab bar: Tiếng Anh, Tiếng Việt, Toán, Ba Mẹ
 {
 const A=window.APP,$=i=>document.getElementById(i);
-const views=['road','pick','talk','viet','math'];
+const views=['road','pick','talk','viet','math','farm'];
 let last='4';try{last=localStorage.getItem('kidsEnLastKid')||'4'}catch(e){}
 for(const [id,k] of [['k4','4'],['k7','7'],['kd','d']])$(id).addEventListener('click',()=>{last=k;try{localStorage.setItem('kidsEnLastKid',k)}catch(e){}});
-function leave(){try{window.VI&&VI.stop()}catch(e){}$('road').hidden=true;if(!$('talk').hidden)$('back').click();$('viet').hidden=true;$('math').hidden=true;$('pick').hidden=false}
+function leave(){try{window.VI&&VI.stop()}catch(e){}$('road').hidden=true;if(!$('talk').hidden)$('back').click();$('viet').hidden=true;$('math').hidden=true;$('farm').hidden=true;$('pick').hidden=false}
 function sync(){const v=views.find(x=>!$(x).hidden)||'pick';document.body.dataset.view=v;
-  const tab=v=='road'?'nav_road':v=='viet'?'nav_vi':v=='math'?'nav_math':A.isAdult()?'kp':'nav_en';
+  const tab=v=='road'?'nav_road':v=='viet'?'nav_vi':v=='math'?'nav_math':v=='farm'?'nav_en':A.isAdult()?'kp':'nav_en';
   for(const t of ['nav_road','nav_en','nav_vi','nav_math','kp'])$(t).setAttribute('aria-pressed',t==tab)}
 new MutationObserver(sync).observe($('chat')||document.querySelector('.chat'),{attributes:true,subtree:true,attributeFilter:['hidden']});
 new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});

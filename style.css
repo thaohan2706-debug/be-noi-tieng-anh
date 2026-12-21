@@ -218,8 +218,8 @@ body.adult #pick .kids{display:none}
 #pick .kids button b{font-size:20px}#pick .kids button small{font-size:13px;font-weight:600;opacity:.8}
 #pick .kids button[aria-pressed=true]{background:var(--blue);color:#fff}
 .funrow{margin-top:-2px}
-body[data-view=viet] .stage,body[data-view=math] .stage{display:none}
-body[data-view=viet] main,body[data-view=math] main{grid-template-columns:minmax(0,1fr)}
+body[data-view=viet] .stage,body[data-view=math] .stage,body[data-view=farm] .stage{display:none}
+body[data-view=viet] main,body[data-view=math] main,body[data-view=farm] main{grid-template-columns:minmax(0,1fr)}
 @media(max-width:780px){
  .wrap{padding:10px 10px 96px}
  header .stars small{display:none}.goal .fire{display:none}.goal{padding:4px 10px}.stars{padding:6px 12px}
@@ -376,3 +376,49 @@ button,.vcard,.vw{-webkit-user-select:none;user-select:none;-webkit-touch-callou
 .mlang{display:flex;gap:6px;margin:0 0 8px}.mlang button{flex:1;padding:8px 4px;border-radius:14px;background:#fff6d6;font-weight:800;font-size:14px;min-height:42px}.mlang button[aria-pressed=true]{background:#2bb673;color:#fff}
 .men{font-size:17px;color:#2f6fec;font-weight:700;text-align:center;margin:4px 0 8px}
 #math .vtabs button small{display:block;font-size:10px;font-weight:600;opacity:.75}.mopts.wide button small{display:block;font-size:13px;color:#2f6fec}
+
+/* v39: Nông trại từ vựng */
+.farmbtn{background:linear-gradient(135deg,#51cf66,#94d82d);box-shadow:0 5px 0 #2b8a3e}.farmbtn span{color:#2b8a3e}
+.fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 10px}.fbar .mini{font-size:15px;padding:8px 12px}
+.fcoin{background:#fff3bf;border:3px solid #fcc419;border-radius:999px;padding:4px 14px;font-weight:800;font-size:18px}
+.fland{border-radius:26px;overflow:hidden;background:linear-gradient(#bde0fe 0,#bde0fe 64px,#8ce99a 64px,#69db7c);border:4px solid #2f9e44;padding:0 10px 14px}
+.fsky{height:64px;display:flex;justify-content:space-around;align-items:center;font-size:30px}.fsky span{font-size:40px}
+.fzoo{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:54px;padding:6px 0;margin-bottom:6px;border-bottom:4px dashed #c0eb75}
+.fzoo .note{margin:6px;color:#2b5d34}
+.fani{font-size:40px;background:none;border:0;padding:0 2px;animation:fbob 2.4s ease-in-out infinite}
+.fani.hop{animation:fhop .5s ease}
+@keyframes fbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes fhop{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-22px) scale(1.2)}}
+.fplots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (min-width:640px){.fplots{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.fplot{position:relative;aspect-ratio:1/1;border-radius:20px;background:repeating-linear-gradient(0deg,#9c6644 0 10px,#7f5539 10px 20px);border:4px solid #6f4518;box-shadow:0 5px 0 #4a2e12;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;overflow:hidden}
+.fplot small{font-size:14px;font-weight:800;background:rgba(0,0,0,.35);border-radius:10px;padding:1px 8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fplot.empty{background:repeating-linear-gradient(0deg,#b08968 0 10px,#9c6644 10px 20px);opacity:.92}
+.fplot.buy{background:#e9ecef;border-color:#adb5bd;box-shadow:0 5px 0 #868e96;color:#495057}.fplot.buy small{background:none}
+.fsoil{font-size:34px;font-weight:800}.fico{font-size:46px;line-height:1.1}.fplot.s3 .fico{font-size:40px}
+.fpeek{position:absolute;top:8px;right:8px;font-size:20px;opacity:.75}
+.fplot.ripe{border-color:#fcc419;box-shadow:0 5px 0 #e67700,0 0 0 4px #fff3bf}.fplot.ripe .fico{font-size:54px;animation:fbob 1.2s ease-in-out infinite}
+.fplot.wait .fico{filter:saturate(.8)}
+.ftag{position:absolute;top:4px;left:4px;font-style:normal;font-size:11px;font-weight:800;background:#fff;color:#495057;border-radius:8px;padding:1px 6px}
+.ftag.blue{background:#d0ebff;color:#1864ab;animation:fbob 1.6s ease-in-out infinite}.ftag.gold{background:#fff3bf;color:#e67700}
+.fmodal{position:fixed;inset:0;z-index:60;background:rgba(20,30,20,.55);display:flex;align-items:center;justify-content:center;padding:14px}
+.fmodal[hidden]{display:none}
+.fcard{position:relative;background:#fffdf5;border:5px solid #8d6e4a;border-radius:26px;padding:16px;width:min(520px,100%);max-height:90vh;overflow:auto;text-align:center}
+.fcard h3{margin:4px 30px 6px;font-size:22px}.fx{position:absolute;top:8px;right:8px;width:38px;height:38px;border-radius:50%;background:#ff6b6b;color:#fff;font-weight:800;font-size:18px}
+.fbig{font-size:84px;line-height:1.1;margin:4px 0}.fword{font-size:34px;font-weight:800;margin:0;color:#2b8a3e}
+.frow{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.fseeds,.fbarn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.fseeds button,.fbarn button{background:#fff;border:3px solid #c0eb75;border-radius:18px;padding:8px;display:flex;flex-direction:column;align-items:center}
+.fseeds span,.fbarn span{font-size:44px}.fseeds b,.fbarn b{font-size:20px}.fseeds small,.fbarn small{color:#5c6378;font-size:13px}
+.fbarn{grid-template-columns:repeat(3,minmax(0,1fr))}.fbarn span{font-size:34px}.fbarn b{font-size:16px}
+.fopts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:12px 0}
+.fopts button{min-width:96px;min-height:96px;border-radius:24px;background:#fff;border:4px solid #4dabf7;font-size:56px}
+.fopts.word button,.fopts.vi button{font-size:22px;font-weight:800;padding:10px 14px;min-height:70px;min-width:130px}
+.fopts button.ok{border-color:#2bb673;background:#d3f9e2}.fopts button.no{border-color:#e8590c;background:#ffe3d6;opacity:.6}
+.fmic{width:84px;height:84px;font-size:36px;position:static;margin:0}
+.fshop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fshop>div{background:#fff;border:3px solid #ffd8a8;border-radius:18px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.fsi{font-size:42px;background:none;border:0}.fshop .mini[disabled]{opacity:.45}
+#farm .mini,#fModal .mini{background:#fff;border:3px solid #dee2e6;border-radius:14px;font-weight:800;padding:6px 10px;font-size:14px}
+#fModal .fshop .mini{background:#fff3bf;border-color:#fcc419}
+.fcard .mic.fmic{width:84px;height:84px;flex:none;box-shadow:0 6px 0 #c93b68}.fcard .frow{align-items:center}
