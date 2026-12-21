@@ -1,0 +1,37 @@
+{
+// App version: "Có gì mới" popup after an update, header version chip, and a banner when a newer version is on the server
+const VER=41;
+const CHANGES=[
+ [41,'Lộ trình định cư cho Ba Mẹ',['Thẻ "🧭 Lộ trình định cư" trong tab Ba Mẹ: nhập ngày phỏng vấn, ngày bay, app gợi ý giai đoạn và 4 việc mỗi ngày','Tình huống mới: phỏng vấn visa EB-3, vợ/chồng đi kèm, trên máy bay, giới thiệu bản thân, làm ở nhà máy gà','Mục "Thông tin hồ sơ" để câu mẫu dùng đúng thông tin của bạn (chỉ lưu trên máy)','Thông báo phiên bản mới như bảng này']],
+ [39,'Nông trại từ vựng',['Gieo hạt, tưới cây, thu hoạch từ tiếng Anh cho Bắp và Bơ']],
+ [38,'Toán song ngữ',['Toán đọc cả tiếng Việt và tiếng Anh','Lớp 2: hình học, đổi đơn vị']]
+];
+window.APP_VER=VER;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='bbSeenVer'; // per device, not synced
+const seen=()=>{try{return +localStorage.getItem(KEY)||0}catch(e){return 0}};
+function show(from){
+  const list=from?CHANGES.filter(c=>c[0]>from):[];const items=(list.length?list:CHANGES.slice(0,1));
+  const d=document.createElement('div');d.className='badgepop verpop';
+  d.innerHTML=`<div class="badgecard"><div class="medal">🆕</div><p class="bnew">Có cập nhật mới!</p><h2>Phiên bản v${VER}</h2>`+
+   items.map(c=>`<div class="vchg"><b>v${c[0]}: ${esc(c[1])}</b><ul>${c[2].map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div>`).join('')+
+   `<button class="btn blue big">Đã hiểu</button></div>`;
+  d.querySelector('button').onclick=()=>{d.remove();try{localStorage.setItem(KEY,VER)}catch(e){}};
+  document.body.appendChild(d);
+}
+function banner(v){
+  if($('verBar'))return;const b=document.createElement('button');b.id='verBar';b.className='verbar';
+  b.textContent='🆕 Đã có phiên bản v'+v+'. Bấm để cập nhật';
+  b.onclick=()=>{const u=new URL(location.href);u.searchParams.set('u',Date.now());location.replace(u.href)};
+  document.body.appendChild(b);
+}
+function check(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&+j.v>VER)banner(j.v)}).catch(()=>{})}
+document.addEventListener('DOMContentLoaded',()=>{
+  const h=document.querySelector('header');
+  if(h){const c=document.createElement('button');c.className='verchip';c.id='verChip';c.textContent='v'+VER;c.title='Có gì mới';c.setAttribute('aria-label','Phiên bản v'+VER+', xem có gì mới');c.onclick=()=>show(VER-1);
+    const t=$('appTitle');t&&t.after?t.after(c):h.appendChild(c)}
+  const s=seen();if(s<VER)setTimeout(()=>show(s),900);
+  check();document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+});
+}
