@@ -1,7 +1,8 @@
 {
 // App version: "Có gì mới" popup after an update, header version chip, and a banner when a newer version is on the server
-const VER=41;
+const VER=42;
 const CHANGES=[
+ [42,'Sửa lỗi không nghe tiếng trên iPad',['Lần chạm đầu tiên là vuốt màn hình thì iPad không bật được tiếng, nay app sẽ thử lại ở lần chạm sau','Nếu iPad vẫn chặn tiếng, app hiện nút xanh "🔊 Bấm vào đây để bật tiếng" và đọc lại câu vừa rồi']],
  [41,'Lộ trình định cư cho Ba Mẹ',['Thẻ "🧭 Lộ trình định cư" trong tab Ba Mẹ: nhập ngày phỏng vấn, ngày bay, app gợi ý giai đoạn và 4 việc mỗi ngày','Tình huống mới: phỏng vấn visa EB-3, vợ/chồng đi kèm, trên máy bay, giới thiệu bản thân, làm ở nhà máy gà','Mục "Thông tin hồ sơ" để câu mẫu dùng đúng thông tin của bạn (chỉ lưu trên máy)','Thông báo phiên bản mới như bảng này']],
  [39,'Nông trại từ vựng',['Gieo hạt, tưới cây, thu hoạch từ tiếng Anh cho Bắp và Bơ']],
  [38,'Toán song ngữ',['Toán đọc cả tiếng Việt và tiếng Anh','Lớp 2: hình học, đổi đơn vị']]

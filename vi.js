@@ -12,7 +12,15 @@ const key=()=>{try{return localStorage.getItem('kidsEnGem')||''}catch(e){return'
 // one shared audio element, unlocked on first touch (iOS needs this)
 const au=new Audio();au.playsInline=true;let unlocked=false;
 const SIL='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
-function unlock(){if(unlocked)return;unlocked=true;try{au.src=SIL;au.play().catch(()=>{})}catch(e){}}
+// only counts as unlocked once play() really succeeded (a touch that was a scroll does not unlock iOS audio)
+function unlock(){if(unlocked)return;if(!au.paused){unlocked=true;return}
+  try{au.src=SIL;const p=au.play();if(p&&p.then)p.then(()=>{unlocked=true},()=>{});else unlocked=true}catch(e){}}
+// shown when iOS blocked the sound: one tap turns it on and replays the line
+let again=null;
+function blocked(fn){again=fn;let b=document.getElementById('soundOn');
+  if(!b){b=document.createElement('button');b.id='soundOn';b.className='verbar soundon';b.textContent='🔊 Bấm vào đây để bật tiếng';
+    b.onclick=()=>{b.hidden=true;unlocked=false;try{au.src=SIL;const p=au.play();if(p&&p.then)p.then(()=>{unlocked=true;const f=again;again=null;f&&setTimeout(f,50)},()=>{b.hidden=false})}catch(e){}};document.body.appendChild(b)}
+  b.hidden=false}
 ['touchend','click','pointerup'].forEach(e=>document.addEventListener(e,unlock,{capture:true,passive:true}));
 const cache=new Map();
 function wavBlob(b64,rate){const pcm=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));const h=new ArrayBuffer(44),d=new DataView(h);
@@ -71,11 +79,12 @@ let gen=0;
 function playG(t,my,lang,rate,cloud){return new Promise(r=>{let started=false,done=false;const end=v=>{if(!done){done=true;clearTimeout(t1);clearTimeout(t2);r(my!==gen?'cut':v)}};
   au.onplaying=()=>{started=true};au.onended=()=>end('ok');au.onerror=()=>end(started?'ok':'fail');au.onpause=()=>{if(my!==gen)end('cut')};
   try{au.preservesPitch=true;au.webkitPreservesPitch=true}catch(e){}
-  const pr=cloud?1:(rate||speed());au.src=cloud?cUrl(t,lang,rate):gUrl(t,lang);au.playbackRate=pr;au.play().then(()=>{try{au.playbackRate=pr}catch(e){}},e=>end(e&&e.name=='AbortError'?'cut':'fail'));
+  const pr=cloud?1:(rate||speed());au.src=cloud?cUrl(t,lang,rate):gUrl(t,lang);au.playbackRate=pr;au.play().then(()=>{try{au.playbackRate=pr}catch(e){}},e=>{if(e&&e.name=='NotAllowedError'){unlocked=false;end('blocked')}else end(e&&e.name=='AbortError'?'cut':'fail')});
   const t1=setTimeout(()=>{if(!started)end('fail')},6000),t2=setTimeout(()=>end(started?'ok':'fail'),20000)})}
 async function google(t,my,lang,rate){
   for(const c of chunks(t)){let v='fail';if(Date.now()>cloudOff){v=await playG(c,my,lang,rate,true);if(v=='fail')cloudOff=Date.now()+600000}
-    if(v=='fail')v=await playG(c,my,lang,rate);if(v=='cut')return true;if(v=='fail'){if(my===gen){mode='fail';showInfo()}return false}}if(my===gen)mode='google';return true}
+    if(v=='blocked'){if(my===gen)blocked(()=>google(t,++gen,lang,rate));return false}
+    if(v=='fail')v=await playG(c,my,lang,rate);if(v=='blocked'){if(my===gen)blocked(()=>google(t,++gen,lang,rate));return false}if(v=='cut')return true;if(v=='fail'){if(my===gen){mode='fail';showInfo()}return false}}if(my===gen)mode='google';return true}
 async function say1(t,o={}){await ready();const my=++gen;
   if(o.cancel!==false){try{if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();await wait(80)}}catch(e){}
     try{au.pause()}catch(e){}}
@@ -85,7 +94,7 @@ async function en(t,rate,cut){t=String(t||'').trim();if(!t)return;const my=++gen
   return google(t,my,'en',Math.min(1.4,Math.max(.5,(rate||.9)*speed()/.9)))}
 async function info(){await ready();const v=voice();
   return{voice:v?v.name+' ('+v.lang+')':'',count:VO.length,gem:!!key(),mode,vmode:vmode()}}
-window.VI={say,en,stop:()=>{gen++;stop()},voice,info,ready,version:'v39'};
+window.VI={say,en,stop:()=>{gen++;stop()},voice,info,ready,version:'v42'};
 async function showInfo(){const el=document.getElementById('viInfo');if(!el)return;const i=await info();
   const h=i.mode=='fail'?'⚠️ Chưa phát được giọng Google. Bạn kiểm tra mạng rồi bấm Nghe thử lại nhé.':'✅ Đang dùng giọng Google cho mọi câu (cần mạng).';
   el.innerHTML=h;const sp=document.getElementById('viSpeedV');if(sp)sp.textContent=speed().toFixed(2)+'×'}
