@@ -91,7 +91,7 @@ function game(kind,i){$('rGame').hidden=false;$('rMain').hidden=true;const G=$('
   else{const s=sel;s.classList.remove('sel');b.classList.add('no');s.classList.add('no');miss++;setTimeout(()=>{b.classList.remove('no');s.classList.remove('no')},450);sel=null}}}
 function quit(){$('rGame').hidden=true;$('rMain').hidden=false;paint()}
 /* ---------- show ---------- */
-function show(){for(const v of ['pick','talk','viet','math'])$(v).hidden=true;$('road').hidden=false;$('rGame').hidden=true;$('rMain').hidden=false;try{window.MATH.cancel();window.VIET.cancel()}catch(e){}paint();window.scrollTo({top:0})}
+function show(){for(const v of ['pick','talk','viet','math','farm'])$(v).hidden=true;$('road').hidden=false;$('rGame').hidden=true;$('rMain').hidden=false;try{window.MATH.cancel();window.VIET.cancel()}catch(e){}paint();window.scrollTo({top:0})}
 for(const k of ['m','v','e'])$('rs_'+k).onclick=()=>{sub=k;ls('kidsEnRoadSub',k);paint()};
 GRADE.mount($('gradeR'),{kid:true});GRADE.on(()=>{if(!$('road').hidden)paint()});
 window.ROAD={show,paint};setTimeout(()=>{try{if(!window.APP.isAdult())show()}catch(e){}},50);
