@@ -4,9 +4,17 @@
 const URL0=(window.AI_PROXY||'').replace(/\/+$/,'');
 const ST=window.localStorage;const raw={get:ST.getItem.bind(ST),set:Storage.prototype.setItem,rm:Storage.prototype.removeItem};
 const SKIP=/^kidsEn(Gem|Key|Sync)/;
-const mine=k=>typeof k=='string'&&/^kidsEn[A-Za-z]{1,30}$/.test(k)&&!SKIP.test(k);
+// Lộ trình và Nông trại lưu ở khoá có "_" và số (kidsEnRoad_o_m_l2, kidsEnFarm_y), mà máy chủ chỉ nhận chữ cái:
+// khi gửi đi thì đổi "_" thành Zu, "1" thành Zo, "2" thành Zt, khi nhận về thì đổi lại.
+const mine=k=>typeof k=='string'&&/^kidsEn[A-Za-z_12]{1,30}$/.test(k)&&!SKIP.test(k);
+const wire=k=>k.replace(/_/g,'Zu').replace(/1/g,'Zo').replace(/2/g,'Zt'),unwire=k=>k.replace(/Zu/g,'_').replace(/Zo/g,'1').replace(/Zt/g,'2');
+const ROADK=/^kidsEnRoad_/;
 const J=(k,d)=>{try{return JSON.parse(raw.get(k))||d}catch(e){return d}};
 let TS=J('kidsEnSyncTs',{});const saveTS=()=>raw.set.call(ST,'kidsEnSyncTs',JSON.stringify(TS));
+// Lần đầu đồng bộ các khoá này: chưa có giờ ghi, nên máy nào học được nhiều hơn thì giữ của máy đó.
+for(let i=0;i<ST.length;i++){const k=ST.key(i);if(!/_/.test(k)||!mine(k)||TS[k])continue;let n=0;
+  if(ROADK.test(k))n=+raw.get(k)||0;else{const f=J(k,{});n=Object.keys(f.b||{}).length*1000+(f.a||[]).length*100+(+f.c||0)}TS[k]=2+n}
+saveTS();
 const code=()=>raw.get('kidsEnSyncCode')||'';
 function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='BB';for(let i=0;i<12;i++){if(i%4==0)s+='-';s+=A[crypto.getRandomValues(new Uint32Array(1))[0]%A.length]}return s}
 // The Gemini key is shared too, but only encrypted (AES-GCM, key derived from the family code):
@@ -22,13 +30,15 @@ async function open_(s){const [iv,c]=s.split('.');return dec.decode(await crypto
 const track=k=>mine(k)||k===GEM;
 Storage.prototype.setItem=function(k,v){const old=raw.get(k);raw.set.call(this,k,v);if(this===ST&&track(k)&&old!==String(v)){TS[k]=Date.now();saveTS();later(k===GEM?2000:0)}};
 Storage.prototype.removeItem=function(k){const had=raw.get(k)!==null;raw.rm.call(this,k);if(this===ST&&track(k)&&had){TS[k]=Date.now();saveTS();later(k===GEM?2000:0)}};
-async function local(){const d={};if(TS[GEM]){const v=raw.get(GEM);try{d.kidsEnGemEnc=[v?await seal(v):null,TS[GEM]]}catch(e){}}for(let i=0;i<ST.length;i++){const k=ST.key(i);if(mine(k))d[k]=[raw.get(k),TS[k]||1]}for(const k in TS)if(mine(k)&&!(k in d))d[k]=[null,TS[k]];return d}
+async function local(){const d={};if(TS[GEM]){const v=raw.get(GEM);try{d.kidsEnGemEnc=[v?await seal(v):null,TS[GEM]]}catch(e){}}for(let i=0;i<ST.length;i++){const k=ST.key(i);if(mine(k))d[wire(k)]=[raw.get(k),TS[k]||1]}for(const k in TS)if(mine(k)&&!(wire(k) in d))d[wire(k)]=[null,TS[k]];return d}
 let state='',lastPush=0,timer=0,busy=false;
 const st=(s)=>{state=s;const el=document.getElementById('syncInfo');if(el)el.innerHTML=s};
 // apply newer server values; returns true if anything changed
 async function apply(remote){let ch=false;const g=(remote||{}).kidsEnGemEnc;
   if(g&&(TS[GEM]||0)<g[1]){try{if(g[0]===null)raw.rm.call(ST,GEM);else raw.set.call(ST,GEM,await open_(g[0]));TS[GEM]=g[1];ch=true}catch(e){}}
-  for(const [k,[v,ts]] of Object.entries(remote||{})){if(!mine(k))continue;
+  for(const [w,[v,ts]] of Object.entries(remote||{})){const k=unwire(w);if(!mine(k))continue;
+  // tiến độ lộ trình không bao giờ lùi: số lớn hơn được giữ
+  if(ROADK.test(k)&&(+v||0)<(+raw.get(k)||0)){if((TS[k]||0)<=ts){TS[k]=ts+1;saveTS();later()}continue}
   if((TS[k]||0)<ts){if(v===null)raw.rm.call(ST,k);else raw.set.call(ST,k,v);TS[k]=ts;ch=true}}if(ch)saveTS();return ch}
 async function call(method,body){const r=await fetch(URL0+'/sync?c='+encodeURIComponent(code()),{method,keepalive:method=='POST',
   headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined});if(!r.ok)throw new Error(r.status);return r.json()}
@@ -38,7 +48,7 @@ async function push(){if(!URL0||!code()||busy)return;busy=true;clearTimeout(time
     st('✅ Đã đồng bộ lúc '+when()+'.');if(ch)reloadSoon()}catch(e){st('⚠️ Chưa đồng bộ được (mất mạng?). App sẽ thử lại.');later(60000)}finally{busy=false}}
 function later(ms){if(!URL0||!code())return;if(timer){if(!ms||ms>5000)return;clearTimeout(timer);timer=0}const wait=ms||Math.max(15000,60000-(Date.now()-lastPush));timer=setTimeout(push,wait)}
 function reloadSoon(){if(sessionStorage.getItem('kidsSyncRl')>Date.now()-30000)return;sessionStorage.setItem('kidsSyncRl',Date.now());
-  const busyNow=document.querySelector('#talk:not([hidden])')||document.body.classList.contains('call');if(busyNow){st(state+' Có dữ liệu mới từ máy khác, sẽ cập nhật khi mở lại app.');return}
+  const busyNow=document.querySelector('#talk:not([hidden]),#play:not([hidden]),#math:not([hidden]),#viet:not([hidden]),#rGame:not([hidden]),#farm:not([hidden])')||document.body.classList.contains('call');if(busyNow){st(state+' Có dữ liệu mới từ máy khác, sẽ cập nhật khi mở lại app.');return}
   location.reload()}
 async function pull(){if(!URL0||!code())return;try{const j=await call('GET');if(await apply(j.data))reloadSoon();else st('✅ Đã đồng bộ lúc '+when()+'.');push()}catch(e){st('⚠️ Chưa kết nối được máy chủ đồng bộ.')}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden'&&timer)push();if(document.visibilityState=='visible')pull()});

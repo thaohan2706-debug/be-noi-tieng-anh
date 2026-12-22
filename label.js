@@ -1,7 +1,7 @@
 {
 // Read a function button's label aloud when it is tapped: Vietnamese labels in Vietnamese, English labels in English.
 // Lesson, answer and talking buttons are left out (they speak for themselves, or reading them would give the answer away).
-const SEL='.tabbar button,#pick .kids button,.grades button,.vietbtn,.vtabs button,.rsub button,.mlang button,.mlim button,#back,#vBack,#mBack,#fBack,#funBtn,#callBtn,#camOn,#setBtn,#verChip,.fbar button';
+const SEL='.tabbar button,#pick .kids button,.grades button,.vietbtn,.vtabs button,.rsub button,.mlang button,.mlim button,#back,#vBack,#mBack,#fBack,#funBtn,#callBtn,#camOn,#setBtn,#verChip,.fbar button,.hub button,.puz button,#pBack';
 const VIR=/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
 const on=()=>{try{return localStorage.getItem('kidsEnReadBtn')!=='0'}catch(e){return true}};
 function label(b){

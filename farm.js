@@ -25,7 +25,7 @@ let F=load();const save=()=>ls(key(),JSON.stringify(F));
 const left=p=>Math.max(0,p.t-Date.now());
 const mmss=ms=>{const s=Math.ceil(ms/1000);return s>=60?Math.ceil(s/60)+' phút':s+' giây'};
 /* ---------- view ---------- */
-function show(){for(const v of ['pick','talk','viet','math','road'])$(v).hidden=true;$('farm').hidden=false;F=load();paint();window.scrollTo({top:0});
+function show(){for(const v of ['pick','talk','viet','math','road','play'])$(v).hidden=true;$('farm').hidden=false;F=load();paint();window.scrollTo({top:0});
  A.bubble('Welcome to the farm!');setTimeout(()=>vi(`Chào mừng ${kid()} đến nông trại! Bấm vào ô đất để gieo hạt nhé.`),200)}
 function hide(){$('farm').hidden=true;closeM();$('pick').hidden=false}
 function plotHtml(p,i){if(!p)return `<button class="fplot empty" data-i="${i}"><span class="fsoil">＋</span><small>Gieo hạt</small></button>`;

@@ -11,6 +11,7 @@ Mini app luyện nói tiếng Anh cho bé 4 và 7 tuổi (hoặc hai anh em cùn
 - Học chữ tiếng Việt cho bé 4 tuổi: bảng 29 chữ cái có hình, ghép chữ (b + à = bà), trò chơi tìm chữ, đọc bằng giọng tiếng Việt của máy.
 - Toán vui cho bé 4 tuổi: đếm số bằng hình, cộng trừ trong phạm vi 5 và 10, toán đố vui có tên Bắp và Bơ.
 - Tập viết chữ cái và chữ số: chữ mẫu bằng chấm, mũi tên chỉ chiều, số thứ tự nét, xem mẫu, bé tô bằng ngón tay và được chấm tự động.
+- **Góc luyện tập** ở trang Lộ trình: đọc truyện tranh tiếng Anh theo lớp (`stories.js`), đánh vần tiếng Anh theo vần, câu đố toán, ôn câu sai theo khoảng cách ngày, nhiệm vụ tháng (`play.js`).
 
 Chạy: mở `index.html` qua một web server tĩnh, hoặc dùng GitHub Pages.
 

@@ -571,7 +571,7 @@ $('callBtn').onclick=()=>{const on=!document.body.classList.contains('call');doc
     if($('camBox').hidden&&!$('camOn').hidden)$('camOn').click();if(!S.last)speak(S.adult?`Hi! This is ${P().name}. Can you see me?`:`${P().snd}! Hi! It's ${P().name}! I can see you! Let's talk!`)}
   else{clearInterval(callT);if(!$('camBox').hidden)$('camOn').click()}};
 async function aiJSON(text){if(!gemKey&&!apiKey&&!AI_PROXY)return null;aiCtl=new AbortController();const c=aiCtl;const t=setTimeout(()=>c.abort(),20000);try{return await callApi(text)}finally{clearTimeout(t)}}
-window.APP={nameParts,confetti,addStar,owlDo,bubble,status,setKid,aiJSON,startTopic:id=>startTopic(id),isAdult:()=>S.adult};
+window.APP={norm,near,nameParts,confetti,addStar,owlDo,bubble,status,setKid,aiJSON,startTopic:id=>startTopic(id),isAdult:()=>S.adult};
 }
 /* v31: block pinch zoom on iOS Safari (it ignores user-scalable=no) */
 ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
