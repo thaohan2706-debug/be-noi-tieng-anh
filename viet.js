@@ -60,7 +60,7 @@ function dien(B){if(!game)game={i:0,ok:0,qs:[...DIEN].sort(()=>Math.random()-.5)
  if(game.i>=game.qs.length)return done(B,game.ok,game.qs.length,'câu');
  const q=game.qs[game.i],full=q[0].replace('___',q[1]),opts=[q[1],q[2],q[3]].sort(()=>Math.random()-.5);
  B.innerHTML=`<p class="vhint">Câu ${game.i+1}/${game.qs.length}: chọn từ đúng điền vào chỗ trống nhé!</p><div class="vres"><span class="vpic2">${q[4]}</span></div><p class="vcau" id="dq">${q[0].replace('___','<b class="blank">.....</b>')}</p><div class="vopts txt">${opts.map(o=>`<button data-l="${o}">${o}</button>`).join('')}</div>`;
- say(q[0].replace('___','gì'));
+ say(q[0].replace('___','chấm chấm'));
  B.querySelector('.vopts').onclick=async e=>{const b=e.target.closest('button');if(!b||game.lock)return;game.lock=true;$('dq').textContent=full;
   if(b.dataset.l==q[1]){b.classList.add('ok');game.ok++;A.addStar();A.owlDo('joy');await say(pick(['Đúng rồi! ','Giỏi quá! '])+full)}
   else{b.classList.add('no');B.querySelector(`[data-l="${q[1]}"]`).classList.add('ok');await say('Chưa đúng rồi. Câu đúng là: '+full)}
@@ -96,6 +96,8 @@ const CONS={ngh:'ngờ',ng:'ngờ',nh:'nhờ',ch:'chờ',tr:'trờ',th:'thờ',k
 function spell(g){const d=g[1].normalize('NFD');const tone=[...d].map(c=>TONE[c]).find(Boolean);
   const base=[...d].filter(c=>!TONE[c]).join('').normalize('NFC');const syl=g[0]+base;
   return [CONS[g[0]]||g[0],base,syl,...(tone?[tone,g[2]]:[])]}
+// Vần kết thúc bằng c, ch, p, t khi chưa ghi dấu thì đọc như có dấu sắc: "ach" đọc là "ách", "sach" đọc là "sách"
+const rd=t=>/[a-zăâđêôơư](c|ch|p|t)$/i.test(t)&&![...t.normalize('NFD')].some(c=>TONE[c])?t.replace(/([aăâeêioôơuưy])(ch|c|p|t)$/i,'$1\u0301$2').normalize('NFC'):t;
 const GR=()=>GRADE.cur(),kid=()=>GRADE.name(GRADE.learner());
 const TL={choi:['Chữ cái','Ghép chữ','Tìm chữ'],la:['Chữ cái','Ghép chữ','Tìm chữ'],l1:['Vần','Ghép vần','Tìm vần'],l2:['Đọc câu','Vần khó','Chính tả']};
 const LIST=()=>({choi:GHEP.slice(0,8),la:GHEP,l1:VAN1,l2:VAN2})[GR()];
@@ -122,7 +124,7 @@ function render(){tabs();const B=$('vBody'),g0=GR();
   $('vPrev').onclick=()=>{gi=(gi+L.length-1)%L.length;render()};$('vNext').onclick=()=>{gi=(gi+1)%L.length;render()};
   $('vGo').onclick=async()=>{if(busy)return;busy=true;const st=spell(g);const box=$('vsteps');box.innerHTML='';
    for(let i=0;i<st.length;i++){const c=document.createElement('span');c.className='vstep'+(i==st.length-1?' last':'');c.textContent=st[i];box.append(c);
-     if(i==2)$('vm').classList.add('merged');await say(st[i]);await new Promise(r=>setTimeout(r,250))}
+     if(i==2)$('vm').classList.add('merged');await say(i==1||i==2?rd(st[i]):st[i]);await new Promise(r=>setTimeout(r,250))}
    $('vres').hidden=false;await say(g[4]);A.addStar();A.owlDo('joy');busy=false;if(VCB&&++gc>=4){gc=0;fin(4,4)}else if(VCB)setTimeout(()=>{gi=(gi+1)%L.length;render()},900)};
   return}
  // game

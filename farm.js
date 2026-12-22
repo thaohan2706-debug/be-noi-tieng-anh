@@ -53,8 +53,8 @@ async function learn(i,w){openM(`<h3>Gieo hạt: từ mới</h3><div class="fbig
  <div class="frow"><button class="btn green big" id="fPlant">🌱 Gieo hạt</button></div><p class="note" id="fMsg">Bé nghe rồi nói theo nhé!</p>`);
  $('fHear').onclick=()=>en(w[0]);$('fSlow').onclick=()=>en(w[0],.5);
  $('fPlant').onclick=()=>{F.p[i]={e:w[0],em:w[1],v:w[2],s:1,t:Date.now()+WAIT[0]};save();closeM();paint();A.owlDo&&A.owlDo('joy');
-  en('Good job!').then(()=>vi('Hạt đã nảy mầm! Lát nữa quay lại tưới cây nhé.'))};
- await en(w[0]);await vi(w[2]);await en(w[0])}
+  en('Good job!').then(k=>k!==false&&vi('Hạt đã nảy mầm! Lát nữa quay lại tưới cây nhé.'))};
+ if(await en(w[0])===false||await vi(w[2])===false)return;await en(w[0])}
 /* ---------- water: a quick quiz ---------- */
 function water(i){const p=F.p[i],P=pool().filter(w=>w[0]!=p.e&&w[1]!=p.em),me=[p.e,p.em,p.v];
  const n=big()?4:3,opts=mix([me].concat(mix(P).slice(0,n-1)));
@@ -88,10 +88,10 @@ function harvest(i){const p=F.p[i];let tries=0;
   sr.onerror=e=>{$('fMsg').textContent=e.error=='not-allowed'?'Micro chưa được cho phép. Bé nói to rồi bấm Thu hoạch nhé.':'Chưa nghe rõ, bấm micro và nói to hơn nhé!';if(e.error=='not-allowed'||++tries>=2)$('fGet').hidden=false};
   sr.onend=()=>{const m=$('fMic');if(m)m.classList.remove('on')};
   try{sr.start()}catch(e){$('fGet').hidden=false}};
- vi('Cây chín rồi! Bé nói to nhé:').then(()=>en(p.e))}
+ vi('Cây chín rồi! Bé nói to nhé:').then(k=>k!==false&&en(p.e))}
 async function reap(i){const p=F.p[i];if(!p)return;try{if(sr)sr.abort()}catch(e){}
  const b=F.b[p.e]||[p.em,p.v,0];b[2]++;F.b[p.e]=b;F.c+=5;F.p[i]=null;save();A.addStar();A.confetti();closeM();paint();
- await en(`Great! You picked the ${p.e}!`);vi(`${kid()} được 5 xu! Từ "${p.e}" đã vào nhà kho.`)}
+ if(await en(`Great! You picked ${p.e}!`)!==false)vi(`${kid()} được 5 xu! Từ này đã vào nhà kho.`)}
 /* ---------- barn, shop, animals ---------- */
 function barn(){const ks=Object.keys(F.b);
  openM(`<h3>🏠 Nhà kho từ vựng</h3><p class="note">${ks.length?`${kid()} đã thu hoạch ${ks.length} từ. Bấm để nghe lại.`:'Chưa có gì trong kho. Gieo hạt và thu hoạch nhé!'}</p>
@@ -110,7 +110,7 @@ $('farm').addEventListener('click',e=>{const t=e.target;
  const a=t.closest('.fani');if(a){const s=SHOP.find(x=>x[0]==a.textContent);if(s){a.classList.remove('hop');void a.offsetWidth;a.classList.add('hop');en(`${s[1]}. ${s[2]}`)}return}
  const b=t.closest('.fplot[data-i]');if(!b)return;const i=+b.dataset.i,p=F.p[i];
  if(!p)return plantPick(i);const ms=left(p);
- if(ms){en(p.e);vi(`Cây đang lớn, chờ ${mmss(ms)} nữa nhé.`);return}
+ if(ms){en(p.e).then(k=>k!==false&&vi(`Cây đang lớn, chờ ${mmss(ms)} nữa nhé.`));return}
  if(p.s>=3)harvest(i);else water(i)});
 $('farmBtn').onclick=show;
 new MutationObserver(()=>{if($('farm').hidden)closeM()}).observe($('farm'),{attributes:true,attributeFilter:['hidden']});

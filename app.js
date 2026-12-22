@@ -128,16 +128,16 @@ async function speak(text,slow){
   if(!parts)return speak1(text,slow,text);
   const shown=text.replace(new RegExp('\\b('+[nm('o'),nm('y')].map(plain).join('|')+')\\b','g'),m=>[nm('o'),nm('y')].find(n=>plain(n)==m)||m);
   bubble(shown);try{window.VI&&VI.stop()}catch(e){}
-  for(const p of parts){if(!/[\p{L}\d]/u.test(p.t))continue;if(p.vi)await sayVi(p.t);else await speak1(p.t,slow,shown,true)}
+  for(const p of parts){if(!/[\p{L}\d]/u.test(p.t))continue;if((p.vi?await sayVi(p.t):await speak1(p.t,slow,shown,true))===false)return}
 }
 async function speak1(text,slow,show,noCancel){
   bubble(show||text);const stage=$('stage');stage.classList.add('talking');
-  const rate=slow?.7:GRADE.G[GRADE.get(curW())].rate;
+  const rate=slow?.7:GRADE.G[GRADE.get(curW())].rate;let r;
   try{
     if(tts){await tts.speak(text,{voice:P().voice,rate,language:'en'})}
-    else if(window.VI){await VI.en(text,rate,!noCancel)}
+    else if(window.VI){r=await VI.en(text,rate,!noCancel)}
   }catch(e){}
-  stage.classList.remove('talking');
+  stage.classList.remove('talking');return r;
 }
 function stopTalk(){try{tts&&tts.stop()}catch(e){};try{window.VI&&VI.stop()}catch(e){}}
 $('trick').onclick=()=>{const t=pick(TRICKS);owlDo(t.c);status(t.vi);speak(t.en)};
@@ -325,7 +325,7 @@ async function reviewAnswer(text,voice){
     await speak('That one was '+w[0]+'! Now, '+t.en+'!');
     if(hasAI()){S.hist.push({r:'me',t:text,n:S.duo?nm(S.who):''});return ask('The child just said "'+text.replace(/"/g,"'")+'". Reply warmly to exactly what they said, linking it to the topic, then ask one easy question about the topic.')}
     return startTalk()}
-  feedback(d,c,ok);if(ok){addStar();await speak(pick(['Yes! ','Right! ','You remember! '])+'It is '+w[0]+'!')}else{noteHard(c.miss);await speak('It is '+w[0]+'. Say: '+w[0]+'!')}
+  feedback(d,c,ok);if(ok){addStar();await speak(pick(['Yes! ','Right! ','You remember! '])+w[0]+'!')}else{noteHard(c.miss);await speak('The word is '+w[0]+'. Say: '+w[0]+'!')}
   if(review.length)return reviewAsk();
   showSay([]);startTalk();
 }
@@ -390,10 +390,10 @@ async function quizShow(){
   const [w,opts]=quiz.qs[quiz.i];const kid=!S.adult&&!!GRADE.G[GRADE.get(curW())].little;
   box.innerHTML=`<div class="dhead">Đố vui ${quiz.i+1}/${quiz.qs.length}</div>`+(S.adult?`<button class="dphrase">🔊 ${esc(w[0])} ${w[1]}</button><p class="note">Nghĩa tiếng Việt là gì?</p>`:kid?`<button class="dphrase">🔊 Nghe từ</button><p class="note">Bấm vào hình đúng nhé!</p>`:`<button class="dphrase">🔊 ${esc(w[0])}</button><p class="note">Hình nào đúng?</p>`)+
     `<div class="qopts ${S.adult?'txt':''}">${opts.map((o,i)=>`<button data-i="${i}">${S.adult?esc(o[2]):`<span>${o[1]}</span>`}</button>`).join('')}</div>`;
-  const say=()=>speak(S.adult?w[0]:'Where is the '+w[0]+'? '+w[0]+'!');box.querySelector('.dphrase').onclick=say;
+  const say=()=>speak(S.adult?w[0]:'Listen! Which picture is '+w[0]+'?');box.querySelector('.dphrase').onclick=say;
   box.querySelector('.qopts').onclick=async e=>{const b=e.target.closest('button');if(!b||quiz.lock)return;quiz.lock=true;const o=opts[+b.dataset.i];
     if(o===w){b.classList.add('ok');quiz.ok++;addStar();await speak(pick(['Yes!','Correct!','You got it!'])+' '+w[0]+'!')}
-    else{b.classList.add('no');box.querySelectorAll('.qopts button')[opts.indexOf(w)].classList.add('ok');noteHard([norm(w[0])]);await speak('Oops! This is '+w[0]+'.')}
+    else{b.classList.add('no');box.querySelectorAll('.qopts button')[opts.indexOf(w)].classList.add('ok');noteHard([norm(w[0])]);await speak('Oops! The answer is '+w[0]+'.')}
     setTimeout(()=>{quiz.lock=false;quiz.i++;quizShow()},700)};
   await say();
 }
@@ -571,7 +571,7 @@ $('callBtn').onclick=()=>{const on=!document.body.classList.contains('call');doc
     if($('camBox').hidden&&!$('camOn').hidden)$('camOn').click();if(!S.last)speak(S.adult?`Hi! This is ${P().name}. Can you see me?`:`${P().snd}! Hi! It's ${P().name}! I can see you! Let's talk!`)}
   else{clearInterval(callT);if(!$('camBox').hidden)$('camOn').click()}};
 async function aiJSON(text){if(!gemKey&&!apiKey&&!AI_PROXY)return null;aiCtl=new AbortController();const c=aiCtl;const t=setTimeout(()=>c.abort(),20000);try{return await callApi(text)}finally{clearTimeout(t)}}
-window.APP={confetti,addStar,owlDo,bubble,status,setKid,aiJSON,startTopic:id=>startTopic(id),isAdult:()=>S.adult};
+window.APP={nameParts,confetti,addStar,owlDo,bubble,status,setKid,aiJSON,startTopic:id=>startTopic(id),isAdult:()=>S.adult};
 }
 /* v31: block pinch zoom on iOS Safari (it ignores user-scalable=no) */
 ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));

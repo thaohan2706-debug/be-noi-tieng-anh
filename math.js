@@ -10,16 +10,18 @@ function say(t){return window.VI?VI.say(t,{rate:.85,pitch:1.15}):Promise.resolve
 const kid=()=>GRADE.name(GRADE.learner()),big=()=>GRADE.name(GRADE.learner()=='o'?'y':'o'),GR=()=>GRADE.cur();
 const sn=n=>n<=10?NUM[n]:String(n),SYM={'>':'lớn hơn','<':'bé hơn','=':'bằng'};
 const row=(e,n,cls='')=>`<div class="mrow">${Array.from({length:n},()=>`<span class="mi ${cls}">${e}</span>`).join('')}</div>`;
+// 1 apple, 2 apples
+const ONE={apples:'apple',candies:'candy',balloons:'balloon',fish:'fish'},cnt1=(n,en)=>n+' '+(n==1?ONE[en]||en:en);
 // word problems: return {text, pics html, ans}
 const STORIES=[
- ()=>{const a=rnd(1,4),b=rnd(1,5-a),[e,w,en]=pick(ITEMS.slice(0,4));return {t:`${kid()} có ${NUM[a]} ${w}. Mẹ cho ${kid()} thêm ${NUM[b]} ${w.split(' ')[0]} nữa. ${kid()} có tất cả mấy ${w}?`,e:`${kid()} has ${a} ${en}. Mom gives ${b} more. How many ${en} does ${kid()} have now?`,p:row(e,a)+'<b class="mop">+</b>'+row(e,b,'new'),a:a+b}},
+ ()=>{const a=rnd(1,4),b=rnd(1,5-a),[e,w,en]=pick(ITEMS.slice(0,4));return {t:`${kid()} có ${NUM[a]} ${w}. Mẹ cho ${kid()} thêm ${NUM[b]} ${w.split(' ')[0]} nữa. ${kid()} có tất cả mấy ${w}?`,e:`${kid()} has ${cnt1(a,en)}. Mom gives ${b} more. How many ${en} does ${kid()} have now?`,p:row(e,a)+'<b class="mop">+</b>'+row(e,b,'new'),a:a+b}},
  ()=>{const a=rnd(2,5),b=rnd(1,a-1);return {t:`Có ${NUM[a]} con cá đang bơi. Ối! Chú mèo tham ăn ăn mất ${NUM[b]} con. Còn lại mấy con cá?`,e:`${a} fish are swimming. Oh no! The hungry cat eats ${b}. How many fish are left?`,p:row('🐟',a-b)+row('🐟',b,'gone')+'<span class="mcat">🐱</span>',a:a-b}},
- ()=>{const a=rnd(1,3),b=rnd(1,5-a);return {t:`Trên cành cây có ${NUM[a]} con chim. Bay tới thêm ${NUM[b]} con chim nữa, líu lo líu lo. Trên cây có tất cả mấy con chim?`,e:`There are ${a} birds in the tree. ${b} more birds fly in. Tweet tweet! How many birds are there now?`,p:'<div class="mtree">🌳</div>'+row('🐦',a)+'<b class="mop">+</b>'+row('🐦',b,'new'),a:a+b}},
+ ()=>{const a=rnd(1,3),b=rnd(1,5-a);return {t:`Trên cành cây có ${NUM[a]} con chim. Bay tới thêm ${NUM[b]} con chim nữa, líu lo líu lo. Trên cây có tất cả mấy con chim?`,e:`${a==1?'There is 1 bird':`There are ${a} birds`} in the tree. ${b==1?'1 more bird flies':b+' more birds fly'} in. Tweet tweet! How many birds are there now?`,p:'<div class="mtree">🌳</div>'+row('🐦',a)+'<b class="mop">+</b>'+row('🐦',b,'new'),a:a+b}},
  ()=>{const a=rnd(3,5),b=rnd(1,2);return {t:`${big()} có ${NUM[a]} cái kẹo. ${big()} cho ${kid()} ${NUM[b]} cái. ${big()} còn lại mấy cái kẹo?`,e:`${big()} has ${a} candies and gives ${b} to ${kid()}. How many candies does ${big()} have left?`,p:row('🍬',a-b)+row('🍬',b,'gone')+'<span class="mcat">🎁</span>',a:a-b}},
  ()=>{const a=rnd(2,5),b=rnd(1,a-1);return {t:`${kid()} cầm ${NUM[a]} quả bóng bay. Gió thổi vù vù, ${NUM[b]} quả bay mất lên trời! ${kid()} còn mấy quả bóng bay?`,e:`${kid()} has ${a} balloons. Whoosh! The wind takes ${b} away. How many balloons are left?`,p:row('🎈',a-b)+row('🎈',b,'fly'),a:a-b}},
- ()=>{const a=rnd(1,3),b=rnd(1,2);return {t:`Có ${NUM[a]} chú vịt đang bơi. Thêm ${NUM[b]} chú vịt nhảy xuống ao, tõm tõm! Có tất cả mấy chú vịt?`,e:`${a} ducks are swimming. ${b} more ducks jump in. Splash! How many ducks are there now?`,p:row('🦆',a)+'<b class="mop">+</b>'+row('🦆',b,'new'),a:a+b}},
- ()=>{const a=rnd(1,4);return {t:`Mỗi bạn ếch có một cái lá sen. Có ${NUM[a]} bạn ếch. Vậy cần mấy cái lá sen?`,e:`Each frog needs one lily pad. There are ${a} frogs. How many lily pads do we need?`,p:row('🐸',a)+row('🍃',a,'q'),a}},
- ()=>{const a=rnd(2,4),b=rnd(1,a-1);return {t:`Ba nướng ${NUM[a]} cái bánh. Chú cún nhanh chân ăn vụng ${NUM[b]} cái, gâu gâu! Còn lại mấy cái bánh?`,e:`Dad bakes ${a} cookies. The puppy eats ${b}. Woof! How many cookies are left?`,p:row('🍪',a-b)+row('🍪',b,'gone')+'<span class="mcat">🐶</span>',a:a-b}}
+ ()=>{const a=rnd(1,3),b=rnd(1,2);return {t:`Có ${NUM[a]} chú vịt đang bơi. Thêm ${NUM[b]} chú vịt nhảy xuống ao, tõm tõm! Có tất cả mấy chú vịt?`,e:`${a==1?'1 duck is':a+' ducks are'} swimming. ${b==1?'1 more duck jumps':b+' more ducks jump'} in. Splash! How many ducks are there now?`,p:row('🦆',a)+'<b class="mop">+</b>'+row('🦆',b,'new'),a:a+b}},
+ ()=>{const a=rnd(1,4);return {t:`Mỗi bạn ếch có một cái lá sen. Có ${NUM[a]} bạn ếch. Vậy cần mấy cái lá sen?`,e:`Each frog needs one lily pad. ${a==1?'There is 1 frog':`There are ${a} frogs`}. How many lily pads do we need?`,p:row('🐸',a)+row('🍃',a,'q'),a}},
+ ()=>{const a=rnd(2,4),b=rnd(1,a-1);return {t:`Bố nướng ${NUM[a]} cái bánh. Chú cún nhanh chân ăn vụng ${NUM[b]} cái, gâu gâu! Còn lại mấy cái bánh?`,e:`Dad bakes ${a} cookies. The puppy eats ${b}. Woof! How many cookies are left?`,p:row('🍪',a-b)+row('🍪',b,'gone')+'<span class="mcat">🐶</span>',a:a-b}}
 ];
 const ST1=[
  ()=>{const a=rnd(5,12),b=rnd(2,20-a);return {t:`${kid()} có ${a} viên bi. ${big()} cho ${kid()} thêm ${b} viên bi nữa. Hỏi ${kid()} có tất cả bao nhiêu viên bi?`,e:`${kid()} has ${a} marbles. ${big()} gives ${kid()} ${b} more. How many marbles does ${kid()} have in all?`,p:'🔮',a:a+b}},
@@ -51,9 +53,11 @@ const tEn=x=>{const m=x.match(/(\d+) giờ(?: (\d+) phút)?/);return m?(m[2]?`${
 let mode='dem',lim=5,R=null,busy=false,MCB=null;
 // Song ngữ: bi = Việt + Anh (mặc định), vi = chỉ tiếng Việt, en = chỉ tiếng Anh
 let LANG=(()=>{try{return localStorage.getItem('kidsEnMathLang')||'bi'}catch(e){return 'bi'}})();
-const enSay=t=>window.VI?VI.en(t,.85,false):Promise.resolve();
-async function sayQ(q){if(LANG!='en')await say(q.say);if(LANG!='vi'&&q.en)await enSay(q.en)}
-async function sayBoth(vi,en){if(LANG!='en')await say(vi);if(LANG!='vi')await enSay(en)}
+// Tên bé (Bắp, Bơ) trong câu tiếng Anh vẫn đọc bằng giọng Việt. Câu bị cắt ngang thì không đọc nốt phần còn lại.
+async function enSay(t){if(!window.VI)return;for(const p of A.nameParts(t)||[{t}]){if(!/[\p{L}\d]/u.test(p.t))continue;
+ if((p.vi?await say(p.t):await VI.en(p.t,.85,false))===false)return false}}
+async function sayBoth(vi,en){if(LANG!='en'&&await say(vi)===false)return;if(LANG!='vi'&&en)await enSay(en)}
+const sayQ=q=>sayBoth(q.say,q.en);
 const SYME={'>':'greater than','<':'less than','=':'equal'};
 function opts(ans,max){if(typeof ans=='string')return ['>','<','='];const s=new Set([ans]);const d=ans>20?[-10,-2,-1,1,2,10]:[-2,-1,1,2];let g=0;while(s.size<3&&g++<50){const x=ans+pick(d);if(x>=0&&x<=max)s.add(x)}return [...s].sort(()=>Math.random()-.5)}
 function newQ(){const g=GR();
