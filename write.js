@@ -47,6 +47,31 @@ const NS='http://www.w3.org/2000/svg';
 const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
 let viVoice=null;const lv=()=>{try{viVoice=speechSynthesis.getVoices().find(v=>/^vi/i.test(v.lang))||null}catch(e){}};lv();try{speechSynthesis.addEventListener('voiceschanged',lv)}catch(e){}
 function say(t){return window.VI?VI.say(t,{rate:.85,pitch:1.15}):Promise.resolve()}
+// Chấm nét viết: mẫu phải được tô gần hết, và nét của bé phải đi dọc theo mẫu.
+// Chỉ xét "mẫu có được chạm tới không" thì vẽ kín cả ô cũng thành đúng.
+const TOL=10,STEP=3;
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+// Mỗi nét mẫu thành các điểm cách nhau ~2 đơn vị, kèm hướng đi (tx,ty)
+function samplePath(p){const L=p.getTotalLength(),n=Math.max(2,Math.round(L/2)),pts=[];
+  for(let k=0;k<=n;k++){const c=p.getPointAtLength(L*k/n),a=p.getPointAtLength(Math.max(0,L*k/n-1)),b=p.getPointAtLength(Math.min(L,L*k/n+1)),d=dist(a,b)||1;
+    pts.push({x:c.x,y:c.y,tx:(b.x-a.x)/d,ty:(b.y-a.y)/d})}
+  return {L,pts}}
+// Rải lại điểm cách đều để tay nhanh hay chậm đều chấm như nhau
+function resample(pts){const out=[pts[0]];
+  for(const p of pts){let q=out[out.length-1],d=dist(p,q);
+    while(d>=STEP){q={x:q.x+(p.x-q.x)*STEP/d,y:q.y+(p.y-q.y)*STEP/d};out.push(q);d=dist(p,q)}}
+  return out}
+// Điểm "đúng" là điểm nằm gần mẫu và đi dọc theo mẫu (xuôi hay ngược đều được)
+function gradeLine(ref,pts){const s=resample(pts),dot=s.length<4;
+  const good=s.filter((u,k)=>{const a=s[Math.max(0,k-2)],b=s[Math.min(s.length-1,k+2)],d=dist(a,b)||1,vx=(b.x-a.x)/d,vy=(b.y-a.y)/d;
+    return ref.some(g=>g.pts.some(q=>dist(u,q)<=TOL&&(dot||g.L<6||Math.abs(vx*q.tx+vy*q.ty)>=.6)))});
+  return {n:s.length,len:(s.length-1)*STEP,good,ok:good.length/s.length}}
+function grade(ref,lines){const g=lines.map(l=>gradeLine(ref,l)),good=[].concat(...g.map(x=>x.good));
+  const n=g.reduce((a,x)=>a+x.n,0),len=g.reduce((a,x)=>a+x.len,0),L=ref.reduce((a,x)=>a+x.L,0);
+  let tot=0,hit=0,min=1;
+  for(const r of ref){const h=r.pts.filter(q=>good.some(u=>dist(u,q)<=TOL)).length;tot+=r.pts.length;hit+=h;min=Math.min(min,h/r.pts.length)}
+  const cover=hit/tot,ok=n?good.length/n:0,messy=len>L*1.7+20;
+  return {cover,ok,messy,pass:cover>=.88&&min>=.75&&ok>=.88&&!messy}}
 function mount(box,kind){
   const list=kind=='digits'?DIGITS:LETTERS,H=kind=='digits'?135:160;let i=0;
   box.innerHTML=`<p class="vhint">Tô theo các chấm, đi theo mũi tên nhé! Bắt đầu ở chấm xanh số 1.</p>
@@ -55,13 +80,13 @@ function mount(box,kind){
    <div class="wmsg" aria-live="polite"></div>
    <div class="vrow"><button class="btn" data-a="prev">◀</button><button class="btn fun" data-a="demo">▶ Xem mẫu</button><button class="btn" data-a="clear">Xoá</button><button class="btn" data-a="next">▶</button></div>`;
   const svg=box.querySelector('.wsvg'),msg=box.querySelector('.wmsg');
-  let user=[],cur=null,guides=[],done=false,anim=false;
+  let user=[],cur=null,guides=[],ref=[],done=false,anim=false;
   function draw(){
     const [ch,name,strokes]=list[i];svg.innerHTML='';user=[];done=false;msg.textContent='';
     box.querySelectorAll('.wpick button').forEach((b,k)=>b.setAttribute('aria-pressed',k==i));
     for(const y of (kind=='digits'?[20,70,120]:[20,70,120,155]))svg.append(el('line',{x1:2,x2:98,y1:y,y2:y,class:y==70||y==120?'wl main':'wl'}));
     const big=kind=='digits';
-    guides=strokes.map((d,k)=>{const p=el('path',{d,class:'wg',transform:big?'':''});svg.append(p);return p});
+    guides=strokes.map((d,k)=>{const p=el('path',{d,class:'wg',transform:big?'':''});svg.append(p);return p});ref=guides.map(samplePath);
     // arrows and start dots
     guides.forEach((p,k)=>{const L=p.getTotalLength();
       if(L>12)for(const f of L>90?[.3,.65]:[.5]){const a=p.getPointAtLength(L*f),b=p.getPointAtLength(Math.min(L,L*f+2));const ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
@@ -70,17 +95,22 @@ function mount(box,kind){
       const t=el('text',{x:s.x,y:s.y+2.6,class:'wnum'});t.textContent=k+1;svg.append(t)});
     cur=el('g',{class:'wuser'});svg.append(cur);
   }
-  const pt=e=>{const r=svg.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*100,y:(e.clientY-r.top)/r.height*H}};
+  const pt=e=>{const m=svg.getScreenCTM();if(m)return {x:(e.clientX-m.e)/m.a,y:(e.clientY-m.f)/m.d};const r=svg.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*100,y:(e.clientY-r.top)/r.height*H}};
   let line=null,pts=[];
   svg.addEventListener('pointerdown',e=>{if(anim)return;e.preventDefault();svg.setPointerCapture(e.pointerId);pts=[pt(e)];line=el('polyline',{points:'',class:'wline'});cur.append(line);user.push(pts);upd()});
   svg.addEventListener('pointermove',e=>{if(!line)return;e.preventDefault();pts.push(pt(e));upd()});
   const end=()=>{if(!line)return;line=null;check()};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
   function upd(){line.setAttribute('points',pts.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' '))}
-  function check(){if(done)return;let tot=0,hit=0;const all=user.flat();
-    for(const p of guides){const L=p.getTotalLength(),n=Math.max(4,Math.round(L/5));for(let k=0;k<=n;k++){const a=p.getPointAtLength(L*k/n);tot++;if(all.some(u=>(u.x-a.x)**2+(u.y-a.y)**2<100))hit++}}
-    const sc=hit/tot;
-    if(sc>=.85){done=true;msg.textContent='🎉 Đẹp quá! Bé viết đúng rồi!';svg.classList.add('ok');A.addStar();A.confetti&&A.confetti();say(pick(['Giỏi quá!','Đẹp quá!','Hoan hô!'])+' Bé viết đúng chữ '+list[i][1]+' rồi!');setTimeout(()=>svg.classList.remove('ok'),1200)}
-    else if(sc>.4)msg.textContent='Còn '+Math.round((1-sc)*100)+'% nữa, tô tiếp các chấm nhé!'}
+  function wipe(t){cur.innerHTML='';user=[];msg.textContent=t}
+  function check(){if(done||!user.length)return;
+    const last=gradeLine(ref,user[user.length-1]);
+    // Nét lệch thì xoá riêng nét đó, giữ lại các nét đã tô đúng
+    if(last.ok<.6){user.pop();cur.lastChild&&cur.lastChild.remove();
+      if(last.n>3){msg.textContent='Nét này lệch rồi. Bé tô lại theo các chấm nhé!';say('Nét này lệch rồi. Bé tô lại nhé!')}return}
+    const g=grade(ref,user);
+    if(g.pass){done=true;msg.textContent='🎉 Đẹp quá! Bé viết đúng rồi!';svg.classList.add('ok');A.addStar();A.confetti&&A.confetti();say(pick(['Giỏi quá!','Đẹp quá!','Hoan hô!'])+' Bé viết đúng chữ '+list[i][1]+' rồi!');setTimeout(()=>svg.classList.remove('ok'),1200)}
+    else if(g.messy||(g.cover>=.88&&g.ok<.88)){wipe('Nét vẽ còn rối. Bé viết lại, đi theo mũi tên nhé!');say('Bé viết lại, đi theo mũi tên nhé!')}
+    else if(g.cover>.4)msg.textContent=g.cover>=.88?'Còn thiếu một nét nhỏ, tô nốt nhé!':'Còn '+Math.round((1-g.cover)*100)+'% nữa, tô tiếp các chấm nhé!'}
   const pick=a=>a[Math.floor(Math.random()*a.length)];
   async function demo(){if(anim)return;anim=true;cur.innerHTML='';user=[];done=false;msg.textContent='Xem cách viết nhé!';
     say(kind=='digits'?'Số '+list[i][1]:'Chữ '+list[i][1]);
@@ -94,5 +124,5 @@ function mount(box,kind){
     if(a=='prev'){i=(i+list.length-1)%list.length;draw()}else if(a=='next'){i=(i+1)%list.length;draw()}else if(a=='clear'){cur.innerHTML='';user=[];done=false;msg.textContent=''}else demo()};
   draw();
 }
-window.WRITE={mount};
+window.WRITE={mount,grade,gradeLine,samplePath,LETTERS,DIGITS};
 }

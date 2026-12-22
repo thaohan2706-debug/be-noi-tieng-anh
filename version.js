@@ -1,7 +1,8 @@
 {
 // App version: "Có gì mới" popup after an update, header version chip, and a banner when a newer version is on the server
-const VER=45;
+const VER=46;
 const CHANGES=[
+ [46,'Chấm Tập viết chặt hơn',['Bé vẽ lung tung không còn được báo đúng: nét phải đi theo các chấm và đủ các nét','Nét nào lệch thì app xoá riêng nét đó và mời bé tô lại, các nét đúng vẫn giữ']],
  [45,'Đọc tên nút khi bấm',['Bấm các nút chức năng (Lộ trình, Tiếng Anh, Tiếng Việt, Toán, chọn bé, chọn lớp, các mục học) app sẽ đọc tên nút: chữ tiếng Việt đọc tiếng Việt, chữ tiếng Anh đọc tiếng Anh','Có thể tắt trong ⚙ mục Giọng đọc']],
  [44,'Kiểm tra âm thanh',['Nút "🩺 Kiểm tra âm thanh" trong ⚙: thử tiếng bíp, giọng Google, và báo lỗi để gửi cho người hỗ trợ','Nếu giọng Google không phát được, app đọc bằng giọng có sẵn của máy thay vì im lặng']],
  [43,'Giao diện Giáng sinh 🎄',['Tuyết rơi, đèn nhấp nháy, bạn học đội mũ ông già Noel','Chủ đề tiếng Anh mới "Merry Christmas" cho Bắp và Bơ','Giao diện Giáng sinh tự tắt sau Chủ nhật 27/12']],
