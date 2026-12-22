@@ -1,7 +1,8 @@
 {
 // App version: "Có gì mới" popup after an update, header version chip, and a banner when a newer version is on the server
-const VER=46;
+const VER=47;
 const CHANGES=[
+ [47,'Sửa lỗi đọc số và chữ',['Tập viết số: app đọc "Bé viết đúng số bốn", không còn gọi là "chữ bốn"','Đọc đúng số tiền và giờ trong tiếng Anh như 1,500 dollars, 2:45, 3 p.m. (trước đây bị cắt rời), và 911 đọc là nine one one','Toán tiếng Anh: tên Bắp, Bơ đọc bằng giọng Việt, sửa câu sai như "1 birds"','Giọng đọc không còn đọc nốt câu cũ chen vào khi bé đã trả lời']],
  [46,'Chấm Tập viết chặt hơn',['Bé vẽ lung tung không còn được báo đúng: nét phải đi theo các chấm và đủ các nét','Nét nào lệch thì app xoá riêng nét đó và mời bé tô lại, các nét đúng vẫn giữ']],
  [45,'Đọc tên nút khi bấm',['Bấm các nút chức năng (Lộ trình, Tiếng Anh, Tiếng Việt, Toán, chọn bé, chọn lớp, các mục học) app sẽ đọc tên nút: chữ tiếng Việt đọc tiếng Việt, chữ tiếng Anh đọc tiếng Anh','Có thể tắt trong ⚙ mục Giọng đọc']],
  [44,'Kiểm tra âm thanh',['Nút "🩺 Kiểm tra âm thanh" trong ⚙: thử tiếng bíp, giọng Google, và báo lỗi để gửi cho người hỗ trợ','Nếu giọng Google không phát được, app đọc bằng giọng có sẵn của máy thay vì im lặng']],

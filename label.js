@@ -10,12 +10,13 @@ function label(b){
   if(!t){const parts=[];if(b.querySelector('b'))b.querySelectorAll('b,small').forEach(x=>parts.push(x.textContent));if(!parts.length){let own='';b.childNodes.forEach(n=>{if(n.nodeType==3)own+=n.textContent});if(own.trim())parts.push(own)}
     t=parts.length?parts.join(', '):b.textContent}
   if(b.id=='setBtn')t='Dành cho bố mẹ';
-  return t.replace(/(\d+)\s*-\s*(\d+)/g,'$1 đến $2').replace(/\([^)]*\)/g,' ').replace(/[^\p{L}\p{N}\s,.!?:'’]/gu,' ').replace(/\s+/g,' ').replace(/^[\s,]+|[\s,]+$/g,'').replace(/(,\s*)+/g,', ')}
-function read(t){if(!t||!window.VI||!VI.label)return;
+  return t.replace(/(\d+)\s*-\s*(\d+)/g,'$1 đến $2').replace(/\([^)]*\)/g,' ').replace(/\s*&\s*/g,VIR.test(t)?' và ':' and ').replace(/[^\p{L}\p{N}\s,.!?:'’]/gu,' ').replace(/\s+/g,' ').replace(/^[\s,]+|[\s,]+$/g,'').replace(/(,\s*)+/g,', ')}
+// Only the math tabs can be in English; other labels are Vietnamese even with no accent marks ("Vui")
+function read(t,en){if(!t||!window.VI||!VI.label)return;
   // "Học tiếp: About me" is read in two parts, Vietnamese then English
-  VI.label(t.split(/:\s*/).filter(Boolean).map(x=>[x,VIR.test(x)?'vi':'en']))}
+  VI.label(t.split(/:\s*/).filter(Boolean).map((x,i)=>[x,VIR.test(x)||!(en||i)?'vi':'en']))}
 document.addEventListener('click',e=>{if(!e.isTrusted||!on())return;const b=e.target.closest&&e.target.closest(SEL);if(!b||b.disabled)return;
-  read(label(b))},true);
+  read(label(b),!!b.closest('#math .vtabs,#mLang'))},true);
 document.addEventListener('DOMContentLoaded',()=>{const c=document.getElementById('readBtn');if(!c)return;c.checked=on();
   c.onchange=()=>{try{localStorage.setItem('kidsEnReadBtn',c.checked?'1':'0')}catch(e){}}});
 }

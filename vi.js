@@ -68,7 +68,18 @@ async function say(t,o={}){t=String(t||'').trim();if(!t)return;return say1(t,o)}
 function stop(){try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}try{au.pause()}catch(e){}}
 // Google voice: same voice as Google Translate; long text is sent in short pieces
 let gOff=0;
-function chunks(t){const out=[];for(const s of (t.match(/[^.!?:,;]+[.!?:,;]*|[.!?:,;]+/g)||[t]).map(x=>x.trim()).filter(Boolean)){let x=s;while(x.length>180){const k=x.lastIndexOf(' ',180)||180;out.push(x.slice(0,k));x=x.slice(k).trim()}if(x)out.push(x)}return out}
+// (a mark inside a number or a short form is not a break: 1,500 · 2:45 · 3 p.m. · U.S.)
+function pieces(t){const out=[];let a=0;for(let i=0;i<t.length;i++){if(!/[.!?:,;]/.test(t[i]))continue;
+  if(i+1<t.length&&!/\s/.test(t[i+1]))continue;
+  if(t[i]=='.'&&i+1<t.length&&/\.[A-Za-z]$/.test(t.slice(Math.max(0,i-2),i)))continue;
+  out.push(t.slice(a,i+1));a=i+1}
+  if(a<t.length)out.push(t.slice(a));return out}
+// what the voice should not read as written: pictures, markdown signs, 911 as a number, "vợ/chồng"
+function clean(t,lang){t=t.replace(/[\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\u200D\uFE0F\u20E3]|\p{Extended_Pictographic}/gu,' ').replace(/[*_#~`]+/g,' ');
+  if(lang=='en')t=t.replace(/(^|[^\d.,$])911(?![\d]|[.,]\d)/g,'$1nine one one');
+  else t=t.replace(/([\p{L}])\/(?=[\p{L}])/gu,'$1 hoặc ');
+  return t.replace(/\s+/g,' ').replace(/ ([.,!?:;])/g,'$1').trim()}
+function chunks(t){const out=[];for(const s of pieces(t).map(x=>x.trim()).filter(x=>/[\p{L}\p{N}]/u.test(x))){let x=s;while(x.length>180){const k=x.lastIndexOf(' ',180)||180;out.push(x.slice(0,k));x=x.slice(k).trim()}if(x)out.push(x)}return out}
 // Best: Google Cloud voice (vi-VN Neural2), the same as the family's "Đường đua sao nhí" app.
 // If it can't be reached, the Google Translate voice is used.
 const CLOUD='https://bap-bo-star-race.vercel.app/api/tts';let cloudOff=0;
@@ -87,22 +98,24 @@ function playG(t,my,lang,rate,cloud){return new Promise(r=>{let started=false,do
   try{au.preservesPitch=true;au.webkitPreservesPitch=true}catch(e){}
   const pr=cloud?1:(rate||speed());au.src=cloud?cUrl(t,lang,rate):gUrl(t,lang);au.playbackRate=pr;au.play().then(()=>{try{au.playbackRate=pr}catch(e){}},e=>{why=(e&&e.name)||'play error';if(e&&e.name=='NotAllowedError'){unlocked=false;end('blocked')}else end(e&&e.name=='AbortError'?'cut':'fail')});
   const t1=setTimeout(()=>{if(!started){why=why||'timeout 6s';end('fail')}},6000),t2=setTimeout(()=>end(started?'ok':'fail'),20000)})}
-async function google(t,my,lang,rate){
+async function google(t,my,lang,rate){t=clean(t,lang);
   for(const c of chunks(t)){let v='fail';if(Date.now()>cloudOff){v=await playG(c,my,lang,rate,true);if(v=='fail')cloudOff=Date.now()+600000}
     if(v=='blocked'){if(my===gen)blocked(()=>google(t,++gen,lang,rate));return false}
     if(v=='fail')v=await playG(c,my,lang,rate);if(v=='blocked'){if(my===gen)blocked(()=>google(t,++gen,lang,rate));return false}if(v=='cut')return true;if(v=='fail'){if(my===gen){mode='fail';showInfo();await devSay(t,lang)}return false}}if(my===gen)mode='google';return true}
-async function say1(t,o={}){await ready();const my=++gen;
+// takes its turn at once: waiting for the device's voice list here let an old line cut in on a newer one
+async function say1(t,o={}){const my=++gen;
   if(o.cancel!==false){try{if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();await wait(80)}}catch(e){}
     try{au.pause()}catch(e){}}
-  await google(t,my,'vi')}
+  await google(t,my,'vi');return my===gen}
+// say() and en() give false when a newer line interrupted them, so the caller does not go on with the old one
 // English lines, also with the Google voice (app.js)
 async function en(t,rate,cut){t=String(t||'').trim();if(!t)return;const my=++gen;if(cut!==false){stop()}
-  return google(t,my,'en',Math.min(1.4,Math.max(.5,(rate||.9)*speed()/.9)))}
+  await google(t,my,'en',Math.min(1.4,Math.max(.5,(rate||.9)*speed()/.9)));return my===gen}
 async function info(){await ready();const v=voice();
   return{voice:v?v.name+' ('+v.lang+')':'',count:VO.length,gem:!!key(),mode,vmode:vmode()}}
 // button labels (label.js): takes its turn right away, so a button that speaks for itself still cuts it
 async function label(segs){const my=++gen;stop();for(const [t,lang] of segs){if(my!==gen)return;await google(lang=='vi'?low(t):t,my,lang,lang=='vi'?undefined:.9*speed()/.9)}}
-window.VI={say,en,label,stop:()=>{gen++;stop()},voice,info,ready,version:'v45'};
+window.VI={say,en,label,stop:()=>{gen++;stop()},voice,info,ready,version:'v47'};
 function beepUrl(){const n=3200,h=new ArrayBuffer(44+n),d=new DataView(h);const w=(o,t)=>{for(let i=0;i<4;i++)d.setUint8(o+i,t.charCodeAt(i))};
   w(0,'RIFF');d.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);w(36,'data');d.setUint32(40,n,true);
   for(let i=0;i<n;i++)d.setUint8(44+i,128+Math.round(60*Math.sin(i*2*Math.PI*660/8000)));return URL.createObjectURL(new Blob([h],{type:'audio/wav'}))}

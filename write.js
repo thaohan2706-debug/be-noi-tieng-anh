@@ -73,6 +73,8 @@ function grade(ref,lines){const g=lines.map(l=>gradeLine(ref,l)),good=[].concat(
   const cover=hit/tot,ok=n?good.length/n:0,messy=len>L*1.7+20;
   return {cover,ok,messy,pass:cover>=.88&&min>=.75&&ok>=.88&&!messy}}
 function mount(box,kind){
+  // Chữ số thì gọi là "số bốn", chữ cái mới gọi là "chữ bờ"
+  const unit=kind=='digits'?'số':'chữ',title=()=>(kind=='digits'?'Số ':'Chữ ')+list[i][1];
   const list=kind=='digits'?DIGITS:LETTERS,H=kind=='digits'?135:160;let i=0;
   box.innerHTML=`<p class="vhint">Tô theo các chấm, đi theo mũi tên nhé! Bắt đầu ở chấm xanh số 1.</p>
    <div class="wpick">${list.map((x,k)=>`<button data-k="${k}">${x[0]}</button>`).join('')}</div>
@@ -108,18 +110,18 @@ function mount(box,kind){
     if(last.ok<.6){user.pop();cur.lastChild&&cur.lastChild.remove();
       if(last.n>3){msg.textContent='Nét này lệch rồi. Bé tô lại theo các chấm nhé!';say('Nét này lệch rồi. Bé tô lại nhé!')}return}
     const g=grade(ref,user);
-    if(g.pass){done=true;msg.textContent='🎉 Đẹp quá! Bé viết đúng rồi!';svg.classList.add('ok');A.addStar();A.confetti&&A.confetti();say(pick(['Giỏi quá!','Đẹp quá!','Hoan hô!'])+' Bé viết đúng chữ '+list[i][1]+' rồi!');setTimeout(()=>svg.classList.remove('ok'),1200)}
+    if(g.pass){done=true;msg.textContent='🎉 Đẹp quá! Bé viết đúng rồi!';svg.classList.add('ok');A.addStar();A.confetti&&A.confetti();say(pick(['Giỏi quá!','Đẹp quá!','Hoan hô!'])+' Bé viết đúng '+unit+' '+list[i][1]+' rồi!');setTimeout(()=>svg.classList.remove('ok'),1200)}
     else if(g.messy||(g.cover>=.88&&g.ok<.88)){wipe('Nét vẽ còn rối. Bé viết lại, đi theo mũi tên nhé!');say('Bé viết lại, đi theo mũi tên nhé!')}
     else if(g.cover>.4)msg.textContent=g.cover>=.88?'Còn thiếu một nét nhỏ, tô nốt nhé!':'Còn '+Math.round((1-g.cover)*100)+'% nữa, tô tiếp các chấm nhé!'}
   const pick=a=>a[Math.floor(Math.random()*a.length)];
   async function demo(){if(anim)return;anim=true;cur.innerHTML='';user=[];done=false;msg.textContent='Xem cách viết nhé!';
-    say(kind=='digits'?'Số '+list[i][1]:'Chữ '+list[i][1]);
+    say(title());
     for(const p of guides){const L=p.getTotalLength();const d=el('path',{d:p.getAttribute('d'),class:'wdemo'});d.style.strokeDasharray=L;d.style.strokeDashoffset=L;cur.append(d);
       const dot=el('circle',{r:4,class:'wpen'});cur.append(dot);const t0=performance.now(),dur=Math.max(700,L*14);
       await new Promise(res=>{const f=now=>{const k=Math.min(1,(now-t0)/dur);d.style.strokeDashoffset=L*(1-k);const q=p.getPointAtLength(L*k);dot.setAttribute('cx',q.x);dot.setAttribute('cy',q.y);k<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)});
       dot.remove();await new Promise(r=>setTimeout(r,250))}
     await new Promise(r=>setTimeout(r,700));cur.innerHTML='';anim=false;msg.textContent='Đến lượt bé! Bắt đầu ở chấm số 1.'}
-  box.querySelector('.wpick').onclick=e=>{const b=e.target.closest('button');if(!b)return;i=+b.dataset.k;draw();say(kind=='digits'?'Số '+list[i][1]:'Chữ '+list[i][1])};
+  box.querySelector('.wpick').onclick=e=>{const b=e.target.closest('button');if(!b)return;i=+b.dataset.k;draw();say(title())};
   box.querySelector('.vrow').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;
     if(a=='prev'){i=(i+list.length-1)%list.length;draw()}else if(a=='next'){i=(i+1)%list.length;draw()}else if(a=='clear'){cur.innerHTML='';user=[];done=false;msg.textContent=''}else demo()};
   draw();
