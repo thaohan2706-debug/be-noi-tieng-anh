@@ -106,18 +106,19 @@ function render(){if(mode=='hinh'&&GR()!='l2')mode='dem';$('mt_hinh').hidden=GR(
  $('mt_dem').innerHTML=tl('dem',LBL[GR()]);$('mt_viet').innerHTML=tl('viet',LBL4[GR()]);$('mt_tinh').innerHTML=tl('tinh','Cộng trừ');$('mt_do').innerHTML=tl('do','Toán đố');$('mt_hinh').innerHTML=tl('hinh','Hình học');
  $('mLang').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l==LANG));
  $('mLim').hidden=true;if(mode=='viet'&&(GR()=='choi'||GR()=='la')){window.WRITE.mount($('mBody'),'digits');return}for(const n of [5,10])$('ml_'+n).setAttribute('aria-pressed',lim==n);
- if(!R)R={i:0,ok:0,n:5};const B=$('mBody');
- if(R.i>=R.n){B.innerHTML=`<div class="vdone"><span>${R.ok==R.n?'🏆':'🎉'}</span><p>${kid()} làm đúng ${R.ok}/${R.n} câu!</p><button class="btn blue big" id="mAgain">Chơi tiếp</button></div>`;
+ if(!R)R={i:0,ok:0,n:5,redo:[]};const B=$('mBody');
+ const redo=R.i>=R.n&&R.redo.length>0; // câu sai được hỏi lại một lần ở cuối bài
+ if(R.i>=R.n&&!redo){B.innerHTML=`<div class="vdone"><span>${R.ok==R.n?'🏆':'🎉'}</span><p>${kid()} làm đúng ${R.ok}/${R.n} câu!</p><button class="btn blue big" id="mAgain">Chơi tiếp</button></div>`;
   if(MCB){const cb=MCB;MCB=null;const ok=R.ok,n=R.n;setTimeout(()=>cb(ok,n),1800)}if(R.ok>=R.n-1)A.confetti();sayBoth(R.ok==R.n?`Hoan hô! ${kid()} giỏi toán quá!`:`${kid()} giỏi lắm! Mình chơi tiếp nhé!`,R.ok==R.n?`Hooray! ${kid()} is a math star!`:`Great job, ${kid()}! Let's play again!`);$('mAgain').onclick=()=>{R=null;render()};return}
- const q=newQ();R.q=q;let cnt=0;
- B.innerHTML=`<p class="vhint">${GRADE.G[GR()].vi} · Câu ${R.i+1}/${R.n}</p>${q.html}${LANG!='vi'&&q.en?`<p class="men">🇬🇧 ${q.en}</p>`:''}<button class="btn fun" id="mHear">🔊 Nghe lại</button><div class="mopts${q.choices?' wide':''}">${(q.choices||opts(q.ans,q.max).map(n=>[n,n])).map(([v,h])=>`<button data-n="${v}">${h}</button>`).join('')}</div>`;
+ const q=redo?R.redo.shift():newQ();R.q=q;let cnt=0;
+ B.innerHTML=`<p class="vhint">${GRADE.G[GR()].vi} · ${redo?'🔁 Làm lại câu lúc nãy':`Câu ${R.i+1}/${R.n}`}</p>${q.html}${LANG!='vi'&&q.en?`<p class="men">🇬🇧 ${q.en}</p>`:''}<button class="btn fun" id="mHear">🔊 Nghe lại</button><div class="mopts${q.name?' wide':''}">${(q.choices||(q.choices=opts(q.ans,q.max).map(n=>[n,n]))).map(([v,h])=>`<button data-n="${v}">${h}</button>`).join('')}</div>`;
  $('mHear').onclick=()=>sayQ(q);
  B.querySelectorAll('.tap').forEach(b=>b.onclick=()=>{if(b.classList.contains('on'))return;b.classList.add('on');cnt++;b.dataset.k=cnt;LANG=='en'?enSay(String(cnt)):say(NUM[cnt]||String(cnt))});
  B.querySelector('.mopts').onclick=async e=>{const b=e.target.closest('button');if(!b||busy)return;busy=true;const n=typeof q.ans=='string'?b.dataset.n:+b.dataset.n;const nm=x=>q.name?q.name(x):typeof x=='string'?SYM[x]:sn(x),ne=x=>q.nameEn?q.nameEn(x):typeof x=='string'?SYME[x]:String(x);
   const qm=B.querySelector('.mq');
-  if(n==q.ans){b.classList.add('ok');if(qm)qm.textContent=n;R.ok++;A.addStar();A.owlDo&&A.owlDo('joy');await sayBoth(pick(['Đúng rồi!','Giỏi quá!','Hoan hô!','Chính xác!'])+' Là '+nm(n)+'.',pick(['Correct!','Great job!','Well done!'])+' It is '+ne(n)+'.')}
-  else{b.classList.add('no');B.querySelector(`.mopts [data-n="${q.ans}"]`).classList.add('ok');if(qm)qm.textContent=q.ans;await sayBoth('Chưa đúng rồi. Đáp án là '+nm(q.ans)+'.','Not quite. The answer is '+ne(q.ans)+'.')}
-  setTimeout(()=>{busy=false;R.i++;render()},700)};
+  if(n==q.ans){b.classList.add('ok');if(qm)qm.textContent=n;if(!redo)R.ok++;A.addStar();A.owlDo&&A.owlDo('joy');await sayBoth(pick(['Đúng rồi!','Giỏi quá!','Hoan hô!','Chính xác!'])+' Là '+nm(n)+'.',pick(['Correct!','Great job!','Well done!'])+' It is '+ne(n)+'.')}
+  else{b.classList.add('no');B.querySelector(`.mopts [data-n="${q.ans}"]`).classList.add('ok');if(qm)qm.textContent=q.ans;if(!redo){R.redo.push(q);window.PLAY&&PLAY.addMis({s:'m',html:q.html.replace(/<button class="mi tap">(.*?)<\/button>/g,'<span class="mi">$1</span>'),say:q.say.replace(/ Bé bấm vào từng.*$/,''),en:q.en.replace(/ Tap each one to count!$/,''),opts:q.choices.map(c=>[String(c[0]),String(c[1])]),ans:String(q.ans),r:nm(q.ans),re:ne(q.ans),l:q.say.replace(/ Bé .*nhé!$/,'')+' → '+nm(q.ans)})}await sayBoth('Chưa đúng rồi. Đáp án là '+nm(q.ans)+'.','Not quite. The answer is '+ne(q.ans)+'.')}
+  setTimeout(()=>{busy=false;if(!redo)R.i++;render()},700)};
  sayQ(q);
 }
 for(const k of ['dem','tinh','do','viet','hinh'])$('mt_'+k).onclick=()=>{mode=k;R=null;render()};
@@ -125,6 +126,6 @@ $('mLang').onclick=e=>{const b=e.target.closest('button');if(!b)return;LANG=b.da
 for(const n of [5,10])$('ml_'+n).onclick=()=>{lim=n;R=null;render()};
 GRADE.mount($('gradeM'),{kid:true});GRADE.on(()=>{if(!$('math').hidden){R=null;render()}});
 $('mathBtn').onclick=()=>{$('pick').hidden=true;$('math').hidden=false;mode='dem';R=null;render();$('math').scrollIntoView({behavior:'smooth',block:'start'});A.bubble('Mình cùng chơi toán nhé!')};
-window.MATH={start(m,cb){$('pick').hidden=true;$('road').hidden=true;$('math').hidden=false;mode=m;R=null;MCB=cb||null;render();window.scrollTo({top:0})},cancel(){MCB=null}};
+window.MATH={start(m,cb){$('pick').hidden=true;$('road').hidden=true;$('math').hidden=false;mode=m;R=null;MCB=cb||null;render();window.scrollTo({top:0})},cancel(){MCB=null},both:sayBoth,lang:()=>LANG};
 $('mBack').onclick=()=>{try{window.VI&&VI.stop()}catch(e){}$('math').hidden=true;$('pick').hidden=false};
 }

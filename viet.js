@@ -63,7 +63,7 @@ function dien(B){if(!game)game={i:0,ok:0,qs:[...DIEN].sort(()=>Math.random()-.5)
  say(q[0].replace('___','chấm chấm'));
  B.querySelector('.vopts').onclick=async e=>{const b=e.target.closest('button');if(!b||game.lock)return;game.lock=true;$('dq').textContent=full;
   if(b.dataset.l==q[1]){b.classList.add('ok');game.ok++;A.addStar();A.owlDo('joy');await say(pick(['Đúng rồi! ','Giỏi quá! '])+full)}
-  else{b.classList.add('no');B.querySelector(`[data-l="${q[1]}"]`).classList.add('ok');await say('Chưa đúng rồi. Câu đúng là: '+full)}
+  else{b.classList.add('no');B.querySelector(`[data-l="${q[1]}"]`).classList.add('ok');mis(`<div class="vres"><span class="vpic2">${q[4]}</span></div><p class="vcau">${q[0].replace('___','<b class="blank">.....</b>')}</p>`,q[0].replace('___','chấm chấm'),opts,q[1],q[1],full);await say('Chưa đúng rồi. Câu đúng là: '+full)}
   setTimeout(()=>{game.lock=false;game.i++;render()},700)}}
 // Viết đoạn văn bằng giọng nói (Lớp 1 và Lớp 2) [đề, hình, gợi ý, đoạn mẫu]
 const DOAN={
@@ -137,11 +137,13 @@ function render(){tabs();const B=$('vBody'),g0=GR();
  const ask=()=>say('Chữ '+q[1]+' đâu nhỉ? '+q[1]+'!');$('vHear').onclick=ask;ask();
  B.querySelector('.vopts').onclick=async e=>{const b=e.target.closest('button');if(!b||game.lock)return;game.lock=true;
   if(b.dataset.l==q[0]){b.classList.add('ok');game.ok++;A.addStar();A.owlDo('joy');await say(pick(['Đúng rồi!','Giỏi quá!','Hoan hô!'])+' '+q[4])}
-  else{b.classList.add('no');B.querySelector(`[data-l="${q[0]}"]`).classList.add('ok');await say('Chưa đúng rồi. Đây mới là chữ '+q[1])}
+  else{b.classList.add('no');B.querySelector(`[data-l="${q[0]}"]`).classList.add('ok');mis('<p class="mstory">Nghe rồi chọn đúng chữ</p>','Chữ '+q[1]+' đâu nhỉ? '+q[1]+'!',opts.map(o=>o[0]),q[0],'chữ '+q[1],'Nhận ra chữ '+q[0]+' ('+q[1]+')');await say('Chưa đúng rồi. Đây mới là chữ '+q[1])}
   setTimeout(()=>{game.lock=false;game.i++;render()},600)};
 }
 function done(B,ok,n,what){fin(ok,n);B.innerHTML=`<div class="vdone"><span>${ok==n?'🏆':'🎉'}</span><p>${kid()} làm đúng ${ok}/${n} ${what}!</p><button class="btn blue big" id="vAgain">Chơi lại</button></div>`;
  if(ok>=n-1)A.confetti();say(ok==n?`Giỏi quá! ${kid()} làm đúng hết rồi!`:`${kid()} giỏi lắm! Chơi lại nhé!`);$('vAgain').onclick=()=>{game=null;render()}}
+// ghi câu sai để ôn lại (play.js)
+function mis(html,sayT,opts,ans,r,l){window.PLAY&&PLAY.addMis({s:'v',html,say:sayT,opts:opts.map(o=>[o,`<b class="pw">${o}</b>`]),ans,r,l})}
 // Lớp 1: nghe chữ, chọn vần. Lớp 2: nghe từ, chọn cách viết đúng chính tả.
 function game2(B,g0){const l2=g0=='l2';
  if(!game)game={i:0,ok:0,qs:[...(l2?CT:VAN1)].sort(()=>Math.random()-.5).slice(0,6)};
@@ -153,7 +155,7 @@ function game2(B,g0){const l2=g0=='l2';
  $('vHear').onclick=ask;ask();
  B.querySelector('.vopts').onclick=async e=>{const b=e.target.closest('button');if(!b||game.lock)return;game.lock=true;
   if(b.dataset.l==right){b.classList.add('ok');game.ok++;A.addStar();A.owlDo('joy');await say(pick(['Đúng rồi!','Giỏi quá!','Hoan hô!'])+' '+(l2?q[0]:q[2]+' có vần '+right))}
-  else{b.classList.add('no');B.querySelector(`[data-l="${right}"]`).classList.add('ok');await say('Chưa đúng rồi. '+(l2?'Viết đúng là '+q[0]:q[2]+' có vần '+right))}
+  else{b.classList.add('no');B.querySelector(`[data-l="${right}"]`).classList.add('ok');mis(`<p class="mstory">${l2?'Từ nào viết đúng chính tả?':'Nghe rồi chọn đúng vần'}</p><div class="vres"><span class="vpic2">${q[3]}</span></div>`,l2?'Từ '+q[0]+' viết thế nào? '+q[0]+'.':'Chữ '+q[2]+' có vần gì? '+q[2]+'.',opts,right,l2?right:'vần '+rd(right),l2?'Chính tả: '+right:'Chữ '+q[2]+' có vần '+right);await say('Chưa đúng rồi. '+(l2?'Viết đúng là '+q[0]:q[2]+' có vần '+right))}
   setTimeout(()=>{game.lock=false;game.i++;render()},700)}}
 // Viết đoạn văn bằng giọng nói: mỗi lần bấm mic là một câu
 const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;let di=0,sent=[],rec=null;
