@@ -1,7 +1,8 @@
 {
 // App version: "Có gì mới" popup after an update, header version chip, and a banner when a newer version is on the server
-const VER=48;
+const VER=49;
 const CHANGES=[
+ [49,'Xem giờ khó hơn',['Toán Lớp 2, Xem giờ: có đủ các mức 5 phút (5, 10, 20, 35, 40...), mỗi bài đều có câu 50 hoặc 55 phút','Câu cuối bài tập cách nói "giờ kém": 8 giờ 50 phút là 9 giờ kém 10 phút, tiếng Anh là ten to nine','Mặt đồng hồ có vạch từng phút; khi bé chọn sai, app giải thích cách nhìn kim ngắn và kim dài']],
  [48,'Góc luyện tập mới',['📖 Đọc truyện: 11 truyện tranh tiếng Anh theo lớp, chữ sáng lên theo giọng đọc, bé đọc lại được chấm từng từ, có câu hỏi cuối truyện','🔤 Đánh vần tiếng Anh: 16 "nhà vần" (cat, hat, bat...)','🧠 Câu đố toán: Làm theo mẫu, Nối số, Hình vuông kỳ diệu, Điền ô số, Đi chợ','🔁 Ôn câu sai: câu bé làm sai được hỏi lại cuối bài, rồi sau 1 ngày và 3 ngày','🏔️ Nhiệm vụ tháng của từng bé có huy hiệu, và báo cáo tuần trong ⚙','Sửa lỗi: tiến độ Lộ trình và Nông trại nay đồng bộ giữa các máy; nhiệm vụ ngày đổi đúng lúc nửa đêm']],
  [47,'Sửa lỗi đọc số và chữ',['Tập viết số: app đọc "Bé viết đúng số bốn", không còn gọi là "chữ bốn"','Đọc đúng số tiền và giờ trong tiếng Anh như 1,500 dollars, 2:45, 3 p.m. (trước đây bị cắt rời), và 911 đọc là nine one one','Toán tiếng Anh: tên Bắp, Bơ đọc bằng giọng Việt, sửa câu sai như "1 birds"','Giọng đọc không còn đọc nốt câu cũ chen vào khi bé đã trả lời']],
  [46,'Chấm Tập viết chặt hơn',['Bé vẽ lung tung không còn được báo đúng: nét phải đi theo các chấm và đủ các nét','Nét nào lệch thì app xoá riêng nét đó và mời bé tô lại, các nét đúng vẫn giữ']],

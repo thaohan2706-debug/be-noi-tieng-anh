@@ -44,12 +44,26 @@ const SH={tron:'hình tròn',vuong:'hình vuông',tamgiac:'hình tam giác',chun
 const SHC=['#ff6b6b','#4dabf7','#69db7c','#ffa94d','#9775fa'];
 function shape(k,c){const f=`fill="${c}" stroke="#1d2440" stroke-width="3"`;
  return `<svg viewBox="0 0 100 100" width="84" height="84">${k=='tron'?`<circle cx="50" cy="50" r="38" ${f}/>`:k=='vuong'?`<rect x="14" y="14" width="72" height="72" ${f}/>`:k=='tamgiac'?`<polygon points="50,10 92,88 8,88" ${f}/>`:k=='tugiac'?`<polygon points="18,22 86,12 92,84 8,74" ${f}/>`:`<rect x="6" y="26" width="88" height="48" ${f}/>`}</svg>`}
-function clock(h,m){const ha=((h%12)+m/60)*30-90,ma=m*6-90,rad=a=>a*Math.PI/180;
- const hx=50+24*Math.cos(rad(ha)),hy=50+24*Math.sin(rad(ha)),mx=50+36*Math.cos(rad(ma)),my=50+36*Math.sin(rad(ma));
- let n='';for(let i=1;i<=12;i++){const a=rad(i*30-90);n+=`<text x="${50+40*Math.cos(a)}" y="${50+40*Math.sin(a)+4}" text-anchor="middle" font-size="10" font-weight="700">${i}</text>`}
- return `<svg viewBox="0 0 100 100" width="200" height="200"><circle cx="50" cy="50" r="48" fill="#fff" stroke="#1d2440" stroke-width="3"/>${n}<line x1="50" y1="50" x2="${hx}" y2="${hy}" stroke="#1d2440" stroke-width="5" stroke-linecap="round"/><line x1="50" y1="50" x2="${mx}" y2="${my}" stroke="#e8590c" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="50" r="3"/></svg>`}
-const tlab=(h,m)=>m?`${h} giờ ${m} phút`:`${h} giờ`;
-const tEn=x=>{const m=x.match(/(\d+) giờ(?: (\d+) phút)?/);return m?(m[2]?`${m[1]}:${m[2]}`:`${m[1]} o'clock`):x};
+// Vạch phút vẽ bằng nét đứt của hai vòng tròn (60 vạch nhỏ, 12 vạch to), để hình đồng hồ gọn khi lưu vào sổ câu sai
+function clock(h,m){const ha=((h%12)+m/60)*30-90,ma=m*6-90,rad=a=>a*Math.PI/180,f=(r,a)=>(50+r*Math.cos(rad(a))).toFixed(1),g=(r,a)=>(50+r*Math.sin(rad(a))).toFixed(1);
+ let n='';for(let i=1;i<=12;i++){const a=i*30-90;n+=`<text x="${f(36,a)}" y="${(+g(36,a)+3.5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700">${i}</text>`}
+ const C=2*Math.PI*44.5,tick=(k,w,len)=>`<circle cx="50" cy="50" r="44.5" fill="none" stroke="#1d2440" stroke-width="${len}" stroke-dasharray="${w} ${(C/k-w).toFixed(3)}" stroke-dashoffset="${w/2}"/>`;
+ return `<svg viewBox="0 0 100 100" width="210" height="210"><circle cx="50" cy="50" r="48" fill="#fff" stroke="#1d2440" stroke-width="3"/>${tick(60,.6,2.5)}${tick(12,1.4,4)}${n}<line x1="50" y1="50" x2="${f(19,ha)}" y2="${g(19,ha)}" stroke="#1d2440" stroke-width="5" stroke-linecap="round"/><line x1="50" y1="50" x2="${f(30,ma)}" y2="${g(30,ma)}" stroke="#e8590c" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="50" r="3"/></svg>`}
+const tlab=(h,m)=>m?`${h} giờ ${m} phút`:`${h} giờ`,klab=(h,m)=>`${h} giờ kém ${m} phút`;
+const HE=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'],KE={5:'five',10:'ten',15:'quarter',20:'twenty',25:'twenty-five'};
+const tEn=x=>{const k=x.match(/(\d+) giờ kém (\d+)/);if(k)return `${KE[k[2]]} to ${HE[k[1]]}`;const m=x.match(/(\d+) giờ(?: (\d+) phút)?/);return m?(m[2]?`${m[1]}:${m[2].padStart(2,'0')}`:`${m[1]} o'clock`):x};
+// Xem giờ Lớp 2, khó dần trong một bài 5 câu: giờ đúng và rưỡi, từng 5 phút, rồi 50 và 55 phút, cuối cùng là cách nói "giờ kém"
+function timeQ(i){const h=rnd(1,12),nx=h%12+1,pv=(h+10)%12+1,kem=i>=4;
+ const m=pick([[0,15,30,45],[5,10,20,25],[35,40,50,55],[50,55]][i]||[35,40,45,50,50,55,55]);
+ const ans=kem?klab(nx,60-m):tlab(h,m);
+ // Lỗi hay gặp nhất: kim ngắn gần số tiếp theo nên đọc nhầm sang giờ sau; hoặc đọc số kim dài chỉ thành số phút
+ const trap=kem?klab(h,60-m):m?tlab(nx,m):tlab(h,30);
+ const more=kem?[klab(nx,m==55?10:55-m),klab(nx%12+1,60-m)]:m?[tlab(h,m/5),tlab(h,m==55?50:m+5),tlab(h,m==5?10:m-5)]:[tlab(nx,0),tlab(pv,0)];
+ const c=[ans,trap,pick(more)].sort(()=>Math.random()-.5);
+ const why=kem?`Còn ${60-m} phút nữa mới tới ${nx} giờ, nên là ${ans}.`:!m?`Kim dài chỉ số 12 là đúng ${h} giờ.`:(m>30?`Kim ngắn chưa tới số ${nx} nên vẫn là ${h} giờ.`:`Kim ngắn vừa qua số ${h} nên là ${h} giờ.`)+` Kim dài chỉ số ${m/5} là ${m} phút.`;
+ const whyEn=kem?`It is ${60-m} minutes before ${nx} o'clock.`:!m?`The long hand is on 12, so it is exactly ${h} o'clock.`:(m>30?`The short hand is not at ${nx} yet, so the hour is still ${h}.`:`The short hand is just past ${h}, so the hour is ${h}.`)+` The long hand is on ${m/5}, so it is ${m} minutes.`;
+ const t=kem?'Đồng hồ chỉ mấy giờ kém mấy phút?':'Đồng hồ chỉ mấy giờ?';
+ return {html:`<p class="mstory">${t}</p><div class="mclock">${clock(h,m)}</div>`,say:t,en:kem?'How many minutes to the next hour?':'What time is it?',ans,why,whyEn,choices:c.map(x=>[x,x+`<small>${tEn(x)}</small>`]),name:x=>x,nameEn:tEn}}
 let mode='dem',lim=5,R=null,busy=false,MCB=null;
 // Song ngữ: bi = Việt + Anh (mặc định), vi = chỉ tiếng Việt, en = chỉ tiếng Anh
 let LANG=(()=>{try{return localStorage.getItem('kidsEnMathLang')||'bi'}catch(e){return 'bi'}})();
@@ -65,8 +79,7 @@ function newQ(){const g=GR();
  if((g=='l1'||g=='l2')&&mode=='viet'){
   if(g=='l1'){const ks=['tron','vuong','tamgiac','chunhat'].sort(()=>Math.random()-.5).slice(0,3),k=ks[0];const o=[...ks].sort(()=>Math.random()-.5);
     return {html:`<p class="mstory">Đâu là ${SH[k]}?</p>`,say:`Đâu là ${SH[k]}? Bé chọn đúng hình nhé!`,en:`Which one is the ${SHE[k]}?`,ans:k,choices:o.map((x,i)=>[x,shape(x,SHC[i])]),name:x=>SH[x],nameEn:x=>'the '+SHE[x]}}
-  const h=rnd(1,12),m=pick([0,0,15,30,30,45]);const c=new Set([tlab(h,m)]);for(const [a,b] of [[h,(m+30)%60],[h%12+1,m],[h,(m+15)%60],[(h+10)%12+1,m]]){if(c.size<3)c.add(tlab(a,b))}
-  const ans=tlab(h,m);return {html:`<p class="mstory">Đồng hồ chỉ mấy giờ?</p><div class="mclock">${clock(h,m)}</div>`,say:'Đồng hồ chỉ mấy giờ?',en:'What time is it?',ans,choices:[...c].sort(()=>Math.random()-.5).map(x=>[x,x+`<small>${tEn(x)}</small>`]),name:x=>x,nameEn:tEn}}
+  return timeQ(R?R.i:0)}
  if(g=='l1'||g=='l2'){
   if(mode=='dem'&&g=='l1'){if(Math.random()<.6){const a=rnd(0,20),b=Math.random()<.2?a:rnd(0,20);const ans=a>b?'>':a<b?'<':'=';
      return {html:`<p class="mstory">Điền dấu đúng: lớn hơn, bé hơn hay bằng?</p><div class="meq">${a} <span class="mq">?</span> ${b}</div>`,say:`${sn(a)} và ${sn(b)}. Chọn dấu đúng nhé!`,en:`${a} and ${b}. Greater than, less than, or equal?`,ans,max:0}}
@@ -111,14 +124,15 @@ function render(){if(mode=='hinh'&&GR()!='l2')mode='dem';$('mt_hinh').hidden=GR(
  if(R.i>=R.n&&!redo){B.innerHTML=`<div class="vdone"><span>${R.ok==R.n?'🏆':'🎉'}</span><p>${kid()} làm đúng ${R.ok}/${R.n} câu!</p><button class="btn blue big" id="mAgain">Chơi tiếp</button></div>`;
   if(MCB){const cb=MCB;MCB=null;const ok=R.ok,n=R.n;setTimeout(()=>cb(ok,n),1800)}if(R.ok>=R.n-1)A.confetti();sayBoth(R.ok==R.n?`Hoan hô! ${kid()} giỏi toán quá!`:`${kid()} giỏi lắm! Mình chơi tiếp nhé!`,R.ok==R.n?`Hooray! ${kid()} is a math star!`:`Great job, ${kid()}! Let's play again!`);$('mAgain').onclick=()=>{R=null;render()};return}
  const q=redo?R.redo.shift():newQ();R.q=q;let cnt=0;
- B.innerHTML=`<p class="vhint">${GRADE.G[GR()].vi} · ${redo?'🔁 Làm lại câu lúc nãy':`Câu ${R.i+1}/${R.n}`}</p>${q.html}${LANG!='vi'&&q.en?`<p class="men">🇬🇧 ${q.en}</p>`:''}<button class="btn fun" id="mHear">🔊 Nghe lại</button><div class="mopts${q.name?' wide':''}">${(q.choices||(q.choices=opts(q.ans,q.max).map(n=>[n,n]))).map(([v,h])=>`<button data-n="${v}">${h}</button>`).join('')}</div>`;
+ B.innerHTML=`<p class="vhint">${GRADE.G[GR()].vi} · ${redo?'🔁 Làm lại câu lúc nãy':`Câu ${R.i+1}/${R.n}`}</p>${q.html}${LANG!='vi'&&q.en?`<p class="men">🇬🇧 ${q.en}</p>`:''}<button class="btn fun" id="mHear">🔊 Nghe lại</button><div class="mopts${q.name?' wide':''}${q.why?' mtime':''}">${(q.choices||(q.choices=opts(q.ans,q.max).map(n=>[n,n]))).map(([v,h])=>`<button data-n="${v}">${h}</button>`).join('')}</div>`;
  $('mHear').onclick=()=>sayQ(q);
  B.querySelectorAll('.tap').forEach(b=>b.onclick=()=>{if(b.classList.contains('on'))return;b.classList.add('on');cnt++;b.dataset.k=cnt;LANG=='en'?enSay(String(cnt)):say(NUM[cnt]||String(cnt))});
  B.querySelector('.mopts').onclick=async e=>{const b=e.target.closest('button');if(!b||busy)return;busy=true;const n=typeof q.ans=='string'?b.dataset.n:+b.dataset.n;const nm=x=>q.name?q.name(x):typeof x=='string'?SYM[x]:sn(x),ne=x=>q.nameEn?q.nameEn(x):typeof x=='string'?SYME[x]:String(x);
-  const qm=B.querySelector('.mq');
+  const qm=B.querySelector('.mq');let wait=700;
   if(n==q.ans){b.classList.add('ok');if(qm)qm.textContent=n;if(!redo)R.ok++;A.addStar();A.owlDo&&A.owlDo('joy');await sayBoth(pick(['Đúng rồi!','Giỏi quá!','Hoan hô!','Chính xác!'])+' Là '+nm(n)+'.',pick(['Correct!','Great job!','Well done!'])+' It is '+ne(n)+'.')}
-  else{b.classList.add('no');B.querySelector(`.mopts [data-n="${q.ans}"]`).classList.add('ok');if(qm)qm.textContent=q.ans;if(!redo){R.redo.push(q);window.PLAY&&PLAY.addMis({s:'m',html:q.html.replace(/<button class="mi tap">(.*?)<\/button>/g,'<span class="mi">$1</span>'),say:q.say.replace(/ Bé bấm vào từng.*$/,''),en:q.en.replace(/ Tap each one to count!$/,''),opts:q.choices.map(c=>[String(c[0]),String(c[1])]),ans:String(q.ans),r:nm(q.ans),re:ne(q.ans),l:q.say.replace(/ Bé .*nhé!$/,'')+' → '+nm(q.ans)})}await sayBoth('Chưa đúng rồi. Đáp án là '+nm(q.ans)+'.','Not quite. The answer is '+ne(q.ans)+'.')}
-  setTimeout(()=>{busy=false;if(!redo)R.i++;render()},700)};
+  else{b.classList.add('no');B.querySelector(`.mopts [data-n="${q.ans}"]`).classList.add('ok');if(qm)qm.textContent=q.ans;if(!redo){R.redo.push(q);window.PLAY&&PLAY.addMis({s:'m',html:q.html.replace(/<button class="mi tap">(.*?)<\/button>/g,'<span class="mi">$1</span>'),say:q.say.replace(/ Bé bấm vào từng.*$/,''),en:q.en.replace(/ Tap each one to count!$/,''),opts:q.choices.map(c=>[String(c[0]),String(c[1])]),ans:String(q.ans),r:nm(q.ans),re:ne(q.ans),l:q.say.replace(/ Bé .*nhé!$/,'')+' → '+nm(q.ans)})}if(q.why){wait=2500;B.querySelector('.mopts').insertAdjacentHTML('beforebegin',`<p class="mwhy">💡 ${LANG=='en'?q.whyEn:q.why}</p>`)}
+   await sayBoth('Chưa đúng rồi. Đáp án là '+nm(q.ans)+'.'+(q.why?' '+q.why:''),'Not quite. The answer is '+ne(q.ans)+'.'+(q.whyEn?' '+q.whyEn:''))}
+  setTimeout(()=>{busy=false;if(!redo)R.i++;render()},wait)};
  sayQ(q);
 }
 for(const k of ['dem','tinh','do','viet','hinh'])$('mt_'+k).onclick=()=>{mode=k;R=null;render()};

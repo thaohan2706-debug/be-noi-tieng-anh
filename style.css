@@ -506,3 +506,5 @@ body.adult .xcard{display:none}
 .pnotes button,.ptray button{padding:8px 14px;border-radius:10px;font-weight:800;font-size:18px;border:2px solid rgba(0,0,0,.18)}
 @media(max-width:420px){.hub button{column-gap:6px;padding:8px}.hub span{font-size:28px}.hub b{font-size:15px}.shelf,.houses{grid-template-columns:1fr 1fr}.spic{font-size:68px}.stext{font-size:25px}}
 #play .top{flex-wrap:nowrap}#play .top h2{font-size:22px;line-height:1.2}#play .top .btn{flex:none}.rstart{white-space:nowrap}
+.mwhy{margin:4px auto 12px;max-width:520px;padding:10px 14px;border-radius:16px;background:#fff4d6;color:#1d2440;font-size:18px;font-weight:700;text-align:center}
+.mopts.wide.mtime{gap:8px}.mopts.wide.mtime button{min-height:58px;min-width:230px;padding:4px 12px;border-radius:18px}
