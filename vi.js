@@ -11,16 +11,25 @@ function voice(){if(!VO.length)load();
 const key=()=>{try{return localStorage.getItem('kidsEnGem')||''}catch(e){return''}};
 // one shared audio element, unlocked on first touch (iOS needs this)
 const au=new Audio();au.playsInline=true;let unlocked=false;
-const SIL='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
-// only counts as unlocked once play() really succeeded (a touch that was a scroll does not unlock iOS audio)
-function unlock(){if(unlocked)return;if(!au.paused){unlocked=true;return}
+// 0.1s of real silence: Safari rejects a sound file with no samples in it, so an empty one never unlocks anything
+const SIL=(()=>{const n=800,b=new Uint8Array(44+n).fill(128),d=new DataView(b.buffer);const w=(o,t)=>{for(let i=0;i<4;i++)b[o+i]=t.charCodeAt(i)};
+  w(0,'RIFF');d.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);
+  d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);w(36,'data');d.setUint32(40,n,true);
+  return 'data:audio/wav;base64,'+btoa(String.fromCharCode(...b))})();
+// iOS also keeps the device's own voice silent until it has been used once inside a tap
+let primed=false;
+function prime(){if(primed)return;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);primed=true}catch(e){}}
+// only counts as unlocked once play() really succeeded (a touch that was a scroll does not unlock iOS audio);
+// a play() still waiting for its answer proves nothing yet
+function unlock(e){if(e&&e.type=='click')prime();if(unlocked||!au.paused)return;
   try{au.src=SIL;const p=au.play();if(p&&p.then)p.then(()=>{unlocked=true},()=>{});else unlocked=true}catch(e){}}
-// shown when iOS blocked the sound: one tap turns it on and replays the line
+// shown when no sound came out: the tap itself replays the line, which is what iOS asks for
 let again=null;
 function blocked(fn){again=fn;let b=document.getElementById('soundOn');
   if(!b){b=document.createElement('button');b.id='soundOn';b.className='verbar soundon';b.textContent='🔊 Bấm vào đây để bật tiếng';
-    b.onclick=()=>{b.hidden=true;unlocked=false;try{au.src=SIL;const p=au.play();if(p&&p.then)p.then(()=>{unlocked=true;const f=again;again=null;f&&setTimeout(f,50)},()=>{b.hidden=false})}catch(e){}};document.body.appendChild(b)}
+    b.onclick=()=>{b.hidden=true;const f=again;again=null;f&&f()};document.body.appendChild(b)}
   b.hidden=false}
+function heard(){unlocked=true;const b=document.getElementById('soundOn');if(b)b.hidden=true}
 ['touchend','click','pointerup'].forEach(e=>document.addEventListener(e,unlock,{capture:true,passive:true}));
 const cache=new Map();
 function wavBlob(b64,rate){const pcm=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));const h=new ArrayBuffer(44),d=new DataView(h);
@@ -89,22 +98,37 @@ let gen=0;
 // diagnostics shown in ⚙ (Kiểm tra âm thanh)
 const DIAG=[];function note(src,res,why){if(res=='cut')return;DIAG.unshift(new Date().toTimeString().slice(0,8)+' '+src+': '+(res=='ok'?'OK':res+(why?' ('+why+')':'')));DIAG.length=Math.min(DIAG.length,8)}
 // last resort when both Google voices fail: the device's own voice, so the app is never silent
-function devSay(t,lang){return new Promise(r=>{try{const u=new SpeechSynthesisUtterance(lang=='en'?t:low(t));u.lang=lang=='en'?'en-US':'vi-VN';
+// resolves true if it really started speaking
+async function devSay(t,lang,my){try{if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();await wait(80);if(my!==gen)return true}}catch(e){}
+  return new Promise(r=>{try{const u=new SpeechSynthesisUtterance(lang=='en'?t:low(t));u.lang=lang=='en'?'en-US':'vi-VN';
   const vs=speechSynthesis.getVoices()||[];const v=lang=='en'?(vs.find(x=>/^en[-_]US/i.test(x.lang))||vs.find(x=>/^en/i.test(x.lang))):voice();if(v)u.voice=v;
-  u.rate=.9;let done=false;const f=()=>{if(!done){done=true;r()}};u.onend=u.onerror=f;speechSynthesis.speak(u);note('Máy',lang=='en'||v?'ok':'no vi voice','');setTimeout(f,Math.max(3000,t.length*120))}catch(e){note('Máy','fail',e&&e.name);r()}})}
-// resolves 'ok', 'fail' (real error) or 'cut' (a newer line interrupted it)
-function playG(t,my,lang,rate,cloud){return new Promise(r=>{let started=false,done=false,why='';const end=v=>{if(!done){done=true;clearTimeout(t1);clearTimeout(t2);const res=my!==gen?'cut':v;note(cloud?'Cloud':'Google',res,why);r(res)}};
-  au.onplaying=()=>{started=true};au.onended=()=>end('ok');au.onerror=()=>{why='media error '+(au.error?au.error.code:'?');end(started?'ok':'fail')};au.onpause=()=>{if(my!==gen)end('cut')};
+  let started=false,done=false;const f=()=>{if(!done){done=true;clearTimeout(t1);clearTimeout(t2);if(my===gen)note('Máy',started?'ok':'fail',v?'':'không có giọng '+lang);r(started)}};
+  u.rate=.9;u.onstart=()=>{started=true};u.onend=u.onerror=f;const t1=setTimeout(()=>{if(!started)f()},3000),t2=setTimeout(f,Math.max(4000,t.length*160));
+  speechSynthesis.speak(u);speechSynthesis.resume()}catch(e){note('Máy','fail',e&&e.name);r(false)}})}
+// A source that stays quiet is skipped for a while. A child taps again before the time limit, so a line
+// cut off after a long silent wait counts too; otherwise a dead source would keep the app mute for good.
+const slow={cloud:0,google:0};
+function off(cloud){if(cloud)cloudOff=Date.now()+600000;else gOff=Date.now()+300000}
+// resolves 'ok', 'fail' (real error), 'abort' (the device stopped it), 'blocked' or 'cut' (a newer line interrupted it)
+function playG(t,my,lang,rate,cloud){return new Promise(r=>{const src=cloud?'cloud':'google',t0=Date.now();let started=false,done=false,why='';const end=v=>{if(!done){done=true;clearTimeout(t1);clearTimeout(t2);const res=my!==gen?'cut':v;
+  if(res=='cut'&&!started&&Date.now()-t0>1800&&++slow[src]>1){slow[src]=0;off(cloud)}note(cloud?'Cloud':'Google',res,why);r(res)}};
+  au.onplaying=()=>{started=true;slow[src]=0;heard()};au.onended=()=>end('ok');au.onerror=()=>{why='media error '+(au.error?au.error.code:'?');end(started?'ok':'fail')};au.onpause=()=>{if(my!==gen)end('cut')};
   try{au.preservesPitch=true;au.webkitPreservesPitch=true}catch(e){}
-  const pr=cloud?1:(rate||speed());au.src=cloud?cUrl(t,lang,rate):gUrl(t,lang);au.playbackRate=pr;au.play().then(()=>{try{au.playbackRate=pr}catch(e){}},e=>{why=(e&&e.name)||'play error';if(e&&e.name=='NotAllowedError'){unlocked=false;end('blocked')}else end(e&&e.name=='AbortError'?'cut':'fail')});
-  const t1=setTimeout(()=>{if(!started){why=why||'timeout 6s';end('fail')}},6000),t2=setTimeout(()=>end(started?'ok':'fail'),20000)})}
+  const pr=cloud?1:(rate||speed());au.src=cloud?cUrl(t,lang,rate):gUrl(t,lang);au.playbackRate=pr;au.play().then(()=>{try{au.playbackRate=pr}catch(e){}},e=>{why=(e&&e.name)||'play error';if(e&&e.name=='NotAllowedError'){unlocked=false;end('blocked')}else end(e&&e.name=='AbortError'?'abort':'fail')});
+  const t1=setTimeout(()=>{if(!started){why=why||'quá lâu';end('fail')}},4500),t2=setTimeout(()=>end(started?'ok':'fail'),20000)})}
 async function google(t,my,lang,rate){t=clean(t,lang);
-  for(const c of chunks(t)){let v='fail';if(Date.now()>cloudOff){v=await playG(c,my,lang,rate,true);if(v=='fail')cloudOff=Date.now()+600000}
-    if(v=='blocked'){if(my===gen)blocked(()=>google(t,++gen,lang,rate));return false}
-    if(v=='fail')v=await playG(c,my,lang,rate);if(v=='blocked'){if(my===gen)blocked(()=>google(t,++gen,lang,rate));return false}if(v=='cut')return true;if(v=='fail'){if(my===gen){mode='fail';showInfo();await devSay(t,lang)}return false}}if(my===gen)mode='google';return true}
+  const redo=()=>google(t,++gen,lang,rate);
+  for(const c of chunks(t)){let v='fail';
+    for(const cloud of [true,false]){if(Date.now()<(cloud?cloudOff:gOff))continue;
+      v=await playG(c,my,lang,rate,cloud);if(v=='fail')off(cloud);if(v!='fail'&&v!='abort')break}
+    if(v=='cut'||my!==gen)return true;
+    if(v=='blocked'){blocked(redo);return false}
+    if(v!='ok'){mode='fail';showInfo();if(await devSay(c,lang,my))continue;if(my===gen)blocked(redo);return false}
+    mode='google'}
+  return true}
 // takes its turn at once: waiting for the device's voice list here let an old line cut in on a newer one
 async function say1(t,o={}){const my=++gen;
-  if(o.cancel!==false){try{if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();await wait(80)}}catch(e){}
+  if(o.cancel!==false){try{if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel()}}catch(e){}
     try{au.pause()}catch(e){}}
   await google(t,my,'vi');return my===gen}
 // say() and en() give false when a newer line interrupted them, so the caller does not go on with the old one
@@ -117,8 +141,8 @@ async function info(){await ready();const v=voice();
 async function label(segs){const my=++gen;stop();for(const [t,lang] of segs){if(my!==gen)return;await google(lang=='vi'?low(t):t,my,lang,lang=='vi'?undefined:.9*speed()/.9)}}
 // how far the current line has been played, 0 to 1 (stories light up the word being read)
 const prog=()=>!au.paused&&au.duration>.2&&isFinite(au.duration)?au.currentTime/au.duration:0;
-window.VI={say,en,label,prog,stop:()=>{gen++;stop()},voice,info,ready,version:'v48'};
-function beepUrl(){const n=3200,h=new ArrayBuffer(44+n),d=new DataView(h);const w=(o,t)=>{for(let i=0;i<4;i++)d.setUint8(o+i,t.charCodeAt(i))};
+window.VI={say,en,label,prog,stop:()=>{gen++;stop()},voice,info,ready,version:'v50'};
+function beepUrl(){const n=8000,h=new ArrayBuffer(44+n),d=new DataView(h);const w=(o,t)=>{for(let i=0;i<4;i++)d.setUint8(o+i,t.charCodeAt(i))};
   w(0,'RIFF');d.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);w(36,'data');d.setUint32(40,n,true);
   for(let i=0;i<n;i++)d.setUint8(44+i,128+Math.round(60*Math.sin(i*2*Math.PI*660/8000)));return URL.createObjectURL(new Blob([h],{type:'audio/wav'}))}
 async function diag(){const out=document.getElementById('viDiagOut');if(!out)return;const L=[];const show=()=>{out.innerHTML=L.map(x=>'<div>'+x.replace(/[<>&]/g,'')+'</div>').join('')};
@@ -130,6 +154,9 @@ async function diag(){const out=document.getElementById('viDiagOut');if(!out)ret
   let my=++gen;const c=await playG('Hello, this is a sound check.',my,'en',1,true);L[3]='2) Giọng Google Cloud: '+c;L.push('3) Giọng Google Dịch: đang thử...');show();
   my=++gen;const g=await playG('Xin chào',my,'vi',1,false);L[4]='3) Giọng Google Dịch: '+g;
   let dv=0;try{dv=(speechSynthesis.getVoices()||[]).length}catch(e){}L.push('Giọng có sẵn trong máy: '+dv);
+  L.push(ok!='OK'?'👉 Máy không phát được cả tiếng bíp có sẵn trong app. Bạn đóng hẳn app rồi mở lại và thử lần nữa.'
+    :'👉 App đã phát tiếng bíp. Nếu bạn không nghe thấy gì: tăng âm lượng khi đang ở trong app, tắt chế độ im lặng (hình cái chuông), và tắt Bluetooth để tiếng không ra tai nghe hay loa khác.');
+  if(ok=='OK'&&c!='ok'&&g!='ok')L.push('👉 Cả hai giọng Google đều không phát được trên máy này, app sẽ dùng giọng có sẵn trong máy.');
   L.push('Lần phát gần đây:');DIAG.slice(0,6).forEach(x=>L.push('· '+x));show()}
 async function showInfo(){const el=document.getElementById('viInfo');if(!el)return;const i=await info();
   const h=i.mode=='fail'?'⚠️ Chưa phát được giọng Google. Bạn kiểm tra mạng rồi bấm Nghe thử lại nhé.':'✅ Đang dùng giọng Google cho mọi câu (cần mạng).';
