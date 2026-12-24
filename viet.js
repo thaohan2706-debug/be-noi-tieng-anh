@@ -158,7 +158,7 @@ function game2(B,g0){const l2=g0=='l2';
   else{b.classList.add('no');B.querySelector(`[data-l="${right}"]`).classList.add('ok');mis(`<p class="mstory">${l2?'Từ nào viết đúng chính tả?':'Nghe rồi chọn đúng vần'}</p><div class="vres"><span class="vpic2">${q[3]}</span></div>`,l2?'Từ '+q[0]+' viết thế nào? '+q[0]+'.':'Chữ '+q[2]+' có vần gì? '+q[2]+'.',opts,right,l2?right:'vần '+rd(right),l2?'Chính tả: '+right:'Chữ '+q[2]+' có vần '+right);await say('Chưa đúng rồi. '+(l2?'Viết đúng là '+q[0]:q[2]+' có vần '+right))}
   setTimeout(()=>{game.lock=false;game.i++;render()},700)}}
 // Viết đoạn văn bằng giọng nói: mỗi lần bấm mic là một câu
-const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;let di=0,sent=[],rec=null;
+const SRC=window.MIC.SR;let di=0,sent=[],rec=null;
 function cap(t){t=t.trim().replace(/\s+/g,' ');if(!t)return '';t=t[0].toUpperCase()+t.slice(1);return /[.!?]$/.test(t)?t:t+'.'}
 function doan(B){const g0=GR(),L=DOAN[g0];if(di>=L.length)di=0;const d=L[di],need=g0=='l1'?3:4;
  B.innerHTML=`<p class="vhint">${GRADE.G[g0].vi} · Viết đoạn văn ${need}-${need+1} câu bằng giọng nói</p>

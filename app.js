@@ -459,13 +459,13 @@ $('mic').onclick=()=>{
     stopTalk();heard='';part='';try{sr.start()}catch(e){status(U('The mic did not start. Try again!','Chưa bật được micro, thử lại nhé.'))}
   }
 };
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const SR=window.MIC.SR;
 function setupSR(){
   if(!SR)return;
   sr=new SR();sr.lang='en-US';sr.interimResults=true;sr.continuous=false;sr.maxAlternatives=5;
   sr.onstart=()=>setListen(true);
   sr.onresult=e=>{let f='',p='',alts=[];for(const r of e.results){if(r.isFinal){const a=[...Array(r.length).keys()].map(i=>r[i].transcript.trim()).filter(Boolean);alts=a;f+=bestAlt(a)+' '}else p+=r[0].transcript}heard=f.trim();part=p;if(alts.length)lastAlts=alts;status(U('You said: ','Bạn nói: ')+(heard+' '+part).trim())};
-  sr.onerror=e=>{if(e.error=='not-allowed')status('Micro chưa được cho phép. Bấm biểu tượng ổ khoá trên thanh địa chỉ để cho phép nhé.');else if(e.error=='no-speech')status(U('I can\'t hear you. Tap the mic and talk louder!',PV()+' chưa nghe thấy gì, bấm lại và nói to hơn nhé!'))};
+  sr.onerror=e=>{if(e.error=='not-allowed')status('Micro chưa được cho phép. Bấm biểu tượng ổ khoá trên thanh địa chỉ để cho phép nhé.');else if(e.error=='service-not-allowed')status('Máy chưa bật nhận giọng nói. Mở Cài đặt > Cài đặt chung > Bàn phím, bật Đọc chính tả nhé.');else if(e.error!='aborted')status(U('I can\'t hear you. Tap the mic and talk louder!',PV()+' chưa nghe thấy gì, bấm lại và nói to hơn nhé!'))};
   sr.onend=()=>{setListen(false);setTimeout(flush,100)};
 }
 

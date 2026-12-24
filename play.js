@@ -39,7 +39,8 @@ function openMonth(n){const s=load(),m=month(s),c=MCH.find(x=>x[0]==n);if(!c||m.
 /* ---------- khung màn hình ---------- */
 let CB=null,run=0,back=null,sr=null;
 const P=()=>$('pBody');
-function stopSr(){if(sr){const r=sr;sr=null;try{r.abort()}catch(e){}}}
+let recNow=null;
+function stopSr(){if(recNow){const r=recNow;recNow=null;r.stop()}if(sr){const r=sr;sr=null;try{r.abort()}catch(e){}}}
 function open_(title,onBack,E){$('pBack').textContent=E?'Back':'Quay lại';run++;stopSr();for(const v of ['pick','talk','viet','math','farm','road'])$(v).hidden=true;$('play').hidden=false;$('pTitle').innerHTML=pics(esc(title));back=onBack||home;window.scrollTo({top:0});return run}
 function home(){CB=null;run++;stopSr();VI.stop();$('play').hidden=true;window.ROAD.show()}
 $('pBack').onclick=()=>{VI.stop();if(CB)home();else back()};
@@ -99,7 +100,16 @@ function story(S){open_('📖 '+S.t,shelf,1);let i=0,vi=true,starred={};
    if(good){A.addStar();ok++}else addMis({s:'e',html:`<p class="note">${esc(S.t)}</p><p class="mstory">${esc(t)}</p><p class="svi">${esc(m)}</p>`,en:t,opts:o.map((x,j)=>[String(j),`<span class="mbig">${pics(x[0])}</span><small>${esc(x[1])}</small>`]),ans:'0',r:o[0][1],l:t+' → '+o[0][1]});
    await en((good?'Yes! ':'The answer is: ')+o[0][1]+'.');await wait(400);if(my===run)ask(k+1,ok)}}
  page()}
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const SR=window.MIC.SR;
+const MICHELP={'not-allowed':['The mic is off.','Mở Cài đặt của máy, tìm Safari (hoặc tên app), bật Micro.'],'service-not-allowed':['The mic can\'t listen.','Mở Cài đặt > Cài đặt chung > Bàn phím, bật Đọc chính tả.']};
+// thu giọng bé rồi phát lại: hiện thêm bên cạnh nút mic khi máy không nhận được giọng nói
+function recBtn(mic,out,my){if($('sRec')||!MIC.canRec())return;const L='⏺️ Record',b=document.createElement('button');b.id='sRec';b.className='btn fun';b.textContent=L;mic.after(b);let busy=false;
+ b.onclick=async()=>{if(recNow){recNow.stop();return}if(busy)return;busy=true;stopSr();VI.stop();out.textContent='';let r;
+  try{r=await MIC.record()}catch(e){busy=false;const h=MICHELP['not-allowed'];out.innerHTML=`${esc(h[0])}<br><small>${esc(h[1])}</small>`;return}
+  if(my!==run){r.stop();return}recNow=r;b.textContent='⏹️ Stop';out.textContent='Talk now! Then tap Stop.';
+  const x=await r.done,cut=recNow!==r;if(!cut)recNow=null;busy=false;b.textContent=L;if(my!==run||cut)return;
+  if(!x){out.textContent='Try again!';return}
+  out.textContent='👂 This is your voice! Good? Tap Next.';b.dataset.ok='1';await wait(300);if(my===run)VI.clip(x)}}
 // nghe bé nói một câu: b là nút mic, out là dòng thông báo, done nhận các từ nghe được. Bấm lần nữa để dừng.
 const DIG='zero one two three four five six seven eight nine ten'.split(' ');
 function hear(b,label,out,my,done){if(sr){try{sr.stop()}catch(e){}return}VI.stop();const r=new SR();sr=r;let heard=[],err='';r.lang='en-US';r.interimResults=false;r.continuous=false;r.maxAlternatives=5;
@@ -107,7 +117,8 @@ function hear(b,label,out,my,done){if(sr){try{sr.stop()}catch(e){}return}VI.stop
  r.onresult=e=>{for(const x of e.results)for(let j=0;j<x.length;j++)for(const w of norm(x[j].transcript).split(' ')){heard.push(w);if(/^(\d|10)$/.test(w))heard.push(DIG[w])}};
  r.onerror=e=>{err=e.error};
  r.onend=()=>{if(sr===r)sr=null;if(my!==run)return;idle();
-  if(!heard.length){if(err=='aborted')return;out.textContent=err=='not-allowed'?'The mic is off (cần cho phép dùng micro trong Cài đặt).':'I can\'t hear you. Please talk louder!';return}
+  if(!heard.length){if(err=='aborted')return;const h=MICHELP[err]||(MIC.weak()?['The mic can\'t hear you.',MIC.canRec()?'Máy chưa nhận được giọng nói. Bé bấm Record để thu âm và nghe lại, hoặc đóng hẳn app rồi mở lại.':'Máy chưa nhận được giọng nói. Đóng hẳn app rồi mở lại nhé.']:['I can\'t hear you. Tap the mic and talk louder!','']);
+   out.innerHTML=esc(h[0])+(h[1]?`<br><small>${esc(h[1])}</small>`:'');if(err!='not-allowed'&&(MIC.weak()||MICHELP[err]))recBtn(b,out,my);return}
   done(heard)};
  try{r.start()}catch(e){sr=null;idle()}}
 /* ---------- hội thoại hai anh em ---------- */
@@ -145,7 +156,7 @@ function act(T,role){open_(T.e+' '+named(T.t),()=>talk(T),1);let i=0,ok=0;const 
   <div class="spage tcard ${w}"><div class="spic">${FACE[w]}</div><p class="tname c_${w}">${esc(nm)}${mine?', your turn!':''}</p><p class="stext">${t.split(/\s+/).map(x=>`<span class="sw${nameC(x)}">${esc(x)}</span>`).join(' ')}</p><p class="svi">${esc(named(v))}</p>${a?`<p class="act">🎬 ${esc(ACT(a))}</p>`:''}</div>
   <p class="sres" id="sRes" aria-live="polite"></p>
   ${mine?`<div class="vrow"><button class="btn fun" id="sHear">🔊 Listen</button>${SR?`<button class="btn dmic" id="sMic">🎤 ${esc(nm)} says</button>`:''}<button class="btn blue big" id="sNext">Next ▶</button></div><label class="spd tmodel"><input type="checkbox" id="tModel" ${model?'checked':''}> Listen first</label>`:'<div class="vrow"><button class="btn" id="sNext">Next ▶</button></div>'}`;
-  const go=()=>{if(my!==run)return;if(mine&&!SR)ok++;VI.stop();i++;step()};$('sNext').onclick=go;
+  const go=()=>{if(my!==run)return;if(mine&&!passed&&(!SR||($('sRec')&&$('sRec').dataset.ok)))ok++;VI.stop();i++;step()};$('sNext').onclick=go;
   if(!mine){if(await line(t,w)===false||my!==run)return;await wait(role?250:450);if(my===run){i++;step()}return}
   $('sHear').onclick=()=>{stopSr();line(t,w)};$('tModel').onchange=e=>{model=e.target.checked};
   if(SR)$('sMic').onclick=()=>{if(passed)return;hear($('sMic'),'🎤 '+nm+' says',$('sRes'),my,async heard=>{let g=0,n=0;
