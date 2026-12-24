@@ -41,8 +41,8 @@ let CB=null,run=0,back=null,sr=null;
 const P=()=>$('pBody');
 let recNow=null;
 function stopSr(){if(recNow){const r=recNow;recNow=null;r.stop()}if(sr){const r=sr;sr=null;try{r.abort()}catch(e){}}}
-function open_(title,onBack,E){$('pBack').textContent=E?'Back':'Quay lại';run++;stopSr();for(const v of ['pick','talk','viet','math','farm','road'])$(v).hidden=true;$('play').hidden=false;$('pTitle').innerHTML=pics(esc(title));back=onBack||home;window.scrollTo({top:0});return run}
-function home(){CB=null;run++;stopSr();VI.stop();$('play').hidden=true;window.ROAD.show()}
+function open_(title,onBack,E){$('pBack').textContent=E?'Back':'Quay lại';run++;stopSr();for(const v of ['pick','talk','viet','math','farm','road'])$(v).hidden=true;$('play').hidden=false;$('pTitle').innerHTML=pics(esc(title));back=onBack||home;document.body.classList.remove('duoing');window.scrollTo({top:0});return run}
+function home(){document.body.classList.remove('duoing');CB=null;run++;stopSr();VI.stop();$('play').hidden=true;window.ROAD.show()}
 $('pBack').onclick=()=>{VI.stop();if(CB)home();else back()};
 // kết thúc một bài: gọi về lộ trình nếu mở từ lộ trình; who: các bé được tính bài (mặc định là bé đang học)
 function finish(icon,text,ok,n,again,who,E){const my=++run;stopSr();const s2=ok>=n?2:1;for(let i=0;i<s2;i++)A.addStar();const cb=CB;CB=null;if(!cb)(who||[WHO()]).forEach(w=>point(w));
@@ -55,7 +55,7 @@ function best(id,sec){const s=load(),k=id+'_'+GR(),b=s.best[k];if(!b||sec<b){s.b
 const mmss=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
 /* ---------- thẻ ở trang Lộ trình ---------- */
 function hubHtml(){const s=load(),n=due(s).length,R=list().filter(x=>s.read[x.id]).length;
- return `<div class="hub"><button data-h="talk" class="wide"><span>${pics('👦🧒')}</span><b>Brothers Talk</b><small>${TALKS.length} talks at home, from morning to night</small></button><button data-h="eg" class="wide"><span>🎮</span><b>English Games</b><small>Word search, riddles, quiz</small></button><button data-h="story"><span>📖</span><b>Read Stories</b><small>${R}/${list().length} stories</small></button>
+ return `<div class="hub"><button data-h="talk" class="wide"><span>${pics('👦🧒')}</span><b>Brothers Talk</b><small>${TALKS.length} talks at home, from morning to night</small></button><button data-h="eg" class="wide"><span>🎮</span><b>English Games</b><small>Two players, word search, riddles, quiz</small></button><button data-h="story"><span>📖</span><b>Read Stories</b><small>${R}/${list().length} stories</small></button>
  <button data-h="phon"><span>🔤</span><b>Word Houses</b><small>${fams().filter(f=>s.ph[f[0]]).length}/${fams().length} houses</small></button>
  <button data-h="puz"><span>🧠</span><b>Câu đố toán</b><small>${games().length} trò</small></button>
  <button data-h="rev" class="${n?'hot':''}"><span>🔁</span><b>Ôn câu sai</b><small>${n?n+' câu cần ôn':'Chưa có câu nào'}</small></button></div>`}
@@ -199,8 +199,9 @@ const G2=()=>GR()=='l2'?2:1;
 const EG={find:['🔎',()=>little()?'Find It!':'Word Search',()=>little()?'Listen and find the picture':'Find the hidden words'],
  rid:['🤔',()=>'What Am I?',()=>'Funny riddles'],ask:['❓',()=>'Quiz Time',()=>'Answer fun questions']};
 function egames(){open_('🎮 English Games',null,1);const s=load();
- P().innerHTML=`<p class="vhint">${esc(enk())}, pick a game!</p><div class="puz" id="egs">${Object.keys(EG).map(g=>`<button data-g="${g}"><span>${EG[g][0]}</span><b>${EG[g][1]()}</b><small>${EG[g][2]()}</small>${s.eg&&s.eg[g]?`<em>✓ Played ${s.eg[g]}</em>`:''}</button>`).join('')}</div>`;
- $('egs').onclick=e=>{const b=e.target.closest('button');if(b)egame(b.dataset.g)}}
+ P().innerHTML=`<p class="vhint">${pics('🧒👦')} Play together, at the same time!</p><div class="puz tgs" id="tgs">${Object.keys(TG).map(g=>`<button data-g="${g}"><span>${TG[g][0]}</span><b>${TG[g][1]}</b><small>${TG[g][2]}</small>${s.eg&&s.eg[g]?`<em>✓ Played ${s.eg[g]}</em>`:''}</button>`).join('')}</div><p class="vhint">${esc(enk())} plays alone</p><div class="puz" id="egs">${Object.keys(EG).map(g=>`<button data-g="${g}"><span>${EG[g][0]}</span><b>${EG[g][1]()}</b><small>${EG[g][2]()}</small>${s.eg&&s.eg[g]?`<em>✓ Played ${s.eg[g]}</em>`:''}</button>`).join('')}</div>`;
+ $('egs').onclick=e=>{const b=e.target.closest('button');if(b)egame(b.dataset.g)};
+ $('tgs').onclick=e=>{const b=e.target.closest('button');if(b)tgame(b.dataset.g)}}
 const egame=g=>g=='find'?(little()?findPic():wordSearch()):quizEn(g);
 function egDone(g,ok,n,text){const s=load();s.eg=s.eg||{};s.eg[g]=(s.eg[g]||0)+1;save(s);
  finish(ok==n?'🏆':'🎉',text||`${esc(enk())} got ${ok}/${n} right!`,ok,n,()=>egame(g),null,1);en(`Great job, ${enk()}!`)}
@@ -241,6 +242,51 @@ function wordSearch(){const my=open_('🔎 Word Search',egames,1),big=GR()=='l2'
   if(a<0){a=i;b.classList.add('sel');return}C[a].classList.remove('sel');const p=path(a,i),w=p.map(j=>f[j]).join('');if(a==i){a=-1;return}a=-1;
   if(left.has(w)){left.delete(w);p.forEach(j=>C[j].classList.add('ok'));P().querySelector(`.wsw [data-w="${w}"]`).classList.add('ok');A.addStar();await en(w+'!');if(!left.size){await wait(300);if(my===run)egDone('find',Math.max(1,W.length-hints),W.length,`${esc(enk())} found all ${W.length} words!`)}}
   else{p.forEach(j=>C[j].classList.add('no'));setTimeout(()=>p.forEach(j=>C[j].classList.remove('no')),450)}}}
+/* ---------- hai anh em chơi cùng lúc trên một máy: King bên trái, Ethan bên phải ---------- */
+const TG={race:['🏁','Find It Race','Listen! Both find the word'],rrace:['🤔','Riddle Race','Both solve the riddle'],pair:['🧩','Match Up','King has pictures, Ethan has words']};
+const small=w=>!!GRADE.G[GRADE.get(w)].little;
+function tgame(g){const again=()=>tgame(g);open_(TG[g][0]+' '+TG[g][1],egames,1);document.body.classList.add('duoing'); // ẩn thanh menu để hai bé không bấm nhầm
+ if(g=='pair')matchUp(again);else race(g,again);if(P().getBoundingClientRect().bottom>innerHeight)$('play').scrollIntoView()}
+// khung hai bên; tap(bé, nút) chạy ngay khi chạm, vì iPhone bỏ qua "click" khi hai bé chạm cùng lúc
+function board(top,tap){
+ P().innerHTML=`<div class="tgtop">${top}</div><div class="duo2">${['y','o'].map(w=>`<div class="side ${w}" data-w="${w}"><div class="sname">${FACE[w]} <b>${esc(GRADE.enName(w))}</b> <span class="spts"></span></div><div class="scells"></div></div>`).join('')}</div>`;
+ const D=P().querySelector('.duo2'),S={y:D.children[0],o:D.children[1]};const on=e=>{const b=e.target.closest('.scells button');if(b&&!b.disabled)tap(b.closest('.side').dataset.w,b)};
+ D.addEventListener('pointerdown',on);D.addEventListener('click',e=>{if(!e.detail)on(e)}); // detail 0: bấm bằng bàn phím
+ return {S,fill:(w,h,one)=>{const c=S[w].querySelector('.scells');c.className='scells'+(one?' one':'');c.innerHTML=h},pts:(w,t)=>{S[w].querySelector('.spts').textContent=t}}}
+function tgDone(g,text,ok,n,again){for(const w of ['y','o']){const s=load(w);s.eg=s.eg||{};s.eg[g]=(s.eg[g]||0)+1;save(s,w)}
+ finish('🏆',text,ok,n,again,['y','o'],1);en(`Great teamwork, ${GRADE.enName('y')} and ${GRADE.enName('o')}!`)}
+const shake=b=>{b.classList.add('no');setTimeout(()=>b.classList.remove('no'),500)};
+// cả hai nghe cùng một câu, mỗi bé tìm ở bên mình theo sức của mình; ai cũng được điểm, bé tìm xong trước có thêm ⚡
+function race(g,again){const N=g=='race'?8:6,pt={y:0,o:0},fast={y:0,o:0};let k=0,cur=null;
+ const L=g=='race'?mix(FINDW).slice(0,N):mix([...RIDDLES[1],...RIDDLES[2].slice(0,6)]).slice(0,N);
+ const B=board('<p class="vhint" id="tgQ"></p><button class="btn fun" id="tgH">🔊 Listen again</button>',(w,b)=>cur&&cur(w,b));
+ const show=()=>['y','o'].forEach(w=>B.pts(w,'⭐ '+pt[w]+(fast[w]?' ⚡ '+fast[w]:'')));
+ // bé nhỏ xem hình, bé lớn đọc chữ
+ const cell=(w,x,good)=>`<button data-ok="${good?1:0}">${small(w)?`<span>${x[0]}</span>`:''}${small(w)&&g=='race'?'':`<b>${esc(x[1])}</b>`}</button>`;
+ function next(){const my=++run;cur=null;show();if(k>=N){tgDone(g,`${esc(GRADE.enName('y'))} ⭐ ${pt.y} &nbsp; ${esc(GRADE.enName('o'))} ⭐ ${pt.o}<br>Great teamwork!`,pt.y+pt.o,N*2,again);return}
+  const q=L[k],done={},lock={};let line,show1,opts;
+  if(g=='race'){line=`Find the ${q[0]}!`;show1=`Find the <b>${esc(q[0])}</b>!`;opts=w=>[[q[1],q[0]],...mix(FINDW.filter(x=>x!=q)).slice(0,small(w)?(GRADE.get(w)=='choi'?3:5):5).map(x=>[x[1],x[0]])]}
+  else{line=q[0];show1=esc(q[0]);opts=w=>small(w)?q[2]:[...q[2],...mix(RIDDLES[1].filter(r=>!q[2].some(a=>a[1]==r[2][0][1]))).slice(0,1).map(r=>r[2][0])]}
+  // đua tìm từ: chữ chỉ hiện sau vài giây để bé phải nghe
+  $('tgQ').innerHTML=`${k+1}/${N} · `+(g=='race'?'👂 Listen!':show1);if(g=='race')setTimeout(()=>{if(my===run)$('tgQ').innerHTML=`${k+1}/${N} · `+show1},7000);
+  for(const w of ['y','o']){const O=opts(w);B.S[w].classList.remove('done');B.fill(w,mix(O.map((x,i)=>[x,!i])).map(([x,good])=>cell(w,x,good)).join(''),g!='race')}
+  const ask=()=>en(line,.8);$('tgH').onclick=ask;ask();
+  const over=async()=>{cur=null;P().querySelectorAll('.duo2 [data-ok="1"]').forEach(b=>b.classList.add('ok'));A.addStar();await en(g=='race'?`Yes! ${q[0]}!`:`Yes! ${q[2][0][1]}!`);await wait(500);if(my===run){k++;next()}};
+  cur=(w,b)=>{if(done[w]||lock[w])return;
+   if(b.dataset.ok!='1'){shake(b);lock[w]=1;setTimeout(()=>{lock[w]=0},900);return} // chờ một chút để không bấm bừa
+   const first=!done.y&&!done.o;done[w]=1;pt[w]++;if(first)fast[w]++;b.classList.add('ok');B.S[w].classList.add('done');show();
+   if(done.y&&done.o)over();else setTimeout(()=>{if(my===run&&cur&&!(done.y&&done.o))over()},12000)}}
+ next()}
+// một bé giữ hình, một bé giữ chữ: cùng chọn một cặp giống nhau
+function matchUp(again){const my=run,W=mix(FINDW).slice(0,GRADE.get('y')=='choi'?5:6),sel={},t0=Date.now();let left=W.length;
+ const B=board(`<p class="vhint">Pick the same thing together! Say it: <b>I have the ${esc(W[0][0])}!</b></p>`,(w,b)=>{if(b.classList.contains('ok'))return;
+  if(sel[w])sel[w].classList.remove('sel');sel[w]=b;b.classList.add('sel');if(!sel.y||!sel.o)return;
+  const p=[sel.y,sel.o],same=p[0].dataset.k==p[1].dataset.k;sel.y=sel.o=null;p.forEach(x=>x.classList.remove('sel'));
+  if(!same){p.forEach(shake);return}
+  p.forEach(x=>x.classList.add('ok'));left--;A.addStar();const last=left==0;
+  en(W[p[0].dataset.k][0]+'!').then(async()=>{if(!last)return;await wait(300);if(my===run)tgDone('pair',`All ${W.length} pairs in ${mmss(Math.round((Date.now()-t0)/1000))}!<br>Great teamwork!`,W.length,W.length,again)})});
+ const ix=W.map((_,i)=>i);B.fill('y',mix(ix).map(i=>`<button data-k="${i}"><span>${W[i][1]}</span></button>`).join(''));B.fill('o',mix(ix).map(i=>`<button data-k="${i}"><b>${esc(W[i][0])}</b></button>`).join(''));
+ en('Pick the same thing together!')}
 /* ---------- câu đố toán ---------- */
 const GAMES={mau:['🔮','Làm theo mẫu','Tìm quy luật rồi chọn hình tiếp theo'],noi:['🔗','Nối số','Nối các số cạnh nhau để được tổng cho trước'],magic:['✨','Hình vuông kỳ diệu','Hàng ngang, cột dọc, đường chéo có tổng bằng nhau'],cross:['➕','Điền ô số','Điền số để phép tính ngang và dọc đều đúng'],money:['💰','Đi chợ','Chọn tiền để trả vừa đủ']};
 const games=()=>little()?['mau','noi']:GR()=='l1'?['mau','noi','magic','cross','money']:['noi','magic','cross','money'];
