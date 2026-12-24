@@ -1,7 +1,8 @@
 {
 // App version: "Có gì mới" popup after an update, header version chip, and a banner when a newer version is on the server
-const VER=55;
+const VER=56;
 const CHANGES=[
+ [56,'Hai anh em chơi cùng lúc',['English Games có mục Play together: King chơi nửa màn hình xanh, Ethan chơi nửa màn hình đỏ, bấm cùng lúc trên một máy','Find It Race và Riddle Race: cùng nghe một câu, King tìm hình, Ethan đọc chữ','Match Up: King giữ hình, Ethan giữ chữ, hai anh em cùng chọn cho khớp']],
  [55,'Sửa micro trên iPhone, iPad',['Micro trong hội thoại, đọc truyện, nông trại và trò chuyện giữ lại câu bé vừa nói, kể cả khi iPhone không báo đã nghe xong','Nếu micro không nghe được, app báo rõ thay vì đứng im và tự thử cách khác ở lần bấm sau','Sau hai lần không nghe được, hội thoại và truyện có nút Record để bé thu giọng mình rồi nghe lại','⚙️ có thêm nút Kiểm tra micro']],
  [54,'Trò chơi tiếng Anh',['🎮 English Games có ba trò: tìm từ (King nghe rồi tìm hình, Ethan tìm từ trong bảng chữ), câu đố vui What Am I, và câu hỏi vui; đọc và hỏi bằng tiếng Anh','Nút, tiêu đề, lời hướng dẫn và lời khen trong phần Tiếng Anh của hai bé đều bằng tiếng Anh, ví dụ Quay lại thành Back','Nông trại từ vựng, Đọc truyện, Đánh vần tiếng Anh và hội thoại hai anh em cũng nói hoàn toàn bằng tiếng Anh','Nghĩa tiếng Việt của câu và từ vẫn hiện nhỏ bên dưới; phần Ba Mẹ và ⚙️ giữ tiếng Việt']],
  [53,'King màu xanh, Ethan màu đỏ',['Hai bé trai có hình vẽ riêng: King áo xanh dương, Ethan áo đỏ','King màu xanh dương, Ethan màu đỏ: tên, khung lời nói và nút của từng bé ở mọi mục trong app','Mũ, áo, ô, bàn chải và tất của King trong truyện và hội thoại đều đổi sang xanh dương']],

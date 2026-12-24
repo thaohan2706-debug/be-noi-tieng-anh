@@ -547,3 +547,18 @@ body[data-who=y] #mic:not(.on),body[data-kid=y] .mic.fmic:not(.on){background:#2
 .wsw{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}.wsw button{font-size:18px;font-weight:800;padding:6px 12px;border-radius:14px;background:#fff}.wsw .ok{text-decoration:line-through}.wsw span{margin-right:6px}
 .wsg{display:grid;gap:4px;max-width:520px;margin:0 auto 12px}.wsg button{aspect-ratio:1;font-size:clamp(18px,4.6vw,28px);font-weight:800;border-radius:10px;background:#fff;padding:0}
 .wsg .sel,.wsg .hint{background:#ffd43b}.wsg .ok{background:#c3f0d6}.wsg .no{background:#ffd6d6}
+/* hai anh em chơi cùng lúc */
+.tgs button{background:linear-gradient(105deg,#dbe8ff 50%,#ffdede 50%)}
+.tgtop{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;margin-bottom:10px}.tgtop .vhint{margin:0;font-size:20px}
+.duo2{display:grid;grid-template-columns:1fr 1fr;gap:10px;-webkit-user-select:none;user-select:none}
+.side{border-radius:22px;padding:8px;min-width:0}.side.y{background:#dbe8ff;border:4px solid #2f6fec}.side.o{background:#ffdede;border:4px solid #d92b2b}
+.side.done{box-shadow:0 0 0 5px #1fae6b}.sname{text-align:center;font-size:18px;font-weight:800;margin-bottom:8px}.side.y .sname{color:#1857c9}.side.o .sname{color:#c81e1e}.spts{white-space:nowrap}
+.scells{display:grid;grid-template-columns:1fr 1fr;gap:8px}.scells.one{grid-template-columns:1fr}
+.scells button{min-height:84px;padding:4px;border-radius:18px;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;line-height:1.15}
+.scells span{font-size:42px}.scells b{font-size:18px}.scells .sel{outline:5px solid #ff9f1c}.scells .ok{background:#c3f0d6}.scells .no{background:#ffb3b3}
+@media(min-width:700px){.scells button{min-height:120px}.scells span{font-size:64px}.scells b{font-size:28px}.sname{font-size:24px}}
+body.duoing .tabbar{display:none}
+.scells.one button{min-height:62px;flex-direction:row;gap:8px}.scells.one span{font-size:34px}
+@media(max-width:699px){.side{padding:6px}.scells{gap:6px}.scells b{font-size:16px}.tgtop .vhint{font-size:18px}}
+@media(min-width:700px){.scells.one button{min-height:84px}.scells.one span{font-size:48px}}
+@media(min-width:700px) and (max-height:820px){.scells button{min-height:92px}.scells.one button{min-height:70px}}
