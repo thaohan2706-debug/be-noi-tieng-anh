@@ -33,7 +33,7 @@ if(ON){
     if(w&&h){const l=document.createElement('div');l.className='xlights';l.setAttribute('aria-hidden','true');l.innerHTML=Array.from({length:16},()=>'<i></i>').join('');w.insertBefore(l,h)}
     // greeting card on the kids' pick screen
     const card=()=>{const c=document.createElement('button');c.className='xcard kidonly';c.type='button';
-      c.innerHTML='<span class="xtree">🎄</span><span><b>Merry Christmas!</b><small>Học chủ đề Giáng sinh với ông già Noel 🎅</small></span><span class="xgift">🎁</span>';
+      c.innerHTML='<span class="xtree">🎄</span><span><b>Merry Christmas!</b><small>Talk about Christmas with Santa 🎅</small></span><span class="xgift">🎁</span>';
       c.onclick=go;return c};
     const go=()=>{const A=window.APP;if(!A||!A.startTopic)return;const n=document.getElementById('nav_en');
       if(n&&n.getAttribute('aria-pressed')!='true')n.click();A.startTopic('xmas')};

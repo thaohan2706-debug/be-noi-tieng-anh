@@ -12,6 +12,7 @@ Mini app luyện nói tiếng Anh cho bé 4 và 7 tuổi (hoặc hai anh em cùn
 - Toán vui cho bé 4 tuổi: đếm số bằng hình, cộng trừ trong phạm vi 5 và 10, toán đố vui có tên Bắp và Bơ.
 - Tập viết chữ cái và chữ số: chữ mẫu bằng chấm, mũi tên chỉ chiều, số thứ tự nét, xem mẫu, bé tô bằng ngón tay và được chấm tự động.
 - **Hai anh em nói chuyện**: 30 đoạn hội thoại ở nhà theo buổi trong ngày hoặc theo chủ đề cho anh và em cùng diễn, app có thể đóng một vai (`talks.js`, phần diễn ở `play.js`).
+- **English Games**: tìm từ, câu đố, câu hỏi bằng tiếng Anh (`games.js`, `play.js`).
 - **Góc luyện tập** ở trang Lộ trình: đọc truyện tranh tiếng Anh theo lớp (`stories.js`), đánh vần tiếng Anh theo vần, câu đố toán, ôn câu sai theo khoảng cách ngày, nhiệm vụ tháng (`play.js`).
 
 Chạy: mở `index.html` qua một web server tĩnh, hoặc dùng GitHub Pages.
