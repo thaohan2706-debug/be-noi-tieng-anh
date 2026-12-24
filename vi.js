@@ -141,7 +141,7 @@ async function info(){await ready();const v=voice();
 async function label(segs){const my=++gen;stop();for(const [t,lang] of segs){if(my!==gen)return;await google(lang=='vi'?low(t):t,my,lang,lang=='vi'?undefined:.9*speed()/.9)}}
 // how far the current line has been played, 0 to 1 (stories light up the word being read)
 const prog=()=>!au.paused&&au.duration>.2&&isFinite(au.duration)?au.currentTime/au.duration:0;
-window.VI={say,en,label,prog,stop:()=>{gen++;stop()},voice,info,ready,version:'v50'};
+window.VI={say,en,label,prog,stop:()=>{gen++;stop()},voice,info,ready,version:'v51'};
 function beepUrl(){const n=8000,h=new ArrayBuffer(44+n),d=new DataView(h);const w=(o,t)=>{for(let i=0;i<4;i++)d.setUint8(o+i,t.charCodeAt(i))};
   w(0,'RIFF');d.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);w(36,'data');d.setUint32(40,n,true);
   for(let i=0;i<n;i++)d.setUint8(44+i,128+Math.round(60*Math.sin(i*2*Math.PI*660/8000)));return URL.createObjectURL(new Blob([h],{type:'audio/wav'}))}

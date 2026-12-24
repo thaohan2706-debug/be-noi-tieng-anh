@@ -1,7 +1,8 @@
 {
 // App version: "Có gì mới" popup after an update, header version chip, and a banner when a newer version is on the server
-const VER=50;
+const VER=51;
 const CHANGES=[
+ [51,'Hai anh em nói chuyện',['16 đoạn hội thoại tiếng Anh ở nhà cho anh và em, từ lúc dậy đến lúc đi ngủ; em nói câu ngắn, anh nói câu dài hơn','Hai anh em cùng diễn, hoặc một bé diễn và app làm vai còn lại; bé nói được chấm từng từ','Mỗi đoạn có nghĩa tiếng Việt, động tác để diễn và câu để dùng thật trong ngày','Mở từ Lộ trình hoặc tab Tiếng Anh, buổi đang diễn ra được xếp lên đầu']],
  [50,'Sửa lỗi iPad không có tiếng',['Mở khoá âm thanh lại đúng cách cho iPad khi bấm vào màn hình','Nếu giọng Google không phát được, app chuyển nhanh sang giọng có sẵn trong máy, không im lặng nữa','Nếu vẫn chưa có tiếng, app hiện nút "🔊 Bấm vào đây để bật tiếng"; mục 🩺 Kiểm tra âm thanh trong ⚙ chỉ rõ cần làm gì']],
  [49,'Xem giờ khó hơn',['Toán Lớp 2, Xem giờ: có đủ các mức 5 phút (5, 10, 20, 35, 40...), mỗi bài đều có câu 50 hoặc 55 phút','Câu cuối bài tập cách nói "giờ kém": 8 giờ 50 phút là 9 giờ kém 10 phút, tiếng Anh là ten to nine','Mặt đồng hồ có vạch từng phút; khi bé chọn sai, app giải thích cách nhìn kim ngắn và kim dài']],
  [48,'Góc luyện tập mới',['📖 Đọc truyện: 11 truyện tranh tiếng Anh theo lớp, chữ sáng lên theo giọng đọc, bé đọc lại được chấm từng từ, có câu hỏi cuối truyện','🔤 Đánh vần tiếng Anh: 16 "nhà vần" (cat, hat, bat...)','🧠 Câu đố toán: Làm theo mẫu, Nối số, Hình vuông kỳ diệu, Điền ô số, Đi chợ','🔁 Ôn câu sai: câu bé làm sai được hỏi lại cuối bài, rồi sau 1 ngày và 3 ngày','🏔️ Nhiệm vụ tháng của từng bé có huy hiệu, và báo cáo tuần trong ⚙','Sửa lỗi: tiến độ Lộ trình và Nông trại nay đồng bộ giữa các máy; nhiệm vụ ngày đổi đúng lúc nửa đêm']],
