@@ -508,3 +508,17 @@ body.adult .xcard{display:none}
 #play .top{flex-wrap:nowrap}#play .top h2{font-size:22px;line-height:1.2}#play .top .btn{flex:none}.rstart{white-space:nowrap}
 .mwhy{margin:4px auto 12px;max-width:520px;padding:10px 14px;border-radius:16px;background:#fff4d6;color:#1d2440;font-size:18px;font-weight:700;text-align:center}
 .mopts.wide.mtime{gap:8px}.mopts.wide.mtime button{min-height:58px;min-width:230px;padding:4px 12px;border-radius:18px}
+/* v51: hai anh em nói chuyện */
+.hub .wide{grid-column:1/-1;background:#e3f6ff;box-shadow:0 4px 0 #a9d8ee}
+.vietbtn.talkbtn{background:linear-gradient(135deg,#e64980,#ff8fb1);box-shadow:0 5px 0 #b02a5b}.vietbtn.talkbtn span{color:#b02a5b}
+.tnow{font-style:normal;font-size:13px;background:#ff5d8f;color:#fff;border-radius:12px;padding:2px 10px;vertical-align:middle}
+.tgo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.tgo .btn{width:auto}.tgo .big{grid-column:1/-1}.tgo .fun{grid-column:1/-1}
+.tlog{display:flex;flex-direction:column;gap:8px}
+.tl{display:flex;align-items:flex-end;gap:8px;text-align:left;background:none;padding:0;max-width:88%;align-self:flex-start}.tl.y{flex-direction:row-reverse;align-self:flex-end}
+.tl i{font-style:normal;font-size:32px}.tl span{background:#dcebff;border-radius:18px;padding:8px 14px;line-height:1.35}.tl.y span{background:#ffe3ec}
+.tl b{display:block;font-size:19px}.tl small{display:block;font-size:14px;font-weight:600;color:var(--soft)}
+.act{font-size:15px;font-weight:700;color:#8a4b00!important;margin:4px 0}
+.tkey{background:#fff6cf;border-radius:20px;padding:12px 14px;margin-top:14px}.tkey button{display:block;width:100%;text-align:left;background:#fff;border-radius:14px;padding:10px 12px;margin-top:8px}.tkey small{font-weight:600;color:var(--soft)}
+.tcard.o{background:#dcebff}.tcard.y{background:#ffe3ec}.tname{font-weight:800;font-size:20px;margin:0}.tprev{text-align:center;color:var(--soft);font-weight:700;margin:0 0 8px}
+#play .tmodel{display:flex;flex-direction:row;justify-content:center;align-items:center;gap:8px;margin-top:12px}#play .tmodel input{width:22px;height:22px;flex:none;margin:0}
+@media(max-width:420px){.tgo{grid-template-columns:1fr}}

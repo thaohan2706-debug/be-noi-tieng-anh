@@ -1,5 +1,5 @@
 // Góc luyện tập: đọc truyện tiếng Anh (chữ sáng theo giọng đọc, bé đọc lại được chấm), đánh vần tiếng Anh theo vần,
-// câu đố toán, ôn lại câu sai theo khoảng cách ngày. Điểm nhiệm vụ tháng và báo cáo cho bố mẹ cũng lưu ở đây.
+// hội thoại hai anh em (talks.js), câu đố toán, ôn lại câu sai theo khoảng cách ngày. Điểm nhiệm vụ tháng và báo cáo cho bố mẹ cũng lưu ở đây.
 // Mỗi bé một bản ghi: kidsEnPlayY / kidsEnPlayO (tên khoá chỉ có chữ cái để đồng bộ được giữa các máy).
 {
 const A=window.APP,$=i=>document.getElementById(i);
@@ -14,7 +14,7 @@ const key=w=>'kidsEnPlay'+((w||WHO())=='o'?'O':'Y');
 const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return dstr(d)};
 function load(w){let s=null;try{s=JSON.parse(localStorage.getItem(key(w))||'null')}catch(e){}
- return Object.assign({mis:[],best:{},read:{},ph:{},act:{},mon:{m:'',n:0,got:[]},medal:[]},s||{})}
+ return Object.assign({mis:[],best:{},read:{},ph:{},act:{},mon:{m:'',n:0,got:[]},medal:[],talk:{}},s||{})}
 const save=(s,w)=>{try{localStorage.setItem(key(w),JSON.stringify(s))}catch(e){}};
 /* ---------- câu sai: ôn lại sau 0, 1 rồi 3 ngày; đúng cả ba lần thì xong ---------- */
 const GAP=[0,1,3],MAXMIS=30;
@@ -25,8 +25,8 @@ const due=s=>s.mis.filter(x=>x.d<=day());
 /* ---------- nhiệm vụ tháng ---------- */
 const MGOAL=30,MCH=[[10,5],[20,5],[30,10]];
 function month(s){const m=day().slice(0,7);if(s.mon.m!=m)s.mon={m,n:0,got:[]};return s.mon}
-function point(){const s=load(),m=month(s);m.n++;s.act[day()]=(s.act[day()]||0)+1;
- for(const k of Object.keys(s.act).sort().slice(0,-40))delete s.act[k];save(s)}
+function point(w){const s=load(w),m=month(s);m.n++;s.act[day()]=(s.act[day()]||0)+1;
+ for(const k of Object.keys(s.act).sort().slice(0,-40))delete s.act[k];save(s,w)}
 function monthHtml(){const s=load(),m=month(s),v=Math.min(MGOAL,m.n);
  return `<div class="mquest"><div class="mqh"><b>🏔️ Nhiệm vụ tháng ${+m.m.slice(5)} của ${esc(kid())}</b><span>${v}/${MGOAL} bài</span></div><div class="rbar"><i style="width:${v/MGOAL*100}%"></i></div>
  <div class="mqc">${MCH.map(([n,st])=>{const got=m.got.includes(n),ok=m.n>=n;return `<button data-mq="${n}" class="${got?'open':ok?'ready':''}" ${ok&&!got?'':'disabled'}>${got?'✅':n==MGOAL?'🎖️':'🎁'}<small>${n} bài</small></button>`}).join('')}</div>${s.medal.length?`<p class="note">Huy hiệu tháng: ${s.medal.map(x=>'🎖️ '+(+x.slice(5))+'/'+x.slice(0,4)).join(' · ')}</p>`:''}</div>`}
@@ -40,8 +40,8 @@ function stopSr(){if(sr){const r=sr;sr=null;try{r.abort()}catch(e){}}}
 function open_(title,onBack){run++;stopSr();for(const v of ['pick','talk','viet','math','farm','road'])$(v).hidden=true;$('play').hidden=false;$('pTitle').textContent=title;back=onBack||home;window.scrollTo({top:0});return run}
 function home(){CB=null;run++;stopSr();VI.stop();$('play').hidden=true;window.ROAD.show()}
 $('pBack').onclick=()=>{VI.stop();if(CB)home();else back()};
-// kết thúc một bài: gọi về lộ trình nếu mở từ lộ trình
-function finish(icon,text,ok,n,again){const my=++run;stopSr();const s2=ok>=n?2:1;for(let i=0;i<s2;i++)A.addStar();const cb=CB;CB=null;if(!cb)point();
+// kết thúc một bài: gọi về lộ trình nếu mở từ lộ trình; who: các bé được tính bài (mặc định là bé đang học)
+function finish(icon,text,ok,n,again,who){const my=++run;stopSr();const s2=ok>=n?2:1;for(let i=0;i<s2;i++)A.addStar();const cb=CB;CB=null;if(!cb)(who||[WHO()]).forEach(w=>point(w));
  P().innerHTML=`<div class="vdone"><span>${icon}</span><p>${text}</p><div class="vrow">${cb?'':`<button class="btn" id="pAgain">Chơi lại</button>`}<button class="btn blue big" id="pOk">${cb?'Về lộ trình':'Xong'}</button></div></div>`;
  const go=()=>{if(my!==run)return;run++;if(cb){$('play').hidden=true;cb(ok,n)}else back()};
  $('pOk').onclick=go;if(!cb)$('pAgain').onclick=again;return my}
@@ -50,11 +50,11 @@ function best(id,sec){const s=load(),k=id+'_'+GR(),b=s.best[k];if(!b||sec<b){s.b
 const mmss=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
 /* ---------- thẻ ở trang Lộ trình ---------- */
 function hubHtml(){const s=load(),n=due(s).length,R=list().filter(x=>s.read[x.id]).length;
- return `<div class="hub"><button data-h="story"><span>📖</span><b>Đọc truyện</b><small>${R}/${list().length} truyện</small></button>
+ return `<div class="hub"><button data-h="talk" class="wide"><span>👦🧒</span><b>Hai anh em nói chuyện</b><small>${TALKS.length} đoạn hội thoại ở nhà, từ sáng đến tối</small></button><button data-h="story"><span>📖</span><b>Đọc truyện</b><small>${R}/${list().length} truyện</small></button>
  <button data-h="phon"><span>🔤</span><b>Đánh vần tiếng Anh</b><small>${fams().filter(f=>s.ph[f[0]]).length}/${fams().length} nhà vần</small></button>
  <button data-h="puz"><span>🧠</span><b>Câu đố toán</b><small>${games().length} trò</small></button>
  <button data-h="rev" class="${n?'hot':''}"><span>🔁</span><b>Ôn câu sai</b><small>${n?n+' câu cần ôn':'Chưa có câu nào'}</small></button></div>`}
-const HUB={story:()=>shelf(),phon:()=>houses(),puz:()=>puzzles(),rev:()=>review()};
+const HUB={talk:()=>talks(),story:()=>shelf(),phon:()=>houses(),puz:()=>puzzles(),rev:()=>review()};
 /* ---------- đọc truyện ---------- */
 const LV=()=>little()?1:GR()=='l1'?2:3;
 const list=()=>{const l=LV();return [...STORIES.filter(s=>s.lv==l),...(l>1?STORIES.filter(s=>s.lv==l-1):[])]};
@@ -81,16 +81,10 @@ function story(S){open_('📖 '+S.t,shelf);let i=0,vi=true,starred={};
   P().querySelector('.stext').onclick=e=>{const b=e.target.closest('.sw');if(!b)return;stopSr();b.classList.add('hi');en(b.textContent.replace(/[.,!?;:]/g,''),.7).then(()=>b.classList.remove('hi'))};
   if(SR)$('sMic').onclick=()=>listen(my);read(my)}
  // bé đọc: từ nào nghe đúng thì xanh, từ chưa rõ thì vàng để bấm nghe lại
- function listen(my){if(sr){try{sr.stop()}catch(e){}return}VI.stop();const b=$('sMic'),r=new SR();sr=r;let heard=[],err='';r.lang='en-US';r.interimResults=false;r.continuous=false;r.maxAlternatives=5;
-  b.classList.add('on');b.textContent='🔴 Đang nghe...';$('sRes').textContent='';
-  r.onresult=e=>{for(const x of e.results)for(let j=0;j<x.length;j++)heard.push(...norm(x[j].transcript).split(' '))};
-  r.onerror=e=>{err=e.error};
-  r.onend=()=>{if(sr===r)sr=null;if(my!==run)return;b.classList.remove('on');b.textContent='🎤 '+kid()+' đọc';
-   if(!heard.length){if(err=='aborted')return;$('sRes').textContent=err=='not-allowed'?'Cần cho phép dùng micro trong Cài đặt của máy nhé.':'Chưa nghe rõ, mình đọc to hơn một chút nhé!';return}
+ function listen(my){hear($('sMic'),'🎤 '+kid()+' đọc',$('sRes'),my,heard=>{
    const W=[...P().querySelectorAll('.sw')];let ok=0;W.forEach(w=>{const t=norm(w.textContent),g=!t||heard.some(h=>h==t||A.near(t,h));w.classList.toggle('good',g);w.classList.toggle('miss',!g);if(g)ok++});
    const pc=Math.round(ok/W.length*100),pass=pc>=(little()?50:70);$('sRes').textContent=pass?`👏 Đọc đúng ${ok}/${W.length} từ!`:`Đọc đúng ${ok}/${W.length} từ. Bấm vào từ màu vàng để nghe lại nhé!`;
-   if(pass&&!starred[i]){starred[i]=1;A.addStar()}say(pass?pick(['Đọc hay quá!','Giỏi lắm!']):'Gần đúng rồi, mình đọc lại nhé!')};
-  try{r.start()}catch(e){sr=null;b.classList.remove('on');b.textContent='🎤 '+kid()+' đọc'}}
+   if(pass&&!starred[i]){starred[i]=1;A.addStar()}say(pass?pick(['Đọc hay quá!','Giỏi lắm!']):'Gần đúng rồi, mình đọc lại nhé!')})}
  function ask(k,ok){const my=++run;stopSr();if(k>=S.q.length){const s=load();s.read[S.id]=day();save(s);finish(ok==S.q.length?'🏆':'📖',`${esc(kid())} đọc xong truyện và trả lời đúng ${ok}/${S.q.length} câu!`,ok,S.q.length,()=>story(S));say('Đọc xong một truyện rồi! '+kid()+' giỏi quá!');return}
   const [t,m,o]=S.q[k],ops=mix(o.map((x,j)=>[j,x]));
   P().innerHTML=`<p class="vhint">Câu hỏi ${k+1}/${S.q.length}</p><p class="mstory">${esc(t)}</p><p class="svi">${esc(m)}</p><div class="vrow"><button class="btn fun" id="sHear">🔊 Nghe câu hỏi</button></div><div class="mopts wide">${ops.map(([j,x])=>`<button data-n="${j}"><span class="mbig">${x[0]}</span><small>${esc(x[1])}</small></button>`).join('')}</div>`;
@@ -100,6 +94,58 @@ function story(S){open_('📖 '+S.t,shelf);let i=0,vi=true,starred={};
    await en((good?'Yes! ':'The answer is: ')+o[0][1]+'.');await wait(400);if(my===run)ask(k+1,ok)}}
  page()}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+// nghe bé nói một câu: b là nút mic, out là dòng thông báo, done nhận các từ nghe được. Bấm lần nữa để dừng.
+const DIG='zero one two three four five six seven eight nine ten'.split(' ');
+function hear(b,label,out,my,done){if(sr){try{sr.stop()}catch(e){}return}VI.stop();const r=new SR();sr=r;let heard=[],err='';r.lang='en-US';r.interimResults=false;r.continuous=false;r.maxAlternatives=5;
+ const idle=()=>{b.classList.remove('on');b.textContent=label};b.classList.add('on');b.textContent='🔴 Đang nghe...';out.textContent='';
+ r.onresult=e=>{for(const x of e.results)for(let j=0;j<x.length;j++)for(const w of norm(x[j].transcript).split(' ')){heard.push(w);if(/^(\d|10)$/.test(w))heard.push(DIG[w])}};
+ r.onerror=e=>{err=e.error};
+ r.onend=()=>{if(sr===r)sr=null;if(my!==run)return;idle();
+  if(!heard.length){if(err=='aborted')return;out.textContent=err=='not-allowed'?'Cần cho phép dùng micro trong Cài đặt của máy nhé.':'Chưa nghe rõ, mình nói to hơn một chút nhé!';return}
+  done(heard)};
+ try{r.start()}catch(e){sr=null;idle()}}
+/* ---------- hội thoại hai anh em ---------- */
+const FACE={o:'👦',y:'🧒'},named=t=>t.replace(/\{([oy])\}/g,(_,w)=>GRADE.name(w));
+const nowPart=()=>{const h=new Date().getHours();return TALK_PARTS.find(([,,,a,b])=>a<b?h>=a&&h<b:h>=a||h<b)[0]};
+// buổi đang diễn ra được đưa lên đầu
+function talks(){open_('👦🧒 Hai anh em nói chuyện');const s=[load('o'),load('y')],k=TALK_PARTS.findIndex(p=>p[0]==nowPart()),L=[...TALK_PARTS.slice(k),...TALK_PARTS.slice(0,k)];
+ P().innerHTML=`<p class="vhint">${esc(GRADE.name('o'))} và ${esc(GRADE.name('y'))} chọn một đoạn để diễn nhé!</p><div id="tkList">`+L.map(([g,e,n],i)=>`<h3 class="sub">${e} ${n}${i?'':' <em class="tnow">Bây giờ</em>'}</h3><div class="shelf">${TALKS.filter(t=>t.g==g).map(t=>`<button data-t="${t.id}" style="background:${t.c}"><span>${t.e}</span><b>${esc(t.t)}</b><small>${esc(t.vi)}</small>${s.some(x=>x.talk[t.id])?'<em>✓ Đã diễn</em>':''}</button>`).join('')}</div>`).join('')+'</div>';
+ $('tkList').onclick=e=>{const b=e.target.closest('button');if(b)talk(TALKS.find(t=>t.id==b.dataset.t))}}
+// đọc một câu: tên bé đọc bằng giọng Việt, phần còn lại bằng giọng Anh; trả về false nếu bị câu khác cắt ngang
+async function line(t,w){const r=GRADE.G[GRADE.get(w)].little?.75:.85;
+ for(const p of A.nameParts(t)||[{t}]){if(!/[\p{L}\d]/u.test(p.t))continue;if((p.vi?await say(p.t):await en(p.t,r))===false)return false}
+ return true}
+// trang mở đầu: cả kịch bản kèm nghĩa, bấm câu nào nghe câu đó
+function talk(T){open_(T.e+' '+T.t,talks);const no=esc(GRADE.name('o')),ny=esc(GRADE.name('y'));
+ P().innerHTML=`<p class="vhint">${esc(T.vi)}. ${esc(T.w)}.</p>
+ <div class="tgo"><button class="btn blue big" data-r="oy">👦🧒 Hai anh em cùng diễn</button><button class="btn" data-r="y">🧒 ${ny} diễn, app làm ${no}</button><button class="btn" data-r="o">👦 ${no} diễn, app làm ${ny}</button><button class="btn fun" data-r="">🔊 Nghe cả bài</button></div>
+ <div class="tlog">${T.l.map(([w,t,v,a],i)=>`<button class="tl ${w}" data-i="${i}"><i>${FACE[w]}</i><span><small>${w=='o'?no:ny}</small><b>${esc(named(t))}</b><small>${esc(named(v))}</small>${a?`<small class="act">🎬 ${esc(a)}</small>`:''}</span></button>`).join('')}</div>
+ <div class="tkey"><b>⭐ Câu dùng thật hôm nay</b>${T.k.map(([t,v],i)=>`<button data-k="${i}">🔊 <b>${esc(t)}</b> <small>${esc(v)}</small></button>`).join('')}</div>`;
+ P().querySelector('.tgo').onclick=e=>{const b=e.target.closest('button');if(b)act(T,b.dataset.r)};
+ P().querySelector('.tlog').onclick=e=>{const b=e.target.closest('button');if(b){const l=T.l[b.dataset.i];line(named(l[1]),l[0])}};
+ P().querySelector('.tkey').onclick=e=>{const b=e.target.closest('button');if(b)en(T.k[b.dataset.k][0])}}
+let model=true; // đọc mẫu trước mỗi câu của bé
+// diễn: role gồm các vai do bé nói ('oy', 'o', 'y'); vai còn lại app nói rồi tự sang câu. Chuỗi rỗng là nghe cả bài.
+function act(T,role){open_(T.e+' '+T.t,()=>talk(T));let i=0,ok=0;const N=T.l.filter(l=>role.includes(l[0])).length;
+ function end(){if(!role){talk(T);return}
+  for(const w of role){const s=load(w);s.talk[T.id]=day();save(s,w)}
+  const who=[...role].map(w=>GRADE.name(w)).join(' và ');
+  finish('🎭',`${esc(who)} diễn xong rồi!<br><small>Hôm nay nhớ dùng thật câu này nhé:<br><b>${esc(T.k[0][0])}</b> (${esc(T.k[0][1])})</small>`,ok,N,()=>act(T,role),[...role]);say(who+' diễn hay quá!')}
+ async function step(){if(i>=T.l.length){end();return}const my=++run;stopSr();const [w,t0,v,a]=T.l[i],t=named(t0),mine=role.includes(w),nm=GRADE.name(w),pv=T.l[i-1];let passed=false;
+  P().innerHTML=`<div class="sdots">${T.l.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div>${pv?`<p class="tprev">${FACE[pv[0]]} ${esc(named(pv[1]))}</p>`:''}
+  <div class="spage tcard ${w}"><div class="spic">${FACE[w]}</div><p class="tname">${esc(nm)}${mine?' nói nào!':''}</p><p class="stext">${t.split(/\s+/).map(x=>`<span class="sw">${esc(x)}</span>`).join(' ')}</p><p class="svi">${esc(named(v))}</p>${a?`<p class="act">🎬 ${esc(a)}</p>`:''}</div>
+  <p class="sres" id="sRes" aria-live="polite"></p>
+  ${mine?`<div class="vrow"><button class="btn fun" id="sHear">🔊 Nghe mẫu</button>${SR?`<button class="btn dmic" id="sMic">🎤 ${esc(nm)} nói</button>`:''}<button class="btn blue big" id="sNext">Tiếp ▶</button></div><label class="spd tmodel"><input type="checkbox" id="tModel" ${model?'checked':''}> Đọc mẫu trước mỗi câu</label>`:'<div class="vrow"><button class="btn" id="sNext">Tiếp ▶</button></div>'}`;
+  const go=()=>{if(my!==run)return;if(mine&&!SR)ok++;VI.stop();i++;step()};$('sNext').onclick=go;
+  if(!mine){if(await line(t,w)===false||my!==run)return;await wait(role?250:450);if(my===run){i++;step()}return}
+  $('sHear').onclick=()=>{stopSr();line(t,w)};$('tModel').onchange=e=>{model=e.target.checked};
+  if(SR)$('sMic').onclick=()=>{if(passed)return;hear($('sMic'),'🎤 '+nm+' nói',$('sRes'),my,async heard=>{const names=['o','y'].map(x=>GRADE.name(x).toLowerCase());let g=0,n=0;
+   // tên bé không tính điểm: máy nghe tiếng Anh không nhận ra tên Việt
+   P().querySelectorAll('.sw').forEach(x=>{const k=norm(x.textContent);if(!k||names.includes(x.textContent.replace(/[.,!?]/g,'').toLowerCase()))return;const y=heard.some(h=>h==k||A.near(k,h));n++;if(y)g++;x.classList.toggle('good',y);x.classList.toggle('miss',!y)});
+   if(g/n<(GRADE.G[GRADE.get(w)].little?.5:.7)){$('sRes').textContent='Gần đúng rồi! Nói lại, hoặc bấm Tiếp nhé.';return}
+   passed=true;ok++;A.addStar();$('sRes').textContent='👏 '+pick(PRA);await wait(900);if(my===run){i++;step()}})};
+  if(model)line(t,w)}
+ step()}
 /* ---------- đánh vần tiếng Anh ---------- */
 const fams=()=>PHON.filter(f=>GR()=='l2'||f[1]==1);
 function houses(){open_('🔤 Đánh vần tiếng Anh');const s=load();
@@ -205,10 +251,10 @@ function review(){open_('🔁 Ôn câu sai');const L=mix(due(load())).slice(0,8)
 /* ---------- báo cáo cho bố mẹ ---------- */
 function report(){const el=$('playRep');if(!el)return;const NM={m:'Toán',v:'Tiếng Việt',e:'Tiếng Anh'};
  el.innerHTML='<h4>📊 Tuần này của các bé</h4>'+['y','o'].map(w=>{const s=load(w);let n=0;for(let i=0;i<7;i++)n+=s.act[day(-i)]||0;const c={};s.mis.forEach(m=>c[m.s]=(c[m.s]||0)+1);
-  return `<p><b>${esc(GRADE.name(w))}</b>: ${n} bài trong 7 ngày · ${Object.keys(s.read).length} truyện đã đọc · ${Object.keys(s.ph).length} nhà vần</p>`+(s.mis.length?`<details><summary>Cần giúp thêm: ${Object.keys(c).map(k=>NM[k]+' '+c[k]+' câu').join(', ')}</summary><ul>${s.mis.slice(0,10).map(m=>`<li>${esc(m.l||m.r)}</li>`).join('')}</ul></details>`:'<p class="note">Chưa có câu nào cần ôn.</p>')}).join('')}
+  return `<p><b>${esc(GRADE.name(w))}</b>: ${n} bài trong 7 ngày · ${Object.keys(s.read).length} truyện đã đọc · ${Object.keys(s.talk).length} hội thoại · ${Object.keys(s.ph).length} nhà vần</p>`+(s.mis.length?`<details><summary>Cần giúp thêm: ${Object.keys(c).map(k=>NM[k]+' '+c[k]+' câu').join(', ')}</summary><ul>${s.mis.slice(0,10).map(m=>`<li>${esc(m.l||m.r)}</li>`).join('')}</ul></details>`:'<p class="note">Chưa có câu nào cần ôn.</p>')}).join('')}
 $('parentBox').addEventListener('toggle',e=>{if(e.target===$('parentBox'))report()});
 document.addEventListener('click',e=>{const h=e.target.closest('.hub button');if(h)HUB[h.dataset.h]();const m=e.target.closest('[data-mq]');if(m&&!m.disabled){openMonth(+m.dataset.mq);window.ROAD.paint()}});
-$('storyBtn').onclick=()=>shelf();
+$('storyBtn').onclick=()=>shelf();$('talkBtn').onclick=()=>talks();
 // mở một bài từ lộ trình; cb(số đúng, tổng) khi xong
 const START={story:()=>story(nextStory()),phon:()=>house(nextFam())};
 window.PLAY={start(id,cb){CB=null;(START[id]||(()=>puzzle(id)))();CB=cb},hide(){if($('play').hidden)return;CB=null;run++;stopSr();$('play').hidden=true},addMis,point,hubHtml,monthHtml};
