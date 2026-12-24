@@ -68,7 +68,7 @@ function water(i){const p=F.p[i],P=pool().filter(w=>w[0]!=p.e&&w[1]!=p.em),me=[p
    closeM();paint();en(p.e+'! Yes! '+(p.s>=3?'It is almost ready. Come back soon!':'Your plant is bigger now!'))}
   else{b.classList.add('no');b.disabled=true;await en('Not that one. Listen again. '+p.e+'.')}}}
 /* ---------- harvest: say the word ---------- */
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let sr=null;
+const SR=window.MIC.SR;let sr=null;
 const norm=t=>String(t).toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();
 function dist(a,b){const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]==b[j-1]?0:1)):j}return d[a.length][b.length]}
 function heardOk(alts,w){const t=norm(w),last=t.split(' ').pop();
@@ -84,7 +84,7 @@ function harvest(i){const p=F.p[i];let tries=0;
   sr.onresult=e=>{got=true;const r=e.results[0],alts=[];for(let k=0;k<r.length;k++)alts.push(r[k].transcript);
    if(heardOk(alts,p.e)){$('fMsg').textContent='You said: '+alts[0];reap(i)}
    else{tries++;$('fMsg').textContent='You said: '+alts[0]+'. Try again!';if(tries>=2)$('fGet').hidden=false;en(p.e)}};
-  sr.onerror=e=>{$('fMsg').textContent=e.error=='not-allowed'?'The mic is off. Say it out loud, then tap Pick it.':'I can\'t hear you. Tap the mic and talk louder!';if(e.error=='not-allowed'||++tries>=2)$('fGet').hidden=false};
+  sr.onerror=e=>{if(e.error=='aborted'||!$('fMsg'))return;$('fMsg').textContent=e.error=='not-allowed'?'The mic is off. Say it out loud, then tap Pick it.':'I can\'t hear you. Tap the mic and talk louder!';if(e.error=='not-allowed'||++tries>=2)$('fGet').hidden=false};
   sr.onend=()=>{const m=$('fMic');if(m)m.classList.remove('on')};
   try{sr.start()}catch(e){$('fGet').hidden=false}};
  en('It is ready! Say it out loud. '+p.e+'!')}
