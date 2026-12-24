@@ -2,15 +2,15 @@
 // Truyện: lv 1 = Chồi/Lá, 2 = Lớp 1, 3 = Lớp 2. p: [hình, câu tiếng Anh, nghĩa]; q: [câu hỏi, nghĩa, [đáp án đúng, sai, sai]] mỗi đáp án [hình, chữ].
 // Trang có lời của hai bé thêm ô thứ tư: giọng cho từng cụm theo dấu câu (y = King, o = Ethan, - = người kể), ký tự cuối dùng cho các cụm còn lại.
 // Không dùng dấu ngoặc kép trong câu tiếng Anh: phần tô chữ theo giọng đọc tách câu theo dấu câu.
-// Nhân vật chính là hai anh em: King (em, 4 tuổi, 🧒) và Ethan (anh, 7 tuổi, 👦). Dùng tên, không dùng he/she cho hai bé.
+// Nhân vật chính là hai anh em: King (em, 4 tuổi, 🧒) và Ethan (anh, 7 tuổi, 👦). Cả hai là bé trai (he). Đồ của King màu xanh dương, của Ethan màu đỏ.
 window.STORIES=[
-{id:'redhat',lv:1,t:'The Red Hat',vi:'Chiếc mũ đỏ',e:'🧒🎩',c:'#ffd6d6',p:[
- ['🧒🎩','King has a red hat.','King có một chiếc mũ đỏ.'],
- ['🌬️🎩','Oh no! The hat can fly!','Ôi không! Chiếc mũ bay mất rồi!'],
+{id:'redhat',lv:1,t:'The Blue Hat',vi:'Chiếc mũ xanh dương',e:'🧒🧢',c:'#d3e4ff',p:[
+ ['🧒🧢','King has a blue hat.','King có một chiếc mũ xanh dương.'],
+ ['🌬️🧢','Oh no! The hat can fly!','Ôi không! Chiếc mũ bay mất rồi!'],
  ['👦🏃','Run, Ethan, run!','Chạy đi Ethan, chạy đi!','y'],
- ['🐶🎩','The dog has the hat.','Bạn cún nhặt được chiếc mũ.'],
+ ['🐶🧢','The dog has the hat.','Bạn cún nhặt được chiếc mũ.'],
  ['🧒❤️🐶','Thank you, dog!','Cảm ơn bạn cún!','y']],
- q:[['What color is the hat?','Chiếc mũ màu gì?',[['🔴','red'],['🔵','blue'],['🟢','green']]],['Who finds the hat?','Ai nhặt được mũ?',[['🐶','the dog'],['🐱','the cat'],['🐔','the hen']]]]},
+ q:[['What color is the hat?','Chiếc mũ màu gì?',[['🔵','blue'],['🔴','red'],['🟢','green']]],['Who finds the hat?','Ai nhặt được mũ?',[['🐶','the dog'],['🐱','the cat'],['🐔','the hen']]]]},
 {id:'onebanana',lv:1,t:'One Banana',vi:'Một quả chuối',e:'🧒🍌',c:'#fff0a8',p:[
  ['🧒','King is hungry.','King đói bụng.'],
  ['🧒🍌','King sees one banana.','King thấy một quả chuối.'],
@@ -43,15 +43,15 @@ window.STORIES=[
 {id:'rainyday',lv:2,t:'A Rainy Day',vi:'Một ngày mưa',e:'🌧️☂️',c:'#cdeaff',p:[
  ['🌧️','It is raining today.','Hôm nay trời mưa.'],
  ['👦😞','Ethan cannot play soccer.','Ethan không chơi đá bóng được.'],
- ['🧒☂️','King has a yellow umbrella.','King có một chiếc ô màu vàng.'],
+ ['🧒☂️','King has a blue umbrella.','King có một chiếc ô màu xanh dương.'],
  ['👦🧒💦','They jump in the water. Splash, splash!','Hai anh em nhảy vào vũng nước. Tõm, tõm!'],
  ['🌈','Look! The rain stops. There is a rainbow.','Nhìn kìa! Mưa tạnh rồi. Có cầu vồng.'],
  ['👦🧒😄','I like rainy days, says Ethan.','Ethan nói: Mình thích ngày mưa.','o-']],
  q:[['What is the weather like?','Thời tiết thế nào?',[['🌧️','rainy'],['☀️','sunny'],['❄️','snowy']]],['What does King have?','King có gì?',[['☂️','an umbrella'],['🚲','a bike'],['🎂','a cake']]],['What do they see after the rain?','Sau cơn mưa hai anh em thấy gì?',[['🌈','a rainbow'],['🌙','the moon'],['✈️','a plane']]]]},
 {id:'sunflower',lv:2,t:'King and the Sunflower',vi:'King và bông hướng dương',e:'🌱🌻',c:'#e2f7c8',p:[
  ['🧒🌰','King has a tiny seed.','King có một hạt giống bé xíu.'],
- ['🧒🕳️','King puts it in the ground.','King gieo hạt xuống đất.'],
- ['🧒💧','Every day King gives it water.','Mỗi ngày King đều tưới nước.'],
+ ['🧒🕳️','He puts it in the ground.','King gieo hạt xuống đất.'],
+ ['🧒💧','Every day he gives it water.','Mỗi ngày King đều tưới nước.'],
  ['🌱','One day, Ethan sees a little green leaf.','Một ngày kia, Ethan thấy một chiếc lá xanh nhỏ.'],
  ['🌱☀️','The sun is warm. The plant grows and grows.','Nắng ấm áp. Cây lớn dần, lớn dần.'],
  ['🌻👦🧒','Wow! It is a big yellow sunflower!','Ồ! Đó là một bông hoa hướng dương vàng thật to!']],
@@ -67,18 +67,18 @@ window.STORIES=[
  q:[['Why does the rabbit laugh?','Vì sao thỏ cười?',[['🐌','Sam is slow'],['🐜','Sam is small'],['😴','Sam is sleepy']]],['Who needs help?','Ai cần giúp đỡ?',[['🐜','the ant'],['🐰','the rabbit'],['🐦','the bird']]],['What does Sam give the ant?','Sam đưa cho kiến cái gì?',[['🍃','a leaf'],['🍎','an apple'],['🏅','a medal']]]]},
 {id:'newschool',lv:3,t:'First Day at a New School',vi:'Ngày đầu ở trường mới',e:'🏫🎒',c:'#d9e8ff',p:[
  ['👦🎒','Today is Ethan\'s first day at a new school.','Hôm nay là ngày đầu tiên của Ethan ở trường mới.'],
- ['👦😟','Ethan feels nervous because everyone is new.','Ethan hồi hộp vì chưa quen ai cả.'],
+ ['👦😟','He feels nervous because everyone is new.','Ethan hồi hộp vì chưa quen ai cả.'],
  ['👩‍🏫','The teacher smiles and says, Welcome to our class!','Cô giáo mỉm cười và nói: Chào mừng con đến lớp!'],
- ['👦🥪','At lunch, Ethan sits alone with a lunch box.','Giờ ăn trưa, Ethan ngồi một mình với hộp cơm.'],
+ ['👦🥪','At lunch, he sits alone with his lunch box.','Giờ ăn trưa, Ethan ngồi một mình với hộp cơm.'],
  ['👧👋','A girl asks, Can I sit with you? My name is Mia.','Một bạn gái hỏi: Mình ngồi cùng được không? Mình tên là Mia.'],
  ['👦👧⚽','After lunch, they play ball with three more kids.','Ăn xong, hai bạn chơi bóng cùng ba bạn nữa.'],
  ['👦🏠🧒','At home Ethan says, King, I made new friends today!','Về nhà Ethan nói: King ơi, hôm nay anh có bạn mới!','-o']],
  q:[['How does Ethan feel in the morning?','Buổi sáng Ethan thấy thế nào?',[['😟','nervous'],['😡','angry'],['🤒','sick']]],['Who sits with Ethan?','Ai ngồi cùng Ethan?',[['👧','Mia'],['👩‍🏫','the teacher'],['👩','Mom']]],['What do they do after lunch?','Ăn trưa xong các bạn làm gì?',[['⚽','play ball'],['📖','read books'],['😴','take a nap']]]]},
 {id:'supermarket',lv:3,t:'Lost at the Store',vi:'Lạc ở siêu thị',e:'🛒🧒',c:'#ffe0ec',p:[
  ['👩👦🧒🛒','King goes to the store with Mom and Ethan.','King đi siêu thị cùng mẹ và Ethan.'],
- ['🧒🧸','King stops to look at a teddy bear.','King dừng lại ngắm một chú gấu bông.'],
- ['🧒❓','King turns around, but Mom and Ethan are not there.','King quay lại, nhưng không thấy mẹ và Ethan đâu.'],
- ['🧒🛑','King does not run. King stays calm and looks for a worker.','King không chạy lung tung. King bình tĩnh tìm cô nhân viên.'],
+ ['🧒🧸','He stops to look at a teddy bear.','King dừng lại ngắm một chú gấu bông.'],
+ ['🧒❓','He turns around, but Mom and Ethan are not there.','King quay lại, nhưng không thấy mẹ và Ethan đâu.'],
+ ['🧒🛑','King does not run. He stays calm and looks for a worker.','King không chạy lung tung. King bình tĩnh tìm cô nhân viên.'],
  ['🧒👩‍💼','Excuse me, I am lost. My mom has a blue shirt.','Cháu xin lỗi, cháu bị lạc. Mẹ cháu mặc áo màu xanh dương.','y'],
  ['📢','The worker calls Mom on the speaker.','Cô nhân viên gọi mẹ bằng loa.'],
  ['👩🤗🧒👦','Mom and Ethan come quickly. You did the right thing, King!','Mẹ và Ethan đến ngay. King đã làm đúng rồi!']],
