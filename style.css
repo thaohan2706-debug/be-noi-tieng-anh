@@ -515,10 +515,29 @@ body.adult .xcard{display:none}
 .tgo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.tgo .btn{width:auto}.tgo .big{grid-column:1/-1}.tgo .fun{grid-column:1/-1}
 .tlog{display:flex;flex-direction:column;gap:8px}
 .tl{display:flex;align-items:flex-end;gap:8px;text-align:left;background:none;padding:0;max-width:88%;align-self:flex-start}.tl.y{flex-direction:row-reverse;align-self:flex-end}
-.tl i{font-style:normal;font-size:32px}.tl span{background:#dcebff;border-radius:18px;padding:8px 14px;line-height:1.35}.tl.y span{background:#ffe3ec}
+.tl i{font-style:normal;font-size:32px}.tl span{background:#ffdcdc;border-radius:18px;padding:8px 14px;line-height:1.35}.tl.y span{background:#dcebff}
 .tl b{display:block;font-size:19px}.tl small{display:block;font-size:14px;font-weight:600;color:var(--soft)}
 .act{font-size:15px;font-weight:700;color:#8a4b00!important;margin:4px 0}
 .tkey{background:#fff6cf;border-radius:20px;padding:12px 14px;margin-top:14px}.tkey button{display:block;width:100%;text-align:left;background:#fff;border-radius:14px;padding:10px 12px;margin-top:8px}.tkey small{font-weight:600;color:var(--soft)}
-.tcard.o{background:#dcebff}.tcard.y{background:#ffe3ec}.tname{font-weight:800;font-size:20px;margin:0}.tprev{text-align:center;color:var(--soft);font-weight:700;margin:0 0 8px}
+.tcard.o{background:#ffdcdc}.tcard.y{background:#dcebff}.tname{font-weight:800;font-size:20px;margin:0}.tprev{text-align:center;color:var(--soft);font-weight:700;margin:0 0 8px}
 #play .tmodel{display:flex;flex-direction:row;justify-content:center;align-items:center;gap:8px;margin-top:12px}#play .tmodel input{width:22px;height:22px;flex:none;margin:0}
 @media(max-width:420px){.tgo{grid-template-columns:1fr}}
+/* v53: King xanh dương, Ethan đỏ */
+.c_y,.tl .c_y,.tprev.c_y{color:#1857c9}.c_o,.tl .c_o,.tprev.c_o{color:#c81e1e}
+#play .btn.b_y{background:#2f6fec;color:#fff}#play .btn.b_o{background:#d92b2b;color:#fff}#play .tgo .big{background:#1fae6b}
+#play .tcard.y~.vrow .dmic{background:#2f6fec}#play .tcard.o~.vrow .dmic{background:#d92b2b}#play .tcard~.vrow #sNext{background:#1fae6b;color:#fff}
+.msg.me.y{background:#dcebff}.msg.me.y b{color:#1857c9}.msg.me.o{background:#ffdcdc}.msg.me.o b{color:#c81e1e}
+#tY[aria-pressed=true]{background:#2f6fec}#tO[aria-pressed=true]{background:#d92b2b}
+.boy{display:inline-block;width:.95em;height:1.13em;vertical-align:-.18em;background:center/contain no-repeat}
+.boy.y{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='8 0 84 100'%3E%3Cpath d='M20 100c0-18 12-26 30-26s30 8 30 26z' fill='%232f6fec'/%3E%3Cpath d='M40 75q10 9 20 0' fill='none' stroke='%231857c9' stroke-width='4'/%3E%3Ccircle cx='17' cy='47' r='6' fill='%23f5c59b'/%3E%3Ccircle cx='83' cy='47' r='6' fill='%23f5c59b'/%3E%3Cellipse cx='50' cy='46' rx='33' ry='32' fill='%23ffd9b3'/%3E%3Cpath d='M17 42C12 16 32 7 50 7s38 9 33 35c-3-7-6-10-10-12-14 3-32 3-46 0-4 2-7 5-10 12z' fill='%234a2f1d'/%3E%3Cpath d='M50 8c-2-6 4-8 8-6' stroke='%234a2f1d' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='38' cy='47' r='4.5' fill='%232b2b3a'/%3E%3Ccircle cx='62' cy='47' r='4.5' fill='%232b2b3a'/%3E%3Ccircle cx='28' cy='57' r='5' fill='%23ffb3a1'/%3E%3Ccircle cx='72' cy='57' r='5' fill='%23ffb3a1'/%3E%3Cpath d='M40 59q10 10 20 0' fill='none' stroke='%23a8443a' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E")}
+.boy.o{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='8 0 84 100'%3E%3Cpath d='M20 100c0-18 12-26 30-26s30 8 30 26z' fill='%23e03131'/%3E%3Cpath d='M40 75q10 9 20 0' fill='none' stroke='%23a81d1d' stroke-width='4'/%3E%3Ccircle cx='17' cy='47' r='6' fill='%23f5c59b'/%3E%3Ccircle cx='83' cy='47' r='6' fill='%23f5c59b'/%3E%3Cellipse cx='50' cy='46' rx='33' ry='32' fill='%23ffd9b3'/%3E%3Cpath d='M18 40C14 14 34 6 52 8c22 0 34 12 30 32-4-8-10-13-16-14-12 5-32 4-40 2-4 3-7 7-8 12z' fill='%2323201f'/%3E%3Ccircle cx='38' cy='47' r='4.5' fill='%232b2b3a'/%3E%3Ccircle cx='62' cy='47' r='4.5' fill='%232b2b3a'/%3E%3Ccircle cx='28' cy='57' r='5' fill='%23ffb3a1'/%3E%3Ccircle cx='72' cy='57' r='5' fill='%23ffb3a1'/%3E%3Cpath d='M40 59q10 10 20 0' fill='none' stroke='%23a8443a' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E")}
+.vietbtn .boy{font-size:34px}
+#pick .kids #k4{background:#dcebff;color:#1857c9}#pick .kids #k7{background:#ffdcdc;color:#c81e1e}
+#pick .kids #k4[aria-pressed=true]{background:#2f6fec;color:#fff}#pick .kids #k7[aria-pressed=true]{background:#d92b2b;color:#fff}
+#pick .kids #kd[aria-pressed=true]{background:linear-gradient(100deg,#d92b2b 50%,#2f6fec 50%);color:#fff}
+.glearn [data-l=y]{background:#dcebff;color:#1857c9}.glearn [data-l=o]{background:#ffdcdc;color:#c81e1e}
+.glearn [data-l=y][aria-pressed=true]{background:#2f6fec;color:#fff}.glearn [data-l=o][aria-pressed=true]{background:#d92b2b;color:#fff}
+.grow [data-w=y][aria-pressed=true]{background:#2f6fec;border-color:#1857c9}.grow [data-w=o][aria-pressed=true]{background:#d92b2b;border-color:#a81d1d}
+body[data-kid=y] .mqh b,body[data-kid=y] .mqh span{color:#1857c9}body[data-kid=o] .mqh b,body[data-kid=o] .mqh span{color:#c81e1e}
+body[data-kid=y] #play .dmic,body[data-who=y] .drill .dmic{background:#2f6fec}body[data-kid=o] #play .dmic,body[data-who=o] .drill .dmic{background:#d92b2b}
+body[data-who=y] #mic:not(.on),body[data-kid=y] .mic.fmic:not(.on){background:#2f6fec;box-shadow:0 8px 0 #1857c9}body[data-who=o] #mic:not(.on),body[data-kid=o] .mic.fmic:not(.on){background:#d92b2b;box-shadow:0 8px 0 #a81d1d}

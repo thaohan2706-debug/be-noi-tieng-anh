@@ -7,6 +7,8 @@ const pick=a=>a[Math.floor(Math.random()*a.length)],rnd=(a,b)=>a+Math.floor(Math
 const mix=a=>{const r=[...a];for(let i=r.length-1;i>0;i--){const j=rnd(0,i);[r[i],r[j]]=[r[j],r[i]]}return r};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// 🧒 là King áo xanh, 👦 là Ethan áo đỏ: thay bằng hình vẽ trong style.css (.boy)
+const pics=h=>h.replace(/🧒/g,'<i class="boy y"></i>').replace(/👦/g,'<i class="boy o"></i>');
 const WHO=()=>GRADE.learner(),GR=()=>GRADE.cur(),kid=()=>GRADE.name(WHO()),little=()=>GR()=='choi'||GR()=='la';
 const say=t=>VI.say(t,{rate:.9}),en=(t,r,who)=>VI.en(t,r||(little()?.75:.85),true,who);
 /* ---------- lưu trữ ---------- */
@@ -37,7 +39,7 @@ function openMonth(n){const s=load(),m=month(s),c=MCH.find(x=>x[0]==n);if(!c||m.
 let CB=null,run=0,back=null,sr=null;
 const P=()=>$('pBody');
 function stopSr(){if(sr){const r=sr;sr=null;try{r.abort()}catch(e){}}}
-function open_(title,onBack){run++;stopSr();for(const v of ['pick','talk','viet','math','farm','road'])$(v).hidden=true;$('play').hidden=false;$('pTitle').textContent=title;back=onBack||home;window.scrollTo({top:0});return run}
+function open_(title,onBack){run++;stopSr();for(const v of ['pick','talk','viet','math','farm','road'])$(v).hidden=true;$('play').hidden=false;$('pTitle').innerHTML=pics(esc(title));back=onBack||home;window.scrollTo({top:0});return run}
 function home(){CB=null;run++;stopSr();VI.stop();$('play').hidden=true;window.ROAD.show()}
 $('pBack').onclick=()=>{VI.stop();if(CB)home();else back()};
 // kết thúc một bài: gọi về lộ trình nếu mở từ lộ trình; who: các bé được tính bài (mặc định là bé đang học)
@@ -50,7 +52,7 @@ function best(id,sec){const s=load(),k=id+'_'+GR(),b=s.best[k];if(!b||sec<b){s.b
 const mmss=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
 /* ---------- thẻ ở trang Lộ trình ---------- */
 function hubHtml(){const s=load(),n=due(s).length,R=list().filter(x=>s.read[x.id]).length;
- return `<div class="hub"><button data-h="talk" class="wide"><span>👦🧒</span><b>Hai anh em nói chuyện</b><small>${TALKS.length} đoạn hội thoại ở nhà, từ sáng đến tối</small></button><button data-h="story"><span>📖</span><b>Đọc truyện</b><small>${R}/${list().length} truyện</small></button>
+ return `<div class="hub"><button data-h="talk" class="wide"><span>${pics('👦🧒')}</span><b>Hai anh em nói chuyện</b><small>${TALKS.length} đoạn hội thoại ở nhà, từ sáng đến tối</small></button><button data-h="story"><span>📖</span><b>Đọc truyện</b><small>${R}/${list().length} truyện</small></button>
  <button data-h="phon"><span>🔤</span><b>Đánh vần tiếng Anh</b><small>${fams().filter(f=>s.ph[f[0]]).length}/${fams().length} nhà vần</small></button>
  <button data-h="puz"><span>🧠</span><b>Câu đố toán</b><small>${games().length} trò</small></button>
  <button data-h="rev" class="${n?'hot':''}"><span>🔁</span><b>Ôn câu sai</b><small>${n?n+' câu cần ôn':'Chưa có câu nào'}</small></button></div>`}
@@ -59,7 +61,7 @@ const HUB={talk:()=>talks(),story:()=>shelf(),phon:()=>houses(),puz:()=>puzzles(
 const LV=()=>little()?1:GR()=='l1'?2:3;
 const list=()=>{const l=LV();return [...STORIES.filter(s=>s.lv==l),...(l>1?STORIES.filter(s=>s.lv==l-1):[])]};
 function shelf(){open_('📖 Đọc truyện');const s=load();
- P().innerHTML=`<p class="vhint">${esc(kid())} chọn một truyện nhé!</p><div class="shelf">${list().map(x=>`<button data-s="${x.id}" style="background:${x.c}"><span>${x.e}</span><b>${x.t}</b><small>${x.vi}</small>${s.read[x.id]?'<em>✓ Đã đọc</em>':''}</button>`).join('')}</div>`;
+ P().innerHTML=`<p class="vhint">${esc(kid())} chọn một truyện nhé!</p><div class="shelf">${list().map(x=>`<button data-s="${x.id}" style="background:${x.c}"><span>${pics(x.e)}</span><b>${x.t}</b><small>${x.vi}</small>${s.read[x.id]?'<em>✓ Đã đọc</em>':''}</button>`).join('')}</div>`;
  P().querySelector('.shelf').onclick=e=>{const b=e.target.closest('button');if(b)story(STORIES.find(x=>x.id==b.dataset.s))}}
 const nextStory=()=>{const s=load(),L=list();return L.find(x=>!s.read[x.id])||pick(L)};
 const parts=t=>t.match(/[^.,!?;:]+[.,!?;:]*/g).map(x=>x.trim());
@@ -71,8 +73,10 @@ function story(S){open_('📖 '+S.t,shelf);let i=0,vi=true,starred={};
    const tm=setInterval(()=>{const p=VI.prog();let a=0,h=-1;if(p>0&&p<1)for(let j=0;j<n;j++){a+=len[j];if(p*tot<=a){h=j;break}}seg.forEach((w,j)=>w.classList.toggle('hi',j==h))},60);
    const ok=await en(part,0,sp);clearInterval(tm);seg.forEach(w=>w.classList.remove('hi'));if(ok===false||my!==run)return false}
   return true}
- function page(){const my=++run;stopSr();const [pic,t,m]=S.p[i];
-  P().innerHTML=`<div class="sdots">${S.p.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div><div class="spage" style="background:${S.c}"><div class="spic">${pic}</div><p class="stext">${t.split(/\s+/).map(w=>`<button class="sw">${esc(w)}</button>`).join(' ')}</p><p class="svi" ${vi?'':'hidden'}>${esc(m)}</p></div>
+ function page(){const my=++run;stopSr();const [pic,t,m,who]=S.p[i];
+  // lời của bé nào tô màu bé đó, tên hai bé luôn có màu
+  const sp=[];parts(t).forEach((x,j)=>x.split(/\s+/).forEach(()=>sp.push((who||'-')[Math.min(j,(who||'-').length-1)])));
+  P().innerHTML=`<div class="sdots">${S.p.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div><div class="spage" style="background:${S.c}"><div class="spic">${pics(pic)}</div><p class="stext">${t.split(/\s+/).map((w,j)=>`<button class="sw${nameC(w)||(sp[j]=='-'?'':' c_'+sp[j])}">${esc(w)}</button>`).join(' ')}</p><p class="svi" ${vi?'':'hidden'}>${esc(m)}</p></div>
   <p class="sres" id="sRes" aria-live="polite"></p>
   <div class="vrow"><button class="btn fun" id="sHear">🔊 Nghe</button>${SR?`<button class="btn dmic" id="sMic">🎤 ${esc(kid())} đọc</button>`:''}<button class="btn" id="sVi">${vi?'Ẩn nghĩa':'Hiện nghĩa'}</button></div>
   <div class="vrow"><button class="btn" id="sPrev" ${i?'':'disabled'}>◀ Trước</button><button class="btn blue big" id="sNext">${i<S.p.length-1?'Tiếp ▶':'Trả lời câu hỏi ▶'}</button></div>`;
@@ -87,10 +91,10 @@ function story(S){open_('📖 '+S.t,shelf);let i=0,vi=true,starred={};
    if(pass&&!starred[i]){starred[i]=1;A.addStar()}say(pass?pick(['Đọc hay quá!','Giỏi lắm!']):'Gần đúng rồi, mình đọc lại nhé!')})}
  function ask(k,ok){const my=++run;stopSr();if(k>=S.q.length){const s=load();s.read[S.id]=day();save(s);finish(ok==S.q.length?'🏆':'📖',`${esc(kid())} đọc xong truyện và trả lời đúng ${ok}/${S.q.length} câu!`,ok,S.q.length,()=>story(S));say('Đọc xong một truyện rồi! '+kid()+' giỏi quá!');return}
   const [t,m,o]=S.q[k],ops=mix(o.map((x,j)=>[j,x]));
-  P().innerHTML=`<p class="vhint">Câu hỏi ${k+1}/${S.q.length}</p><p class="mstory">${esc(t)}</p><p class="svi">${esc(m)}</p><div class="vrow"><button class="btn fun" id="sHear">🔊 Nghe câu hỏi</button></div><div class="mopts wide">${ops.map(([j,x])=>`<button data-n="${j}"><span class="mbig">${x[0]}</span><small>${esc(x[1])}</small></button>`).join('')}</div>`;
+  P().innerHTML=`<p class="vhint">Câu hỏi ${k+1}/${S.q.length}</p><p class="mstory">${esc(t)}</p><p class="svi">${esc(m)}</p><div class="vrow"><button class="btn fun" id="sHear">🔊 Nghe câu hỏi</button></div><div class="mopts wide">${ops.map(([j,x])=>`<button data-n="${j}"><span class="mbig">${pics(x[0])}</span><small>${esc(x[1])}</small></button>`).join('')}</div>`;
   const q=()=>en(t);$('sHear').onclick=q;q();let lock=false;
   P().querySelector('.mopts').onclick=async e=>{const b=e.target.closest('button');if(!b||lock)return;lock=true;const good=b.dataset.n=='0';b.classList.add(good?'ok':'no');P().querySelector('[data-n="0"]').classList.add('ok');
-   if(good){A.addStar();ok++}else addMis({s:'e',html:`<p class="note">${esc(S.t)}</p><p class="mstory">${esc(t)}</p><p class="svi">${esc(m)}</p>`,en:t,opts:o.map((x,j)=>[String(j),`<span class="mbig">${x[0]}</span><small>${esc(x[1])}</small>`]),ans:'0',r:o[0][1],l:t+' → '+o[0][1]});
+   if(good){A.addStar();ok++}else addMis({s:'e',html:`<p class="note">${esc(S.t)}</p><p class="mstory">${esc(t)}</p><p class="svi">${esc(m)}</p>`,en:t,opts:o.map((x,j)=>[String(j),`<span class="mbig">${pics(x[0])}</span><small>${esc(x[1])}</small>`]),ans:'0',r:o[0][1],l:t+' → '+o[0][1]});
    await en((good?'Yes! ':'The answer is: ')+o[0][1]+'.');await wait(400);if(my===run)ask(k+1,ok)}}
  page()}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -105,7 +109,9 @@ function hear(b,label,out,my,done){if(sr){try{sr.stop()}catch(e){}return}VI.stop
   done(heard)};
  try{r.start()}catch(e){sr=null;idle()}}
 /* ---------- hội thoại hai anh em ---------- */
-const FACE={o:'👦',y:'🧒'},named=t=>t.replace(/\{([oy])\}/g,(_,w)=>GRADE.enName(w)),role2=w=>GRADE.enName(w)+' ('+GRADE.name(w)+')'; // tên vai: King (Bơ), Ethan (Bắp)
+// màu của hai bé: King xanh dương (c_y), Ethan đỏ (c_o)
+const nameC=w=>/^King\b/.test(w)?' c_y':/^Ethan\b/.test(w)?' c_o':'';
+const FACE={o:pics('👦'),y:pics('🧒')},named=t=>t.replace(/\{([oy])\}/g,(_,w)=>GRADE.enName(w)),role2=w=>GRADE.enName(w)+' ('+GRADE.name(w)+')'; // tên vai: King (Bơ), Ethan (Bắp)
 const nowPart=()=>{const h=new Date().getHours();return TALK_PARTS.find(([,,,a,b])=>a<b?h>=a&&h<b:h>=a||h<b)[0]};
 let byTopic=false;
 // xếp theo buổi (buổi đang diễn ra lên đầu) hoặc theo chủ đề
@@ -119,8 +125,8 @@ async function line(t,w){const r=GRADE.G[GRADE.get(w)].little?.75:.85;
 // trang mở đầu: cả kịch bản kèm nghĩa, bấm câu nào nghe câu đó
 function talk(T){open_(T.e+' '+named(T.t),talks);const no=esc(GRADE.name('o')),ny=esc(GRADE.name('y'));
  P().innerHTML=`<p class="vhint">${esc(T.vi)}. ${esc(T.w)}.</p>
- <div class="tgo"><button class="btn blue big" data-r="oy">👦🧒 Hai anh em cùng diễn</button><button class="btn" data-r="y">🧒 ${ny} diễn, app làm ${no}</button><button class="btn" data-r="o">👦 ${no} diễn, app làm ${ny}</button><button class="btn fun" data-r="">🔊 Nghe cả bài</button></div>
- <div class="tlog">${T.l.map(([w,t,v,a],i)=>`<button class="tl ${w}" data-i="${i}"><i>${FACE[w]}</i><span><small>${esc(role2(w))}</small><b>${esc(named(t))}</b><small>${esc(named(v))}</small>${a?`<small class="act">🎬 ${esc(a)}</small>`:''}</span></button>`).join('')}</div>
+ <div class="tgo"><button class="btn blue big" data-r="oy">${pics('👦🧒')} Hai anh em cùng diễn</button><button class="btn b_y" data-r="y">${FACE.y} ${ny} diễn, app làm ${no}</button><button class="btn b_o" data-r="o">${FACE.o} ${no} diễn, app làm ${ny}</button><button class="btn fun" data-r="">🔊 Nghe cả bài</button></div>
+ <div class="tlog">${T.l.map(([w,t,v,a],i)=>`<button class="tl ${w}" data-i="${i}"><i>${FACE[w]}</i><span><small class="c_${w}">${esc(role2(w))}</small><b>${esc(named(t))}</b><small>${esc(named(v))}</small>${a?`<small class="act">🎬 ${esc(a)}</small>`:''}</span></button>`).join('')}</div>
  <div class="tkey"><b>⭐ Câu dùng thật hôm nay</b>${T.k.map(([t,v],i)=>`<button data-k="${i}">🔊 <b>${esc(t)}</b> <small>${esc(v)}</small></button>`).join('')}</div>`;
  P().querySelector('.tgo').onclick=e=>{const b=e.target.closest('button');if(b)act(T,b.dataset.r)};
  P().querySelector('.tlog').onclick=e=>{const b=e.target.closest('button');if(b){const l=T.l[b.dataset.i];line(named(l[1]),l[0])}};
@@ -133,8 +139,8 @@ function act(T,role){open_(T.e+' '+named(T.t),()=>talk(T));let i=0,ok=0;const N=
   const who=[...role].map(w=>GRADE.name(w)).join(' và ');
   finish('🎭',`${esc(who)} diễn xong rồi!<br><small>Hôm nay nhớ dùng thật câu này nhé:<br><b>${esc(T.k[0][0])}</b> (${esc(T.k[0][1])})</small>`,ok,N,()=>act(T,role),[...role]);say(who+' diễn hay quá!')}
  async function step(){if(i>=T.l.length){end();return}const my=++run;stopSr();const [w,t0,v,a]=T.l[i],t=named(t0),mine=role.includes(w),nm=GRADE.name(w),ch=role2(w),pv=T.l[i-1];let passed=false;
-  P().innerHTML=`<div class="sdots">${T.l.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div>${pv?`<p class="tprev">${FACE[pv[0]]} ${esc(named(pv[1]))}</p>`:''}
-  <div class="spage tcard ${w}"><div class="spic">${FACE[w]}</div><p class="tname">${esc(ch)}${mine?' nói nào!':''}</p><p class="stext">${t.split(/\s+/).map(x=>`<span class="sw">${esc(x)}</span>`).join(' ')}</p><p class="svi">${esc(named(v))}</p>${a?`<p class="act">🎬 ${esc(a)}</p>`:''}</div>
+  P().innerHTML=`<div class="sdots">${T.l.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div>${pv?`<p class="tprev c_${pv[0]}">${FACE[pv[0]]} ${esc(named(pv[1]))}</p>`:''}
+  <div class="spage tcard ${w}"><div class="spic">${FACE[w]}</div><p class="tname c_${w}">${esc(ch)}${mine?' nói nào!':''}</p><p class="stext">${t.split(/\s+/).map(x=>`<span class="sw${nameC(x)}">${esc(x)}</span>`).join(' ')}</p><p class="svi">${esc(named(v))}</p>${a?`<p class="act">🎬 ${esc(a)}</p>`:''}</div>
   <p class="sres" id="sRes" aria-live="polite"></p>
   ${mine?`<div class="vrow"><button class="btn fun" id="sHear">🔊 Nghe mẫu</button>${SR?`<button class="btn dmic" id="sMic">🎤 ${esc(nm)} nói</button>`:''}<button class="btn blue big" id="sNext">Tiếp ▶</button></div><label class="spd tmodel"><input type="checkbox" id="tModel" ${model?'checked':''}> Đọc mẫu trước mỗi câu</label>`:'<div class="vrow"><button class="btn" id="sNext">Tiếp ▶</button></div>'}`;
   const go=()=>{if(my!==run)return;if(mine&&!SR)ok++;VI.stop();i++;step()};$('sNext').onclick=go;
@@ -251,7 +257,7 @@ function review(){open_('🔁 Ôn câu sai');const L=mix(due(load())).slice(0,8)
 /* ---------- báo cáo cho bố mẹ ---------- */
 function report(){const el=$('playRep');if(!el)return;const NM={m:'Toán',v:'Tiếng Việt',e:'Tiếng Anh'};
  el.innerHTML='<h4>📊 Tuần này của các bé</h4>'+['y','o'].map(w=>{const s=load(w);let n=0;for(let i=0;i<7;i++)n+=s.act[day(-i)]||0;const c={};s.mis.forEach(m=>c[m.s]=(c[m.s]||0)+1);
-  return `<p><b>${esc(GRADE.name(w))}</b>: ${n} bài trong 7 ngày · ${Object.keys(s.read).length} truyện đã đọc · ${Object.keys(s.talk).length} hội thoại · ${Object.keys(s.ph).length} nhà vần</p>`+(s.mis.length?`<details><summary>Cần giúp thêm: ${Object.keys(c).map(k=>NM[k]+' '+c[k]+' câu').join(', ')}</summary><ul>${s.mis.slice(0,10).map(m=>`<li>${esc(m.l||m.r)}</li>`).join('')}</ul></details>`:'<p class="note">Chưa có câu nào cần ôn.</p>')}).join('')}
+  return `<p><b class="c_${w}">${esc(GRADE.name(w))}</b>: ${n} bài trong 7 ngày · ${Object.keys(s.read).length} truyện đã đọc · ${Object.keys(s.talk).length} hội thoại · ${Object.keys(s.ph).length} nhà vần</p>`+(s.mis.length?`<details><summary>Cần giúp thêm: ${Object.keys(c).map(k=>NM[k]+' '+c[k]+' câu').join(', ')}</summary><ul>${s.mis.slice(0,10).map(m=>`<li>${esc(m.l||m.r)}</li>`).join('')}</ul></details>`:'<p class="note">Chưa có câu nào cần ôn.</p>')}).join('')}
 $('parentBox').addEventListener('toggle',e=>{if(e.target===$('parentBox'))report()});
 document.addEventListener('click',e=>{const h=e.target.closest('.hub button');if(h)HUB[h.dataset.h]();const m=e.target.closest('[data-mq]');if(m&&!m.disabled){openMonth(+m.dataset.mq);window.ROAD.paint()}});
 $('storyBtn').onclick=()=>shelf();$('talkBtn').onclick=()=>talks();

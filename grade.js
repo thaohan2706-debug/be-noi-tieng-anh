@@ -26,7 +26,7 @@ const mounts=[];
 function mount(el,opt={}){if(!el)return;mounts.push([el,opt]);paint()}
 function row(w,withName){const g=get(w);
  const ks=ALLOW[w];return `<div class="grow${withName?'':' one'} n${ks.length}">${withName?`<span class="gname">${name(w)}:</span>`:''}${ks.map(k=>`<button data-w="${w}" data-g="${k}" aria-pressed="${k==g}"><b>${G[k].vi}</b><small>${G[k].age}</small></button>`).join('')}</div>`}
-function paint(){for(const [el,opt] of mounts){
+function paint(){document.body.dataset.kid=learner;for(const [el,opt] of mounts){
  if(opt.kid){el.innerHTML=`<div class="glearn">${['y','o'].map(w=>`<button data-l="${w}" aria-pressed="${learner==w}">${name(w)}</button>`).join('')}</div>`+row(learner,false)}
  else{const ws=opt.rows?opt.rows():['y'];el.innerHTML=`<p class="glabel">Lớp đang học</p>`+ws.map(w=>row(w,ws.length>1)).join('')}}}
 document.addEventListener('click',e=>{const b=e.target.closest('.grades button');if(!b)return;

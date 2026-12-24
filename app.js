@@ -82,16 +82,18 @@ $('k4').onclick=()=>setKid(4);$('k7').onclick=()=>setKid(7);$('kd').onclick=()=>
 try{const k=localStorage.getItem('kidsEnKid');if(k)setTimeout(()=>setKid(k=='d'||k=='p'?k:+k),0);else gradeUI()}catch(e){}
 function curW(){return S.duo?S.who:(S.kid==7?'o':'y')}
 function gradeUI(){try{$('k4g').textContent=GRADE.G[GRADE.get('y')].vi;$('k7g').textContent=GRADE.G[GRADE.get('o')].vi;
-  document.body.classList.toggle('little',!S.duo&&!S.adult&&!!GRADE.G[GRADE.get(curW())].little);GRADE.paint()}catch(e){}}
+  document.body.classList.toggle('little',!S.duo&&!S.adult&&!!GRADE.G[GRADE.get(curW())].little);GRADE.paint();who4()}catch(e){}}
+// màu theo bé đang nói: King (y) xanh dương, Ethan (o) đỏ
+function who4(){document.body.dataset.who=S.adult?'':curW()}
 GRADE.mount(document.getElementById('gradeEn'),{rows:()=>S.duo?['o','y']:[curW()]});GRADE.on(()=>gradeUI());setTimeout(gradeUI,0);
 const nm=w=>(($(w=='o'?'nO':'nY').value||'').trim()||(w=='o'?'Bắp':'Bơ'));
 function setWho(w){S.who=w;if(S.duo)S.kid=w=='o'?7:4;$('tO').textContent=nm('o');$('tY').textContent=nm('y');
-  $('tO').setAttribute('aria-pressed',w=='o');$('tY').setAttribute('aria-pressed',w=='y')}
+  $('tO').setAttribute('aria-pressed',w=='o');$('tY').setAttribute('aria-pressed',w=='y');who4()}
 $('tO').onclick=()=>setWho('o');$('tY').onclick=()=>setWho('y');
 
 /* ---------- chat ui ---------- */
 function addMsg(who,text,vi,img){
-  const d=document.createElement('div');d.className='msg '+who+(who=='me'&&S.duo&&S.who=='o'?' o':'');
+  const d=document.createElement('div');d.className='msg '+who+(who=='me'&&!S.adult?' '+curW():'');
   if(who=='me'&&S.duo){const n=document.createElement('b');n.textContent=nm(S.who);d.append(n)}
   if(img){const i=document.createElement('img');i.src=img;i.alt=U('Ảnh bé cho bạn học xem','Ảnh bạn chụp');d.append(i)}
   if(text){const p=document.createElement('div');p.textContent=text;d.append(p)}
@@ -182,10 +184,10 @@ function prompt(extra){
   const t=ALLT.find(x=>x.id==S.topic);
   const convo=S.hist.slice(-6).map(h=>(h.r=='ai'?P().name+': ':(h.n||GRADE.enName(curW()))+': ')+h.t+(h.alts&&h.alts.length>1?`   [speech recognizer also heard: ${h.alts.slice(0,4).map(a=>'"'+a+'"').join(', ')}]`:'')).join('\n')||'(start of conversation)';
   const gr=w=>GRADE.G[GRADE.get(w)];
-  const who=S.duo?`You are talking with TWO Vietnamese siblings at the same time: ${GRADE.enName('o')} (older, ${gr('o').vi}) and ${GRADE.enName('y')} (younger, ${gr('y').vi}).
+  const who=S.duo?`You are talking with TWO Vietnamese siblings at the same time: ${GRADE.enName('o')} (older brother, a boy, ${gr('o').vi}) and ${GRADE.enName('y')} (younger brother, a boy, ${gr('y').vi}).
 Older one: ${gr('o').en}
 Younger one: ${gr('y').en}
-Always call them by these English names. Address ONE child by name each turn and take turns (usually switch after an answer). Sometimes ask the older one to help or show the younger one, or ask both to say a phrase together. Praise both, never compare them. Set "to" to "o" for ${GRADE.enName('o')}, "y" for ${GRADE.enName('y')}, and use that child's level for "say" and "suggest".`:`The child's English name is ${GRADE.enName(curW())}; call the child by this name now and then.
+Always call them by these English names. Address ONE child by name each turn and take turns (usually switch after an answer). Sometimes ask the older one to help or show the younger one, or ask both to say a phrase together. Praise both, never compare them. Set "to" to "o" for ${GRADE.enName('o')}, "y" for ${GRADE.enName('y')}, and use that child's level for "say" and "suggest".`:`The child is a boy. His English name is ${GRADE.enName(curW())}; call him by this name now and then.
 `+gr(curW()).en;
   if(S.adult)return `You are ${P().name}, a friendly, patient and lightly humorous English coach for Vietnamese adults.
 ${window.ADULT_RULES}
@@ -273,7 +275,7 @@ async function ask(extra,images){
     status(e&&e.code=='rate_limited'?PV()+' hơi mệt, đợi chút rồi thử lại nhé.':e&&e.code=='not_granted'?'Cần cho phép AI để '+PV()+' trò chuyện.':'Có lỗi nhỏ, bấm gửi lại nhé.');
   }
 }
-function readyToTalk(){status(S.duo?'Đến lượt '+nm(S.who)+'! Bấm nút hồng rồi nói nhé.':(dict||sr)?'Bấm nút hồng rồi nói nhé!':'Bấm câu gợi ý hoặc gõ câu trả lời.')}
+function readyToTalk(){status(S.duo?'Đến lượt '+nm(S.who)+'! Bấm nút micro rồi nói nhé.':(dict||sr)?'Bấm nút micro rồi nói nhé!':'Bấm câu gợi ý hoặc gõ câu trả lời.')}
 
 /* ---------- offline scripted mode ---------- */
 async function offTurn(first){
@@ -372,7 +374,7 @@ async function drillShow(){
   $('drillBox').hidden=false;$('drillBox').innerHTML=`<div class="dhead">Luyện nói ${drill.i+1}/${drill.list.length}</div><button class="dphrase">🔊 ${esc(ph)}</button><p class="note">Nghe rồi bấm nút hồng và nói lại thật to nhé.</p><div class="dres" id="dres"></div><div class="drow"><button class="btn" id="dSlow">Nói chậm</button><button class="btn" id="dSkip">Câu khác</button><button class="btn" id="dStop">Dừng luyện</button></div>`;
   $('drillBox').querySelector('.dphrase').onclick=()=>speak(ph);$('dSlow').onclick=()=>speak(ph,true);
   $('dSkip').onclick=()=>{drill.i++;drillShow()};$('dStop').onclick=()=>{drill.i=drill.list.length;drillShow()};
-  S.sug=[ph];S.last=ph;showSay([]);await speak(ph);status((dict||sr)?'Đến lượt '+(S.adult?'bạn':'bé')+'! Bấm nút hồng rồi nói theo.':'Gõ lại câu này rồi bấm Gửi nhé.');
+  S.sug=[ph];S.last=ph;showSay([]);await speak(ph);status((dict||sr)?'Đến lượt '+(S.adult?'bạn':'bé')+'! Bấm nút micro rồi nói theo.':'Gõ lại câu này rồi bấm Gửi nhé.');
 }
 async function drillAnswer(text,voice){
   const ph=drill.list[drill.i];const c=check(text,[ph]);const sc=Math.round(c.s*100);const r=$('dres');

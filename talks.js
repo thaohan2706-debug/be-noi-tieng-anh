@@ -1,7 +1,7 @@
 // Hội thoại cho hai anh em ở nhà, theo các lúc trong ngày (tự viết). Vai o = anh (câu dài hơn), y = em (câu ngắn).
 // {o} và {y} được thay bằng tên tiếng Anh của hai bé: Ethan và King. g: buổi trong ngày; s: chủ đề; w: dùng lúc nào.
 // l: [vai, câu tiếng Anh, nghĩa, việc làm kèm theo (nếu có)]; k: câu nên dùng thật trong ngày [câu, nghĩa].
-// Không dùng "chị/em gái/em trai" và không ghi giới tính của em trong lời thoại.
+// Cả hai là bé trai. Đồ của King màu xanh dương, đồ của Ethan màu đỏ.
 window.TALK_PARTS=[['sang','🌅','Buổi sáng',5,11],['chieu','☀️','Buổi trưa và chiều',11,17],['toi','🌆','Buổi tối',17,20],['ngu','🌙','Trước khi ngủ',20,5]];
 window.TALK_TOPICS=[['an','🍽️','Ăn uống'],['ve','🧼','Vệ sinh cá nhân'],['choi','🧸','Chơi đùa'],['hoc','✏️','Học tập'],['nha','🏠','Sinh hoạt trong gia đình'],['ngu','🌙','Trước khi đi ngủ']];
 window.TALKS=[
@@ -17,7 +17,7 @@ window.TALKS=[
  k:[['Wake up!','Dậy đi!'],["I'm sleepy.",'Em buồn ngủ.']]},
 {id:'teeth',s:'ve',g:'sang',e:'🪥',c:'#cfeefd',t:'Brush Your Teeth',vi:'Đánh răng',w:'Khi hai anh em đứng ở bồn rửa mặt',l:[
  ['y','Where is my toothbrush?','Bàn chải của em đâu rồi?','Nhìn quanh'],
- ['o','Here it is. The green one is yours.','Đây này. Cái màu xanh lá là của em.','Đưa bàn chải'],
+ ['o','Here it is. The blue one is yours.','Đây này. Cái màu xanh dương là của em.','Đưa bàn chải'],
  ['y','Thank you!','Em cảm ơn!'],
  ['o',"You're welcome. Open your mouth wide.",'Không có gì. Há miệng to ra nào.'],
  ['y','Aaah! Look at my teeth!','Aaa! Nhìn răng em này!','Há miệng thật to'],
@@ -25,8 +25,8 @@ window.TALKS=[
  ['y','All done! My teeth are clean.','Xong rồi! Răng em sạch rồi.','Cười khoe răng'],
  ['o','Good job! Now wash your face.','Giỏi lắm! Giờ rửa mặt đi.']],
  k:[['Here it is.','Đây này.'],['All done!','Xong rồi!']]},
-{id:'dress',s:'nha',g:'sang',e:'👕',c:'#ffd6d6',t:'My Red Shirt',vi:'Mặc quần áo',w:'Khi thay quần áo buổi sáng',l:[
- ['y','I want my red shirt.','Em muốn mặc áo màu đỏ.'],
+{id:'dress',s:'nha',g:'sang',e:'👕',c:'#d3e4ff',t:'My Blue Shirt',vi:'Mặc quần áo',w:'Khi thay quần áo buổi sáng',l:[
+ ['y','I want my blue shirt.','Em muốn mặc áo màu xanh dương.'],
  ['o','Is it this one?','Có phải cái này không?','Giơ một chiếc áo lên'],
  ['y',"Yes! That's my shirt.",'Đúng rồi! Áo của em đấy.'],
  ['o','Put your arms up, please.','Em giơ hai tay lên nào.','Giơ hai tay làm mẫu'],
@@ -283,7 +283,7 @@ window.TALKS=[
  ['o',"No, that one is Dad's. It's huge!",'Không, chiếc đó của bố. To đùng!'],
  ['y',"It's a hat! Look at me!",'Nó là cái mũ! Nhìn em này!','Đội tất lên đầu'],
  ['o','Ha ha! Take it off, silly!','Ha ha! Bỏ ra đi, nhóc ngốc!'],
- ['y','I found it! Two green socks!','Em tìm thấy rồi! Hai chiếc tất xanh lá!']],
+ ['y','I found it! Two blue socks!','Em tìm thấy rồi! Hai chiếc tất xanh dương!']],
  k:[["Let's help Mom.",'Mình giúp mẹ nhé.'],['I found it!','Em tìm thấy rồi!']]},
 {id:'pajamas',s:'ngu',g:'ngu',e:'👚',c:'#d5dcff',t:'Pajama Time',vi:'Mặc đồ ngủ',w:'Khi thay đồ ngủ',l:[
  ['o','Put on your pajamas, {y}.','Em mặc đồ ngủ vào đi {y}.'],
