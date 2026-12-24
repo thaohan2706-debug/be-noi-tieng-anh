@@ -1,10 +1,11 @@
 // Hội thoại cho hai anh em ở nhà, theo các lúc trong ngày (tự viết). Vai o = anh (câu dài hơn), y = em (câu ngắn).
-// {o} và {y} được thay bằng tên tiếng Anh của hai bé: Ethan và King. g: buổi trong ngày; w: dùng lúc nào.
+// {o} và {y} được thay bằng tên tiếng Anh của hai bé: Ethan và King. g: buổi trong ngày; s: chủ đề; w: dùng lúc nào.
 // l: [vai, câu tiếng Anh, nghĩa, việc làm kèm theo (nếu có)]; k: câu nên dùng thật trong ngày [câu, nghĩa].
 // Không dùng "chị/em gái/em trai" và không ghi giới tính của em trong lời thoại.
 window.TALK_PARTS=[['sang','🌅','Buổi sáng',5,11],['chieu','☀️','Buổi trưa và chiều',11,17],['toi','🌆','Buổi tối',17,20],['ngu','🌙','Trước khi ngủ',20,5]];
+window.TALK_TOPICS=[['an','🍽️','Ăn uống'],['ve','🧼','Vệ sinh cá nhân'],['choi','🧸','Chơi đùa'],['hoc','✏️','Học tập'],['nha','🏠','Sinh hoạt trong gia đình'],['ngu','🌙','Trước khi đi ngủ']];
 window.TALKS=[
-{id:'wake',g:'sang',e:'⏰',c:'#fff0a8',t:'Wake Up!',vi:'Dậy thôi!',w:'Khi anh gọi em dậy',l:[
+{id:'wake',s:'nha',g:'sang',e:'⏰',c:'#fff0a8',t:'Wake Up!',vi:'Dậy thôi!',w:'Khi anh gọi em dậy',l:[
  ['o','Good morning, {y}! Wake up!','Chào buổi sáng, {y}! Dậy đi!','Lay nhẹ vai em'],
  ['y',"No, I'm sleepy.",'Không, em buồn ngủ.','Dụi mắt'],
  ['o','Look! The sun is up.','Nhìn kìa! Mặt trời lên rồi.','Chỉ ra cửa sổ'],
@@ -14,7 +15,7 @@ window.TALKS=[
  ['o',"Great! Let's make the bed.",'Tuyệt! Mình dọn giường nhé.'],
  ['y','OK! I can help.','Vâng! Em giúp được.','Kéo chăn cùng anh']],
  k:[['Wake up!','Dậy đi!'],["I'm sleepy.",'Em buồn ngủ.']]},
-{id:'teeth',g:'sang',e:'🪥',c:'#cfeefd',t:'Brush Your Teeth',vi:'Đánh răng',w:'Khi hai anh em đứng ở bồn rửa mặt',l:[
+{id:'teeth',s:'ve',g:'sang',e:'🪥',c:'#cfeefd',t:'Brush Your Teeth',vi:'Đánh răng',w:'Khi hai anh em đứng ở bồn rửa mặt',l:[
  ['y','Where is my toothbrush?','Bàn chải của em đâu rồi?','Nhìn quanh'],
  ['o','Here it is. The green one is yours.','Đây này. Cái màu xanh lá là của em.','Đưa bàn chải'],
  ['y','Thank you!','Em cảm ơn!'],
@@ -24,7 +25,7 @@ window.TALKS=[
  ['y','All done! My teeth are clean.','Xong rồi! Răng em sạch rồi.','Cười khoe răng'],
  ['o','Good job! Now wash your face.','Giỏi lắm! Giờ rửa mặt đi.']],
  k:[['Here it is.','Đây này.'],['All done!','Xong rồi!']]},
-{id:'dress',g:'sang',e:'👕',c:'#ffd6d6',t:'My Red Shirt',vi:'Mặc quần áo',w:'Khi thay quần áo buổi sáng',l:[
+{id:'dress',s:'nha',g:'sang',e:'👕',c:'#ffd6d6',t:'My Red Shirt',vi:'Mặc quần áo',w:'Khi thay quần áo buổi sáng',l:[
  ['y','I want my red shirt.','Em muốn mặc áo màu đỏ.'],
  ['o','Is it this one?','Có phải cái này không?','Giơ một chiếc áo lên'],
  ['y',"Yes! That's my shirt.",'Đúng rồi! Áo của em đấy.'],
@@ -34,7 +35,7 @@ window.TALKS=[
  ['y','Where are my socks?','Tất của em đâu?'],
  ['o','One is here, and one is under the bed!','Một chiếc ở đây, còn một chiếc ở dưới gầm giường!','Chỉ xuống gầm giường']],
  k:[['Is it this one?','Có phải cái này không?'],['Where are my socks?','Tất của em đâu?']]},
-{id:'breakfast',g:'sang',e:'🍳',c:'#ffe3bd',t:'Breakfast Time',vi:'Ăn sáng',w:'Khi ngồi vào bàn ăn sáng',l:[
+{id:'breakfast',s:'an',g:'sang',e:'🍳',c:'#ffe3bd',t:'Breakfast Time',vi:'Ăn sáng',w:'Khi ngồi vào bàn ăn sáng',l:[
  ['o',"I'm hungry. What's for breakfast?",'Anh đói rồi. Sáng nay ăn gì thế?','Xoa bụng'],
  ['y','Eggs and bread! Yummy!','Trứng và bánh mì! Ngon quá!'],
  ['o','Do you want some milk?','Em có muốn uống sữa không?'],
@@ -44,7 +45,7 @@ window.TALKS=[
  ['o',"That's OK. Let's wipe it up.",'Không sao đâu. Mình lau đi nhé.','Lấy khăn lau bàn'],
  ['y','Thank you, {o}!','Em cảm ơn anh {o}!']],
  k:[['Do you want some milk?','Em có muốn uống sữa không?'],['Yes, please.','Có ạ.'],["That's OK.",'Không sao đâu.']]},
-{id:'shoes',g:'sang',e:'👟',c:'#d3f2d0',t:"Shoes On, Let's Go!",vi:'Đi giày ra khỏi nhà',w:'Khi đứng ở cửa, chuẩn bị đi học',l:[
+{id:'shoes',s:'nha',g:'sang',e:'👟',c:'#d3f2d0',t:"Shoes On, Let's Go!",vi:'Đi giày ra khỏi nhà',w:'Khi đứng ở cửa, chuẩn bị đi học',l:[
  ['o',"Hurry up, {y}! It's time to go.",'Nhanh lên {y}! Đến giờ đi rồi.'],
  ['y','Wait for me!','Đợi em với!','Chạy lại'],
  ['o','Where are your shoes?','Giày của em đâu?'],
@@ -54,7 +55,7 @@ window.TALKS=[
  ['o',"Sure. Sit down, please. Don't forget your bag!",'Được chứ. Em ngồi xuống đi. Đừng quên cặp nhé!'],
  ['y',"I'm ready! Bye, Mom! Bye, Dad!",'Em xong rồi! Chào mẹ! Chào bố!','Vẫy tay']],
  k:[['Wait for me!','Đợi em với!'],['Can you help me?','Anh giúp em với?']]},
-{id:'home',g:'chieu',e:'🏠',c:'#ffe0ef',t:"You're Home!",vi:'Về đến nhà',w:'Khi hai anh em gặp lại nhau sau giờ học',l:[
+{id:'home',s:'nha',g:'chieu',e:'🏠',c:'#ffe0ef',t:"You're Home!",vi:'Về đến nhà',w:'Khi hai anh em gặp lại nhau sau giờ học',l:[
  ['y',"{o}, you're home!",'Anh {o} về rồi!','Chạy ra ôm anh'],
  ['o','Hi, {y}! I missed you.','Chào {y}! Anh nhớ em lắm.'],
  ['y','I missed you too!','Em cũng nhớ anh!'],
@@ -64,7 +65,7 @@ window.TALKS=[
  ['y','Brr! The water is cold!','Brr! Nước lạnh quá!','Rùng mình'],
  ['o','Use some soap. Rub, rub, rub!','Lấy xà phòng đi. Xoa, xoa, xoa!','Xoa hai tay vào nhau']],
  k:[['I missed you!','Anh nhớ em!'],['Did you have fun today?','Hôm nay em có vui không?']]},
-{id:'snack',g:'chieu',e:'🍌',c:'#fff3b0',t:'One Banana for Two',vi:'Chia nhau quả chuối',w:'Khi ăn bữa phụ buổi chiều',l:[
+{id:'snack',s:'an',g:'chieu',e:'🍌',c:'#fff3b0',t:'One Banana for Two',vi:'Chia nhau quả chuối',w:'Khi ăn bữa phụ buổi chiều',l:[
  ['y','Can I have a snack?','Em ăn nhẹ được không?'],
  ['o',"Let's look in the kitchen.",'Mình vào bếp xem nhé.','Đi vào bếp'],
  ['y','I see a banana!','Em thấy một quả chuối!','Chỉ tay'],
@@ -74,7 +75,7 @@ window.TALKS=[
  ['y',"Mmm! It's sweet!",'Ưm! Ngọt quá!'],
  ['o','Put the peel in the trash, please.','Em bỏ vỏ vào thùng rác nhé.']],
  k:[['Can I have a snack?','Em ăn nhẹ được không?'],["Let's share!",'Mình chia nhau đi!']]},
-{id:'hide',g:'chieu',e:'🙈',c:'#d9e8ff',t:'Hide and Seek',vi:'Chơi trốn tìm',w:'Khi rủ nhau chơi trong nhà',l:[
+{id:'hide',s:'choi',g:'chieu',e:'🙈',c:'#d9e8ff',t:'Hide and Seek',vi:'Chơi trốn tìm',w:'Khi rủ nhau chơi trong nhà',l:[
  ['y','Do you want to play with me?','Anh chơi với em không?'],
  ['o','Sure! What do you want to play?','Có chứ! Em muốn chơi gì?'],
  ['y','Hide and seek!','Trốn tìm!'],
@@ -84,7 +85,7 @@ window.TALKS=[
  ['y',"I'm not here!",'Em không có ở đây đâu!','Nói vọng ra từ chỗ trốn'],
  ['o',"Ha ha! I found you! You're behind the door!",'Ha ha! Tìm thấy em rồi! Em ở sau cánh cửa!']],
  k:[['Do you want to play with me?','Anh chơi với em không?'],['I found you!','Tìm thấy em rồi!']]},
-{id:'turns',g:'chieu',e:'🚗',c:'#ffd9c7',t:"That's My Car!",vi:'Tranh đồ chơi rồi làm hoà',w:'Khi hai anh em cùng muốn một món đồ chơi',l:[
+{id:'turns',s:'choi',g:'chieu',e:'🚗',c:'#ffd9c7',t:"That's My Car!",vi:'Tranh đồ chơi rồi làm hoà',w:'Khi hai anh em cùng muốn một món đồ chơi',l:[
  ['y',"Hey! That's my car!",'Này! Xe của em mà!'],
  ['o',"I'm playing with it now.",'Anh đang chơi mà.'],
  ['y','Give it back, please!','Anh trả lại cho em đi!','Xoè tay ra'],
@@ -94,7 +95,7 @@ window.TALKS=[
  ['y','Yes! You first, then me.','Được ạ! Anh trước rồi đến em.','Đưa xe cho anh'],
  ['o',"Thank you! You're very kind.",'Cảm ơn em! Em tốt bụng quá.','Đập tay với em']],
  k:[["I'm sorry.",'Anh xin lỗi.'],['Can we take turns?','Mình thay phiên nhau được không?']]},
-{id:'draw',g:'chieu',e:'🖍️',c:'#e6dcff',t:'Shh! Homework Time',vi:'Anh học bài, em vẽ tranh',w:'Khi anh ngồi học và em muốn ngồi cùng',l:[
+{id:'draw',s:'hoc',g:'chieu',e:'🖍️',c:'#e6dcff',t:'Shh! Homework Time',vi:'Anh học bài, em vẽ tranh',w:'Khi anh ngồi học và em muốn ngồi cùng',l:[
  ['y','What are you doing?','Anh đang làm gì đấy?'],
  ['o',"I'm doing my homework.",'Anh đang làm bài tập.','Giả vờ viết'],
  ['y','Can I sit with you?','Em ngồi với anh được không?'],
@@ -104,7 +105,7 @@ window.TALKS=[
  ['y',"It's you! You have big ears!",'Là anh đấy! Anh có đôi tai to!'],
  ['o','Ha ha! I love it. Thank you!','Ha ha! Anh thích lắm. Cảm ơn em!']],
  k:[['What are you doing?','Anh đang làm gì đấy?'],['Please be quiet.','Em giữ yên lặng nhé.']]},
-{id:'tidy',g:'toi',e:'🧹',c:'#d6f5e6',t:'Clean-Up Race',vi:'Thi dọn đồ chơi',w:'Khi dọn đồ chơi trước bữa tối',l:[
+{id:'tidy',s:'nha',g:'toi',e:'🧹',c:'#d6f5e6',t:'Clean-Up Race',vi:'Thi dọn đồ chơi',w:'Khi dọn đồ chơi trước bữa tối',l:[
  ['o',"Look at this mess! Let's clean up.",'Bừa bộn quá! Mình dọn thôi.'],
  ['y',"Oh no! I'm tired.",'Ôi không! Em mệt rồi.','Ngồi phịch xuống'],
  ['o',"Let's race! Ready, set, go!",'Mình thi nhé! Chuẩn bị, sẵn sàng, bắt đầu!'],
@@ -114,7 +115,7 @@ window.TALKS=[
  ['o','We did it! The room is clean.','Xong rồi! Phòng sạch rồi.'],
  ['y','High five!','Đập tay nào!','Đập tay với anh']],
  k:[["Let's clean up.",'Mình dọn thôi.'],['We did it!','Mình làm được rồi!']]},
-{id:'dinner',g:'toi',e:'🍚',c:'#ffe8c2',t:'Dinner Is Ready',vi:'Dọn bàn và ăn tối',w:'Khi phụ bố mẹ dọn bàn ăn',l:[
+{id:'dinner',s:'an',g:'toi',e:'🍚',c:'#ffe8c2',t:'Dinner Is Ready',vi:'Dọn bàn và ăn tối',w:'Khi phụ bố mẹ dọn bàn ăn',l:[
  ['o','Dinner is ready! Can you help me?','Có cơm tối rồi! Em giúp anh nhé?'],
  ['y','Yes! What can I do?','Vâng! Em làm gì ạ?'],
  ['o','Put the spoons on the table, please.','Em đặt thìa lên bàn nhé.','Đưa thìa cho em'],
@@ -124,7 +125,7 @@ window.TALKS=[
  ['o',"Try some soup. It's hot, so blow on it.",'Em ăn thử canh đi. Nóng đấy, thổi đã nhé.','Thổi phù phù'],
  ['y','Yummy! I want some more!','Ngon quá! Em muốn ăn thêm!']],
  k:[['What can I do?','Em làm gì ạ?'],['I want some more, please.','Cho em thêm ạ.']]},
-{id:'cartoon',g:'toi',e:'📺',c:'#d3e4ff',t:'Just One Cartoon',vi:'Xem một phim rồi tắt',w:'Khi xin xem hoạt hình và lúc tắt ti vi',l:[
+{id:'cartoon',s:'choi',g:'toi',e:'📺',c:'#d3e4ff',t:'Just One Cartoon',vi:'Xem một phim rồi tắt',w:'Khi xin xem hoạt hình và lúc tắt ti vi',l:[
  ['y','Can we watch a cartoon?','Mình xem hoạt hình được không?'],
  ['o','OK. Just one, then we turn it off.','Được. Một phim thôi rồi mình tắt nhé.','Giơ một ngón tay'],
  ['y','I want the dinosaur one!','Em muốn xem phim khủng long!','Làm khủng long'],
@@ -134,7 +135,7 @@ window.TALKS=[
  ['y','OK. Can I turn it off?','Vâng. Em tắt được không?'],
  ['o','Yes, push the red button. Thank you!','Được, em bấm nút đỏ nhé. Cảm ơn em!']],
  k:[['Can we watch a cartoon?','Mình xem hoạt hình được không?'],["That's enough for today.",'Hôm nay thế là đủ rồi.']]},
-{id:'bath',g:'toi',e:'🛁',c:'#c9f0f5',t:'Bubble Beard',vi:'Tắm với bong bóng',w:'Giờ tắm, luôn có bố hoặc mẹ ở cạnh',l:[
+{id:'bath',s:'ve',g:'toi',e:'🛁',c:'#c9f0f5',t:'Bubble Beard',vi:'Tắm với bong bóng',w:'Giờ tắm, luôn có bố hoặc mẹ ở cạnh',l:[
  ['o',"It's bath time, {y}!",'Đến giờ tắm rồi {y}!'],
  ['y','Can I bring my duck?','Em mang vịt theo được không?','Cầm con vịt'],
  ['o','Sure! Is the water too hot?','Được chứ! Nước có nóng quá không?'],
@@ -144,7 +145,7 @@ window.TALKS=[
  ['o','Ha ha! You look like Santa!','Ha ha! Trông em giống ông già Noel!'],
  ['y','Ho, ho, ho!','Hô, hô, hô!','Ôm bụng cười']],
  k:[['Is the water too hot?','Nước có nóng quá không?'],['Close your eyes.','Nhắm mắt lại.']]},
-{id:'book',g:'ngu',e:'📚',c:'#e2d9ff',t:'Read Me a Story',vi:'Đọc truyện cho em',w:'Khi lên giường, trước giờ ngủ',l:[
+{id:'book',s:'ngu',g:'ngu',e:'📚',c:'#e2d9ff',t:'Read Me a Story',vi:'Đọc truyện cho em',w:'Khi lên giường, trước giờ ngủ',l:[
  ['y','Can you read me a story?','Anh đọc truyện cho em nghe nhé?','Đưa sách cho anh'],
  ['o','Sure! Pick a book.','Được chứ! Em chọn một quyển đi.'],
  ['y','This one! The big bear!','Quyển này! Gấu to!'],
@@ -154,7 +155,7 @@ window.TALKS=[
  ['y','I love this story.','Em thích truyện này lắm.'],
  ['o','Me too. The end!','Anh cũng thế. Hết truyện!','Gấp sách lại']],
  k:[['Can you read me a story?','Anh đọc truyện cho em nghe nhé?'],['Me too.','Anh cũng thế.']]},
-{id:'night',g:'ngu',e:'🌙',c:'#cdd6ff',t:'Good Night',vi:'Chúc ngủ ngon',w:'Khi tắt đèn đi ngủ',l:[
+{id:'night',s:'ngu',g:'ngu',e:'🌙',c:'#cdd6ff',t:'Good Night',vi:'Chúc ngủ ngon',w:'Khi tắt đèn đi ngủ',l:[
  ['o',"It's time to sleep, {y}.",'Đến giờ ngủ rồi {y}.'],
  ['y',"I'm scared of the dark.",'Em sợ bóng tối.','Ôm gối'],
  ['o',"Don't worry. I'm right here.",'Đừng lo. Có anh ở đây rồi.','Nắm tay em'],
@@ -163,5 +164,145 @@ window.TALKS=[
  ['y','Good night, {o}. I love you!','Chúc anh {o} ngủ ngon. Em yêu anh!','Ôm anh'],
  ['o','I love you too. Sweet dreams!','Anh cũng yêu em. Mơ đẹp nhé!'],
  ['y','See you in the morning!','Hẹn gặp anh sáng mai!','Nhắm mắt lại']],
- k:[["Don't worry. I'm right here.",'Đừng lo. Có anh ở đây rồi.'],['Good night. I love you!','Chúc ngủ ngon. Em yêu anh!']]}
+ k:[["Don't worry. I'm right here.",'Đừng lo. Có anh ở đây rồi.'],['Good night. I love you!','Chúc ngủ ngon. Em yêu anh!']]},
+{id:'hands',s:'ve',g:'chieu',e:'🧼',c:'#cdf3ee',t:'Wash Your Hands',vi:'Rửa tay trước khi ăn',w:'Trước bữa ăn hoặc khi vừa chơi xong',l:[
+ ['o','Wait, {y}! Show me your hands.','Khoan đã {y}! Cho anh xem tay nào.'],
+ ['y','Uh-oh. They are dirty!','Ôi. Tay em bẩn rồi!','Xoè hai bàn tay'],
+ ['o',"Let's wash them. Turn on the water.",'Mình rửa tay đi. Em mở nước nhé.'],
+ ['y',"I can't reach it!",'Em không với tới!','Kiễng chân, với tay'],
+ ['o','Here, stand on this stool.','Đây, em đứng lên ghế này.','Giữ ghế cho em'],
+ ['y','Look! So many bubbles!','Nhìn này! Nhiều bong bóng quá!','Xoa xà phòng'],
+ ['o','Now rinse and dry your hands.','Giờ rửa sạch rồi lau khô tay nhé.','Đưa khăn'],
+ ['y','Smell my hands! They smell good!','Anh ngửi tay em này! Thơm quá!']],
+ k:[['Show me your hands.','Cho anh xem tay nào.'],["I can't reach it!",'Em không với tới!']]},
+{id:'potty',s:'ve',g:'sang',e:'🚽',c:'#dff0ff',t:'I Need to Go Potty',vi:'Đi vệ sinh',w:'Khi em cần đi vệ sinh',l:[
+ ['y','I need to go potty!','Em buồn đi vệ sinh!','Nhảy nhảy tại chỗ'],
+ ['o','Go, go, go! The bathroom is free.','Nhanh, nhanh lên! Nhà vệ sinh đang trống.'],
+ ['y','Wait for me here, OK?','Anh đợi em ở đây nhé?'],
+ ['o',"OK. I'm right outside.",'Được. Anh ở ngay ngoài cửa.'],
+ ['y',"There's no toilet paper!",'Hết giấy vệ sinh rồi!'],
+ ['o','Here you go. A new roll!','Có đây. Cuộn mới này!','Đưa cuộn giấy'],
+ ['y',"Thanks! I'm done!",'Cảm ơn anh! Em xong rồi!'],
+ ['o',"Don't forget to flush and wash your hands.",'Đừng quên giật nước và rửa tay nhé.']],
+ k:[['I need to go potty!','Em buồn đi vệ sinh!'],["Don't forget to flush.",'Đừng quên giật nước.']]},
+{id:'carrot',s:'an',g:'chieu',e:'🥕',c:'#ffe1c4',t:'Just One Bite',vi:'Thử ăn rau',w:'Khi em chưa muốn ăn rau',l:[
+ ['y',"I don't like carrots.",'Em không thích cà rốt.','Đẩy đĩa ra'],
+ ['o','Rabbits love carrots. Are you a rabbit?','Thỏ thích cà rốt lắm. Em có phải thỏ không?'],
+ ['y',"No! I'm a dinosaur!",'Không! Em là khủng long!','Gầm gừ'],
+ ['o','Then take one big dinosaur bite!','Vậy cắn một miếng thật to kiểu khủng long đi!'],
+ ['y','Crunch, crunch! Hey, it is sweet!','Rộp, rộp! Ơ, ngọt này!','Nhai thật giòn'],
+ ['o','See? Do you want another one?','Thấy chưa? Em muốn ăn thêm không?'],
+ ['y','Yes! Two more, please!','Có! Cho em thêm hai miếng!','Giơ hai ngón tay'],
+ ['o',"Wow! You're a strong dinosaur!",'Ồ! Em là khủng long khoẻ mạnh!']],
+ k:[["I don't like carrots.",'Em không thích cà rốt.'],['Do you want another one?','Em muốn ăn thêm không?']]},
+{id:'sandwich',s:'an',g:'chieu',e:'🥪',c:'#fff1c9',t:"Let's Make a Sandwich",vi:'Cùng làm bánh mì kẹp',w:'Khi hai anh em phụ bếp, có bố mẹ ở cạnh',l:[
+ ['o',"Let's make a sandwich. First, get the bread.",'Mình làm bánh mì kẹp nhé. Đầu tiên, lấy bánh mì.'],
+ ['y','Here is the bread!','Bánh mì đây!','Đưa bánh mì'],
+ ['o','Next, put some cheese on it.','Tiếp theo, đặt phô mai lên.'],
+ ['y','Can I put ham too?','Em cho cả giăm bông được không?'],
+ ['o','Sure. Now, one more slice on top.','Được. Giờ đặt thêm một lát bánh lên trên.'],
+ ['y','Press it down! Squish!','Ấn xuống nào! Bẹp!','Ấn nhẹ hai tay'],
+ ['o','It looks great. Who wants to try it?','Trông ngon quá. Ai muốn ăn thử nào?'],
+ ['y','Me! Me! Me!','Em! Em! Em!','Giơ tay thật cao']],
+ k:[["Let's make a sandwich.",'Mình làm bánh mì kẹp nhé.'],['Can I try it?','Em ăn thử được không?']]},
+{id:'tower',s:'choi',g:'chieu',e:'🧱',c:'#e3e0ff',t:'The Tall Tower',vi:'Xếp tháp thật cao',w:'Khi chơi xếp hình cùng nhau',l:[
+ ['o',"Let's build a tall tower!",'Mình xây một cái tháp thật cao nhé!'],
+ ['y','I have a blue block.','Em có một khối màu xanh dương.','Giơ khối gỗ'],
+ ['o','Put it on top. Slowly, slowly!','Em đặt lên trên đi. Từ từ, từ từ thôi!'],
+ ['y','It is so tall! Taller than me!','Cao quá! Cao hơn cả em!','Kiễng chân'],
+ ['o',"Careful! Don't touch it!",'Cẩn thận! Đừng chạm vào!'],
+ ['y','Achoo! Oh no! It fell down!','Hắt xì! Ôi không! Đổ mất rồi!','Giả vờ hắt xì'],
+ ['o',"Ha ha! It's OK. Let's build it again.",'Ha ha! Không sao. Mình xây lại nhé.'],
+ ['y','Yes! A bigger one!','Vâng! Một cái to hơn!']],
+ k:[["Let's build it again.",'Mình xây lại nhé.'],['It fell down!','Đổ mất rồi!']]},
+{id:'doctor',s:'choi',g:'chieu',e:'🩺',c:'#ffdfe6',t:'Doctor {y}',vi:'Chơi trò bác sĩ',w:'Khi chơi đóng vai bác sĩ và bệnh nhân',l:[
+ ['y',"I'm the doctor. You're sick!",'Em là bác sĩ. Anh bị ốm!','Đeo ống nghe'],
+ ['o','Oh, Doctor {y}, my tummy hurts.','Ôi bác sĩ {y} ơi, tôi đau bụng quá.','Ôm bụng'],
+ ['y','Lie down, please.','Mời anh nằm xuống.'],
+ ['o','Is it bad, Doctor?','Có nặng không bác sĩ?','Nằm xuống'],
+ ['y','You ate too much candy!','Anh ăn nhiều kẹo quá!','Nghe bụng anh'],
+ ['o','Oops! What should I do?','Ối! Tôi phải làm gì đây?'],
+ ['y','Drink water and hug me!','Uống nước và ôm em một cái!'],
+ ['o','I feel better now! Thank you, Doctor!','Tôi khoẻ rồi! Cảm ơn bác sĩ!','Ôm em']],
+ k:[['My tummy hurts.','Em đau bụng.'],['I feel better now.','Em thấy khoẻ hơn rồi.']]},
+{id:'readwith',s:'hoc',g:'toi',e:'🔤',c:'#d9f2ff',t:'Teach Me a Word',vi:'Anh dạy em đọc chữ',w:'Khi hai anh em cùng ngồi học',l:[
+ ['y','What does this say?','Chữ này đọc là gì ạ?','Chỉ vào sách'],
+ ['o',"Let's read it together. C, A, T.",'Mình cùng đọc nhé. C, A, T.','Chỉ từng chữ'],
+ ['y','C, A, T. Cat!','C, A, T. Cat!'],
+ ['o','Yes! You can read!','Đúng rồi! Em biết đọc rồi!'],
+ ['y','Meow! One more word!','Meo! Thêm một từ nữa!','Giả làm mèo'],
+ ['o','OK. This one is dog.','Được. Từ này là dog.'],
+ ['y','Dog! Woof, woof!','Dog! Gâu, gâu!'],
+ ['o',"You're a fast learner!",'Em học nhanh thật!','Xoa đầu em']],
+ k:[['What does this say?','Chữ này đọc là gì ạ?'],["Let's read it together.",'Mình cùng đọc nhé.']]},
+{id:'count',s:'hoc',g:'toi',e:'🧮',c:'#e5f7cf',t:'How Many Apples?',vi:'Đếm và cộng',w:'Khi học toán bằng đồ thật ở nhà',l:[
+ ['o','{y}, how many apples are there?','{y} ơi, có mấy quả táo?','Đặt ba quả táo lên bàn'],
+ ['y','One, two, three! Three apples!','Một, hai, ba! Ba quả táo!','Chỉ và đếm'],
+ ['o','Good. I put two more. How many now?','Giỏi. Anh đặt thêm hai quả. Giờ là mấy quả?'],
+ ['y','Four, five! Five apples!','Bốn, năm! Năm quả táo!'],
+ ['o',"That's right! Now it's your turn to ask me.",'Đúng rồi! Giờ đến lượt em hỏi anh.'],
+ ['y','I eat one. How many now?','Em ăn một quả. Giờ còn mấy quả?','Lấy một quả'],
+ ['o','Four! Hey, that was my apple!','Bốn quả! Ơ, đó là táo của anh mà!'],
+ ['y','Math is yummy!','Toán ngon quá!','Xoa bụng']],
+ k:[['How many are there?','Có mấy cái?'],["That's right!",'Đúng rồi!']]},
+{id:'bag',s:'hoc',g:'toi',e:'🎒',c:'#ffe9b8',t:'Pack My Bag',vi:'Soạn cặp đi học',w:'Buổi tối, khi chuẩn bị đồ cho ngày mai',l:[
+ ['o',"Let's pack our bags for tomorrow.",'Mình soạn cặp cho ngày mai nhé.'],
+ ['y','What do I need?','Em cần những gì ạ?'],
+ ['o','You need your crayons and your water bottle.','Em cần bút màu và bình nước.'],
+ ['y','Can I bring my teddy bear?','Em mang gấu bông theo được không?','Ôm gấu bông'],
+ ['o','He is too big for your bag!','Bạn ấy to quá, cặp em không vừa!'],
+ ['y','OK. Teddy, stay home!','Vâng. Gấu ơi, ở nhà nhé!','Vẫy tay với gấu'],
+ ['o','I have my pencils, my books, and my homework.','Anh có bút chì, sách và bài tập rồi.'],
+ ['y','Zip! We are ready!','Kéo khoá! Mình xong rồi!','Kéo khoá cặp']],
+ k:[['What do I need?','Em cần những gì ạ?'],["Let's pack our bags.",'Mình soạn cặp nhé.']]},
+{id:'grandma',s:'nha',g:'toi',e:'📱',c:'#ffdcef',t:'Call Grandma',vi:'Gọi video cho bà',w:'Khi hai anh em gọi điện cho ông bà',l:[
+ ['o',"Let's call Grandma!",'Mình gọi cho bà đi!','Cầm điện thoại'],
+ ['y','Me first! Hi, Grandma!','Em trước! Cháu chào bà!','Vẫy tay vào màn hình'],
+ ['o','Hi, Grandma! How are you today?','Cháu chào bà! Hôm nay bà khoẻ không ạ?'],
+ ['y','Grandma, look at my drawing!','Bà ơi, nhìn tranh của cháu này!','Giơ tranh lên'],
+ ['o','{y}, move back. She can only see your nose!','{y}, lùi lại đi. Bà chỉ thấy mỗi cái mũi của em thôi!'],
+ ['y','Oops! Can you see me now?','Ối! Bà thấy cháu chưa ạ?','Lùi lại'],
+ ['o','We miss you, Grandma. See you soon!','Chúng cháu nhớ bà. Hẹn sớm gặp bà ạ!'],
+ ['y','I love you! Bye-bye!','Cháu yêu bà! Tạm biệt bà!','Gửi nụ hôn gió']],
+ k:[['How are you today?','Hôm nay bà khoẻ không ạ?'],['We miss you.','Chúng cháu nhớ bà.']]},
+{id:'ouch',s:'nha',g:'chieu',e:'🩹',c:'#ffd8d8',t:'Ouch! I Fell Down',vi:'Em bị ngã',w:'Khi em bị ngã hoặc bị đau',l:[
+ ['y','Ouch! I fell down!','Ui da! Em bị ngã!','Ngồi xuống, ôm đầu gối'],
+ ['o','Oh no! Are you OK?','Ôi không! Em có sao không?','Chạy lại'],
+ ['y','My knee hurts.','Em đau đầu gối.'],
+ ['o',"Let me see. I'll go get Mom.",'Để anh xem. Anh đi gọi mẹ nhé.'],
+ ['y','Can I have a bandage?','Cho em miếng băng dán được không?'],
+ ['o','Yes. Do you want the dinosaur one?','Được. Em muốn miếng hình khủng long không?','Đưa băng dán'],
+ ['y',"Yes! It doesn't hurt now.",'Có! Giờ hết đau rồi.'],
+ ['o',"You're very brave!",'Em dũng cảm lắm!','Ôm em']],
+ k:[['Are you OK?','Em có sao không?'],['My knee hurts.','Em đau đầu gối.']]},
+{id:'laundry',s:'nha',g:'toi',e:'🧦',c:'#dbe7ff',t:'The Sock Game',vi:'Gấp quần áo cùng nhau',w:'Khi phụ bố mẹ gấp quần áo',l:[
+ ['o',"Let's help Mom fold the clothes.",'Mình giúp mẹ gấp quần áo nhé.'],
+ ['y','These socks are so small!','Đôi tất này bé xíu!','Giơ chiếc tất'],
+ ['o',"They're yours! Can you find the other one?",'Của em đấy! Em tìm chiếc còn lại được không?'],
+ ['y','Is it this one?','Có phải chiếc này không?'],
+ ['o',"No, that one is Dad's. It's huge!",'Không, chiếc đó của bố. To đùng!'],
+ ['y',"It's a hat! Look at me!",'Nó là cái mũ! Nhìn em này!','Đội tất lên đầu'],
+ ['o','Ha ha! Take it off, silly!','Ha ha! Bỏ ra đi, nhóc ngốc!'],
+ ['y','I found it! Two green socks!','Em tìm thấy rồi! Hai chiếc tất xanh lá!']],
+ k:[["Let's help Mom.",'Mình giúp mẹ nhé.'],['I found it!','Em tìm thấy rồi!']]},
+{id:'pajamas',s:'ngu',g:'ngu',e:'👚',c:'#d5dcff',t:'Pajama Time',vi:'Mặc đồ ngủ',w:'Khi thay đồ ngủ',l:[
+ ['o','Put on your pajamas, {y}.','Em mặc đồ ngủ vào đi {y}.'],
+ ['y','I want the star pajamas!','Em muốn bộ có hình ngôi sao!'],
+ ['o','Here they are. Which leg goes first?','Đây rồi. Chân nào vào trước nào?','Đưa đồ ngủ'],
+ ['y','This one! Now the other one!','Chân này! Giờ đến chân kia!','Xỏ từng chân'],
+ ['o','Your shirt is on backward!','Em mặc áo ngược rồi!'],
+ ['y','Oh! My stars are on my back!','Ồ! Sao của em ở sau lưng!','Quay lưng lại'],
+ ['o',"Let's turn it around. Perfect!",'Mình xoay lại nhé. Đẹp rồi!'],
+ ['y',"I'm a sleepy star!",'Em là ngôi sao buồn ngủ!','Ngáp']],
+ k:[['Put on your pajamas.','Em mặc đồ ngủ vào đi.'],['I want this one.','Em muốn cái này.']]},
+{id:'cantsleep',s:'ngu',g:'ngu',e:'🐑',c:'#d0d4f7',t:"I Can't Sleep",vi:'Em chưa ngủ được',w:'Khi đã nằm trên giường mà chưa ngủ',l:[
+ ['y',"{o}, I can't sleep.",'Anh {o} ơi, em không ngủ được.','Trở mình'],
+ ['o',"Close your eyes. Let's count sheep.",'Nhắm mắt lại. Mình đếm cừu nhé.'],
+ ['y','One sheep, two sheep!','Một con cừu, hai con cừu!'],
+ ['o','Shh. Slowly and quietly.','Suỵt. Đếm chậm và khẽ thôi.','Đặt ngón tay lên môi'],
+ ['y','I want some water.','Em muốn uống nước.'],
+ ['o','Just a little sip. Here you are.','Một ngụm nhỏ thôi. Của em đây.','Đưa cốc nước'],
+ ['y','Thank you. Can you hold my hand?','Cảm ơn anh. Anh nắm tay em nhé?','Đưa tay ra'],
+ ['o','Of course. Three sheep, four sheep...','Tất nhiên rồi. Ba con cừu, bốn con cừu...','Nói nhỏ dần']],
+ k:[["I can't sleep.",'Em không ngủ được.'],['I want some water, please.','Em muốn uống nước ạ.']]}
 ];

@@ -8,7 +8,7 @@ const mix=a=>{const r=[...a];for(let i=r.length-1;i>0;i--){const j=rnd(0,i);[r[i
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const WHO=()=>GRADE.learner(),GR=()=>GRADE.cur(),kid=()=>GRADE.name(WHO()),little=()=>GR()=='choi'||GR()=='la';
-const say=t=>VI.say(t,{rate:.9}),en=(t,r)=>VI.en(t,r||(little()?.75:.85),true);
+const say=t=>VI.say(t,{rate:.9}),en=(t,r,who)=>VI.en(t,r||(little()?.75:.85),true,who);
 /* ---------- lưu trữ ---------- */
 const key=w=>'kidsEnPlay'+((w||WHO())=='o'?'O':'Y');
 const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -66,10 +66,10 @@ const parts=t=>t.match(/[^.,!?;:]+[.,!?;:]*/g).map(x=>x.trim());
 const norm=t=>A.norm(t).replace(/'/g,'');
 function story(S){open_('📖 '+S.t,shelf);let i=0,vi=true,starred={};
  // đọc từng cụm và tô sáng từ đang đọc theo thời gian của âm thanh
- async function read(my){const ws=[...P().querySelectorAll('.sw')];let k=0;
-  for(const part of parts(S.p[i][1])){const n=part.split(/\s+/).length,seg=ws.slice(k,k+n);k+=n;const len=seg.map(w=>w.textContent.length+2),tot=len.reduce((a,b)=>a+b,0);
+ async function read(my){const ws=[...P().querySelectorAll('.sw')];let k=0,c=0;const who=S.p[i][3]||'-';
+  for(const part of parts(S.p[i][1])){const sp=who[Math.min(c++,who.length-1)];const n=part.split(/\s+/).length,seg=ws.slice(k,k+n);k+=n;const len=seg.map(w=>w.textContent.length+2),tot=len.reduce((a,b)=>a+b,0);
    const tm=setInterval(()=>{const p=VI.prog();let a=0,h=-1;if(p>0&&p<1)for(let j=0;j<n;j++){a+=len[j];if(p*tot<=a){h=j;break}}seg.forEach((w,j)=>w.classList.toggle('hi',j==h))},60);
-   const ok=await en(part);clearInterval(tm);seg.forEach(w=>w.classList.remove('hi'));if(ok===false||my!==run)return false}
+   const ok=await en(part,0,sp);clearInterval(tm);seg.forEach(w=>w.classList.remove('hi'));if(ok===false||my!==run)return false}
   return true}
  function page(){const my=++run;stopSr();const [pic,t,m]=S.p[i];
   P().innerHTML=`<div class="sdots">${S.p.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div><div class="spage" style="background:${S.c}"><div class="spic">${pic}</div><p class="stext">${t.split(/\s+/).map(w=>`<button class="sw">${esc(w)}</button>`).join(' ')}</p><p class="svi" ${vi?'':'hidden'}>${esc(m)}</p></div>
@@ -107,15 +107,17 @@ function hear(b,label,out,my,done){if(sr){try{sr.stop()}catch(e){}return}VI.stop
 /* ---------- hội thoại hai anh em ---------- */
 const FACE={o:'👦',y:'🧒'},named=t=>t.replace(/\{([oy])\}/g,(_,w)=>GRADE.enName(w)),role2=w=>GRADE.enName(w)+' ('+GRADE.name(w)+')'; // tên vai: King (Bơ), Ethan (Bắp)
 const nowPart=()=>{const h=new Date().getHours();return TALK_PARTS.find(([,,,a,b])=>a<b?h>=a&&h<b:h>=a||h<b)[0]};
-// buổi đang diễn ra được đưa lên đầu
-function talks(){open_('👦🧒 Hai anh em nói chuyện');const s=[load('o'),load('y')],k=TALK_PARTS.findIndex(p=>p[0]==nowPart()),L=[...TALK_PARTS.slice(k),...TALK_PARTS.slice(0,k)];
- P().innerHTML=`<p class="vhint">${esc(GRADE.name('o'))} và ${esc(GRADE.name('y'))} chọn một đoạn để diễn nhé!</p><div id="tkList">`+L.map(([g,e,n],i)=>`<h3 class="sub">${e} ${n}${i?'':' <em class="tnow">Bây giờ</em>'}</h3><div class="shelf">${TALKS.filter(t=>t.g==g).map(t=>`<button data-t="${t.id}" style="background:${t.c}"><span>${t.e}</span><b>${esc(t.t)}</b><small>${esc(t.vi)}</small>${s.some(x=>x.talk[t.id])?'<em>✓ Đã diễn</em>':''}</button>`).join('')}</div>`).join('')+'</div>';
+let byTopic=false;
+// xếp theo buổi (buổi đang diễn ra lên đầu) hoặc theo chủ đề
+function talks(){open_('👦🧒 Hai anh em nói chuyện');const s=[load('o'),load('y')],k=TALK_PARTS.findIndex(p=>p[0]==nowPart()),L=byTopic?TALK_TOPICS:[...TALK_PARTS.slice(k),...TALK_PARTS.slice(0,k)],f=byTopic?'s':'g';
+ P().innerHTML=`<p class="vhint">${esc(GRADE.name('o'))} và ${esc(GRADE.name('y'))} chọn một đoạn để diễn nhé!</p><div class="vtabs" id="tkBy"><button aria-pressed="${!byTopic}">🕒 Theo buổi</button><button aria-pressed="${byTopic}">🏷️ Theo chủ đề</button></div><div id="tkList">`+L.map(([g,e,n],i)=>`<h3 class="sub">${e} ${n}${i||byTopic?'':' <em class="tnow">Bây giờ</em>'}</h3><div class="shelf">${TALKS.filter(t=>t[f]==g).map(t=>`<button data-t="${t.id}" style="background:${t.c}"><span>${t.e}</span><b>${esc(named(t.t))}</b><small>${esc(t.vi)}</small>${s.some(x=>x.talk[t.id])?'<em>✓ Đã diễn</em>':''}</button>`).join('')}</div>`).join('')+'</div>';
+ $('tkBy').onclick=e=>{const b=e.target.closest('button');if(b){byTopic=b==$('tkBy').lastChild;talks()}};
  $('tkList').onclick=e=>{const b=e.target.closest('button');if(b)talk(TALKS.find(t=>t.id==b.dataset.t))}}
 // đọc một câu; trả về false nếu bị câu khác cắt ngang
 async function line(t,w){const r=GRADE.G[GRADE.get(w)].little?.75:.85;
- return await en(t,r)!==false}
+ return await en(t,r,w)!==false}
 // trang mở đầu: cả kịch bản kèm nghĩa, bấm câu nào nghe câu đó
-function talk(T){open_(T.e+' '+T.t,talks);const no=esc(GRADE.name('o')),ny=esc(GRADE.name('y'));
+function talk(T){open_(T.e+' '+named(T.t),talks);const no=esc(GRADE.name('o')),ny=esc(GRADE.name('y'));
  P().innerHTML=`<p class="vhint">${esc(T.vi)}. ${esc(T.w)}.</p>
  <div class="tgo"><button class="btn blue big" data-r="oy">👦🧒 Hai anh em cùng diễn</button><button class="btn" data-r="y">🧒 ${ny} diễn, app làm ${no}</button><button class="btn" data-r="o">👦 ${no} diễn, app làm ${ny}</button><button class="btn fun" data-r="">🔊 Nghe cả bài</button></div>
  <div class="tlog">${T.l.map(([w,t,v,a],i)=>`<button class="tl ${w}" data-i="${i}"><i>${FACE[w]}</i><span><small>${esc(role2(w))}</small><b>${esc(named(t))}</b><small>${esc(named(v))}</small>${a?`<small class="act">🎬 ${esc(a)}</small>`:''}</span></button>`).join('')}</div>
@@ -125,7 +127,7 @@ function talk(T){open_(T.e+' '+T.t,talks);const no=esc(GRADE.name('o')),ny=esc(G
  P().querySelector('.tkey').onclick=e=>{const b=e.target.closest('button');if(b)en(T.k[b.dataset.k][0])}}
 let model=true; // đọc mẫu trước mỗi câu của bé
 // diễn: role gồm các vai do bé nói ('oy', 'o', 'y'); vai còn lại app nói rồi tự sang câu. Chuỗi rỗng là nghe cả bài.
-function act(T,role){open_(T.e+' '+T.t,()=>talk(T));let i=0,ok=0;const N=T.l.filter(l=>role.includes(l[0])).length;
+function act(T,role){open_(T.e+' '+named(T.t),()=>talk(T));let i=0,ok=0;const N=T.l.filter(l=>role.includes(l[0])).length;
  function end(){if(!role){talk(T);return}
   for(const w of role){const s=load(w);s.talk[T.id]=day();save(s,w)}
   const who=[...role].map(w=>GRADE.name(w)).join(' và ');
