@@ -180,12 +180,13 @@ function showFix(d,fx){
 }
 function prompt(extra){
   const t=ALLT.find(x=>x.id==S.topic);
-  const convo=S.hist.slice(-6).map(h=>(h.r=='ai'?P().name+': ':(h.n||'Child')+': ')+h.t+(h.alts&&h.alts.length>1?`   [speech recognizer also heard: ${h.alts.slice(0,4).map(a=>'"'+a+'"').join(', ')}]`:'')).join('\n')||'(start of conversation)';
+  const convo=S.hist.slice(-6).map(h=>(h.r=='ai'?P().name+': ':(h.n||GRADE.enName(curW()))+': ')+h.t+(h.alts&&h.alts.length>1?`   [speech recognizer also heard: ${h.alts.slice(0,4).map(a=>'"'+a+'"').join(', ')}]`:'')).join('\n')||'(start of conversation)';
   const gr=w=>GRADE.G[GRADE.get(w)];
-  const who=S.duo?`You are talking with TWO Vietnamese siblings at the same time: ${nm('o')} (older brother, ${gr('o').vi}) and ${nm('y')} (younger, ${gr('y').vi}).
+  const who=S.duo?`You are talking with TWO Vietnamese siblings at the same time: ${GRADE.enName('o')} (older, ${gr('o').vi}) and ${GRADE.enName('y')} (younger, ${gr('y').vi}).
 Older one: ${gr('o').en}
 Younger one: ${gr('y').en}
-Always write the children's names exactly as given, with Vietnamese accents. Address ONE child by name each turn and take turns (usually switch after an answer). Sometimes ask the older one to help or show the younger one, or ask both to say a phrase together. Praise both, never compare them. Set "to" to "o" for ${nm('o')}, "y" for ${nm('y')}, and use that child's level for "say" and "suggest".`:gr(curW()).en;
+Always call them by these English names. Address ONE child by name each turn and take turns (usually switch after an answer). Sometimes ask the older one to help or show the younger one, or ask both to say a phrase together. Praise both, never compare them. Set "to" to "o" for ${GRADE.enName('o')}, "y" for ${GRADE.enName('y')}, and use that child's level for "say" and "suggest".`:`The child's English name is ${GRADE.enName(curW())}; call the child by this name now and then.
+`+gr(curW()).en;
   if(S.adult)return `You are ${P().name}, a friendly, patient and lightly humorous English coach for Vietnamese adults.
 ${window.ADULT_RULES}
 In this lesson you role-play: ${t.role}. Situation: ${t.goal}. Move the scene forward step by step; after about 8 turns, end the scene politely and recap 3 key phrases.
@@ -280,8 +281,9 @@ async function offTurn(first){
   const lfx=!first&&lastMe&&lastMe.querySelector('.fix button');
   if(!first){addStar();const p=pick(S.adult?APRAISE:PRAISE);pre=(lfx?(S.adult?'Good try! ':'Good try! '):p[0].replace('{snd}',P().snd)+' ');preVi=lfx?'Cố gắng tốt! ':p[1].replace('{snd}',P().snd)+' ';if(lfx){await speak(lfx.textContent.replace('🔊','').trim());await new Promise(z=>setTimeout(z,300))}}
   if(step>=L.length){const p=S.adult?'Great job! You finished this situation. See you next time!':'Yay! We did it! You are an English superstar! Bye bye!';S.last=p;addMsg('ai',p,S.adult?'Tuyệt! Bạn đã hoàn thành tình huống này. Chọn tình huống khác nhé.':'Xong rồi! Con là ngôi sao tiếng Anh! Chọn chủ đề khác nhé.');showSay([]);owlDo('flapfly');finishTopic();await speak(p);status('Xong chủ đề rồi! Chọn chủ đề khác nhé.');return}
-  let [say,vi,sug]=L[step++];const R=s=>s.replace(/Ollie/g,P().name);say=R(say);vi=R(vi);sug=sug.map(R);
-  if(S.duo){if(!first)setWho(S.who=='o'?'y':'o');say=nm(S.who)+', '+(/^I\b/.test(say)?say:say[0].toLowerCase()+say.slice(1));vi=nm(S.who)+' ơi, '+vi[0].toLowerCase()+vi.slice(1)}
+  let [say,vi,sug]=L[step++];const R=s=>s.replace(/Ollie/g,P().name);say=R(say);vi=R(vi);
+  if(S.duo){if(!first)setWho(S.who=='o'?'y':'o');say=GRADE.enName(S.who)+', '+(/^I\b/.test(say)?say:say[0].toLowerCase()+say.slice(1));vi=nm(S.who)+' ơi, '+vi[0].toLowerCase()+vi.slice(1)}
+  sug=sug.map(x=>me(R(x)));
   const full=pre+say;
   S.hist.push({r:'ai',t:full});S.last=full;addMsg('ai',full,preVi+vi);showSay(sug);dots();setBtns();
   if(first)status(PV()+' đang nói theo bài có sẵn.');
@@ -297,7 +299,7 @@ function send(text,voice){
   const d=addMsg('me',text);d.dataset.t=text;lastMe=d;const c=check(text,S.sug);const lf=localFix(text);if(lf)showFix(d,lf);
   if(voice&&S.sug&&S.sug.length){const ok=c.s>=.6;feedback(d,c,ok);if(!ok){noteHard(c.miss);
     if(!hasAI()&&retry<1){retry++;return tryAgain(c)}}}
-  retry=0;S.hist.push({r:'me',t:text,n:S.duo?nm(S.who):'',alts:voice&&lastAlts.length>1?lastAlts.filter(a=>norm(a)!=norm(text)):null});lastAlts=[];showSay([]);
+  retry=0;S.hist.push({r:'me',t:text,n:S.duo?GRADE.enName(S.who):'',alts:voice&&lastAlts.length>1?lastAlts.filter(a=>norm(a)!=norm(text)):null});lastAlts=[];showSay([]);
   if(hasAI()&&S.hist.filter(h=>h.r=='me').length>=8)finishTopic();
   ask();
 }
@@ -323,7 +325,7 @@ async function reviewAnswer(text,voice){
   if(!ok&&c.s<.3){review=[];showSay([]);const t=ALLT.find(x=>x.id==S.topic);
     // the child talked about something else (often the new topic): don't drill the old word, answer them
     await speak('That one was '+w[0]+'! Now, '+t.en+'!');
-    if(hasAI()){S.hist.push({r:'me',t:text,n:S.duo?nm(S.who):''});return ask('The child just said "'+text.replace(/"/g,"'")+'". Reply warmly to exactly what they said, linking it to the topic, then ask one easy question about the topic.')}
+    if(hasAI()){S.hist.push({r:'me',t:text,n:S.duo?GRADE.enName(S.who):''});return ask('The child just said "'+text.replace(/"/g,"'")+'". Reply warmly to exactly what they said, linking it to the topic, then ask one easy question about the topic.')}
     return startTalk()}
   feedback(d,c,ok);if(ok){addStar();await speak(pick(['Yes! ','Right! ','You remember! '])+w[0]+'!')}else{noteHard(c.miss);await speak('The word is '+w[0]+'. Say: '+w[0]+'!')}
   if(review.length)return reviewAsk();
@@ -359,7 +361,8 @@ function goalTick(){const g=ST.goal||10,d=dayST().said;renderGoal();
   if(d==g){confetti();bubble(S.adult?'Daily goal done! Great work!':'Wow! Daily goal done! You are a star!');status((S.adult?'Bạn':'Bé')+' đã xong mục tiêu hôm nay! Chuỗi '+streak()+' ngày liên tiếp 🔥')}}
 renderGoal();
 /* ---------- speak-after-me practice ---------- */
-function drillList(){const L=OFF[S.topic]||[];const out=[];for(const t of L){const x=(t[2]||[])[0];if(x&&!out.includes(x))out.push(x)}
+const me=t=>t.replace(/\{me\}/g,GRADE.enName(curW()));
+function drillList(){const L=OFF[S.topic]||[];const out=[];for(const t of L){const x=me((t[2]||[])[0]||'');if(x&&!out.includes(x))out.push(x)}
   const V=VOCAB[S.topic];if(out.length<5&&V)for(const c of V.chant){if(out.length>=6)break;out.push(c)}return out.slice(0,6)}
 async function drillShow(){
   if(drill.i>=drill.list.length){const n=drill.ok,prev=drill.prev,pl=drill.last;drill=null;$('drillBox').hidden=true;showSay(prev);S.last=pl;
@@ -477,9 +480,9 @@ $('snap').onclick=async()=>{
 $('cam').onchange=async()=>{const f=$('cam').files[0];$('cam').value='';if(f)showThing(await shrink(f))};
 function showThing(blob){
   if(!S.topic&&!hunt){status('Chọn một chủ đề trước nhé!');return}
-  if(hunt){S.hist.push({r:'me',t:'(shows you something on camera)',n:S.duo?nm(S.who):''});addMsg('me','','',URL.createObjectURL(blob));
+  if(hunt){S.hist.push({r:'me',t:'(shows you something on camera)',n:S.duo?GRADE.enName(S.who):''});addMsg('me','','',URL.createObjectURL(blob));
     return ask(`Treasure hunt game: you asked the child to find ${hunt[0]}. Look at the photo. If they found it, celebrate wildly with a funny sound and set star true. If not, giggle kindly, say what you see, and encourage them to keep looking (star false).`,[blob])}
-  S.hist.push({r:'me',t:'(shows you something on camera)',n:S.duo?nm(S.who):''});addMsg('me','','',URL.createObjectURL(blob));
+  S.hist.push({r:'me',t:'(shows you something on camera)',n:S.duo?GRADE.enName(S.who):''});addMsg('me','','',URL.createObjectURL(blob));
   ask('The child just showed you something on camera. Name the main thing in English simply, say something funny about it, and ask the child one easy question about it. If it is just a face, compliment their smile and ask how they feel.',[blob]);
 }
 async function shrink(f){

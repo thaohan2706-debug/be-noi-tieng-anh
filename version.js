@@ -1,7 +1,8 @@
 {
 // App version: "Có gì mới" popup after an update, header version chip, and a banner when a newer version is on the server
-const VER=51;
+const VER=52;
 const CHANGES=[
+ [52,'King và Ethan, 30 hội thoại ở nhà',['Thêm 14 đoạn hội thoại mới, tổng cộng 30 đoạn: ăn uống, vệ sinh cá nhân, chơi đùa, học tập, sinh hoạt trong gia đình, trước khi đi ngủ; chọn theo buổi hoặc theo chủ đề','Hai anh em King (Bơ) và Ethan (Bắp) là nhân vật trong cả 11 truyện tiếng Anh','Hội thoại hai anh em và phần trò chuyện tiếng Anh gọi hai bé là King và Ethan; phần tiếng Việt vẫn gọi Bơ và Bắp','Mỗi bé có giọng riêng: King cao và trong nhất, Ethan cao vừa; dùng trong hội thoại và những câu hai bé nói trong truyện']],
  [51,'Hai anh em nói chuyện',['16 đoạn hội thoại tiếng Anh ở nhà cho anh và em, từ lúc dậy đến lúc đi ngủ; em nói câu ngắn, anh nói câu dài hơn','Hai anh em cùng diễn, hoặc một bé diễn và app làm vai còn lại; bé nói được chấm từng từ','Mỗi đoạn có nghĩa tiếng Việt, động tác để diễn và câu để dùng thật trong ngày','Mở từ Lộ trình hoặc tab Tiếng Anh, buổi đang diễn ra được xếp lên đầu']],
  [50,'Sửa lỗi iPad không có tiếng',['Mở khoá âm thanh lại đúng cách cho iPad khi bấm vào màn hình','Nếu giọng Google không phát được, app chuyển nhanh sang giọng có sẵn trong máy, không im lặng nữa','Nếu vẫn chưa có tiếng, app hiện nút "🔊 Bấm vào đây để bật tiếng"; mục 🩺 Kiểm tra âm thanh trong ⚙ chỉ rõ cần làm gì']],
  [49,'Xem giờ khó hơn',['Toán Lớp 2, Xem giờ: có đủ các mức 5 phút (5, 10, 20, 35, 40...), mỗi bài đều có câu 50 hoặc 55 phút','Câu cuối bài tập cách nói "giờ kém": 8 giờ 50 phút là 9 giờ kém 10 phút, tiếng Anh là ten to nine','Mặt đồng hồ có vạch từng phút; khi bé chọn sai, app giải thích cách nhìn kim ngắn và kim dài']],
