@@ -28,7 +28,7 @@ const U={
 };
 const COLS=['#58cc02','#1cb0f6','#ff9600','#ce82ff','#ff4b4b','#2bb673','#ffc800','#ff86d0'];
 function units(sub){if(sub!='e')return U[sub][GR()];
- return (window.PATH||[]).map((w,i)=>[w[0],COLS[i%COLS.length],[...w[1].slice(0,2).map(id=>['e',id,(TOPICS.find(t=>t.id==id)||{}).en||id]),C,['noi','e'+i,'Nối từ'],...w[1].slice(2).map(id=>['e',id,(TOPICS.find(t=>t.id==id)||{}).en||id])]]).concat([['Truyện và đánh vần','#2bb673',[PZ('story','Đọc truyện'),PZ('phon','Đánh vần'),C,PZ('story','Đọc truyện'),PZ('phon','Đánh vần'),C]]])}
+ return (window.PATH||[]).map((w,i)=>[w[0],COLS[i%COLS.length],[...w[1].slice(0,2).map(id=>['e',id,(TOPICS.find(t=>t.id==id)||{}).en||id]),C,['noi','e'+i,'Match'],...w[1].slice(2).map(id=>['e',id,(TOPICS.find(t=>t.id==id)||{}).en||id])]]).concat([['Stories and word houses','#2bb673',[PZ('story','Read a story'),PZ('phon','Word house'),C,PZ('story','Read a story'),PZ('phon','Word house'),C]]])}
 const flat=sub=>units(sub).flatMap((u,ui)=>u[2].map(n=>({n,ui})));
 const pkey=sub=>`kidsEnRoad_${WHO()}_${sub}_${sub=='e'?'all':GR()}`;
 const prog=sub=>+(ls(pkey(sub))||0);
@@ -47,17 +47,17 @@ $('road').addEventListener('click',e=>{const b=e.target.closest('.rchest[data-q]
 /* ---------- path ---------- */
 function paint(){for(const k of ['m','v','e'])$('rs_'+k).setAttribute('aria-pressed',sub==k);paintQ();if(window.PLAY)$('rHub').innerHTML=PLAY.hubHtml();
  const us=units(sub),p=prog(sub);let i=0,html='';
- us.forEach((u,ui)=>{html+=`<div class="runit" style="--c:${u[1]}"><small>${sub=='e'?'TIẾNG ANH':GRADE.G[GR()].vi.toUpperCase()} · CHƯƠNG ${ui+1}</small><b>${u[0]}</b></div><div class="rnodes">`;
+ us.forEach((u,ui)=>{html+=`<div class="runit" style="--c:${u[1]}"><small>${sub=='e'?'ENGLISH · CHAPTER':GRADE.G[GR()].vi.toUpperCase()+' · CHƯƠNG'} ${ui+1}</small><b>${u[0]}</b></div><div class="rnodes">`;
   u[2].forEach(n=>{const st=i<p?'done':i==p?'cur':'rlock',x=Math.round(Math.sin(i*1.1)*70);
    const ic=n[0]=='chest'?(st=='done'?'📭':'🎁'):n[0]=='noi'?'🧩':n[0]=='thieu'?'❓':n[0]=='p'?{story:'📖',phon:'🔤',money:'💰'}[n[1]]||'🧠':n[1]=='doan'?'✍️':n[1]=='write'||(n[0]=='m'&&n[1]=='viet'&&(GR()=='choi'||GR()=='la'))?'✏️':n[0]=='e'?'💬':'⭐';
-   html+=`<div class="rn" style="transform:translateX(${x}px)"><button class="rnode ${st} ${n[0]=='chest'?'chest':''}" data-i="${i}" ${st=='rlock'?'aria-disabled="true"':''}>${st=='done'&&n[0]!='chest'?'✔':ic}</button>${st=='cur'?`<span class="rstart">BẮT ĐẦU</span>`:''}<small>${n[0]=='chest'?'Rương quà':n[2]}</small></div>`;i++});
+   html+=`<div class="rn" style="transform:translateX(${x}px)"><button class="rnode ${st} ${n[0]=='chest'?'chest':''}" data-i="${i}" ${st=='rlock'?'aria-disabled="true"':''}>${st=='done'&&n[0]!='chest'?'✔':ic}</button>${st=='cur'?`<span class="rstart">${sub=='e'?'START':'BẮT ĐẦU'}</span>`:''}<small>${n[0]=='chest'?(sub=='e'?'Gift':'Rương quà'):n[2]}</small></div>`;i++});
   html+='</div>'});
  $('rPath').innerHTML=html;const cur=$('rPath').querySelector('.rnode.cur');if(cur&&!$('road').hidden)setTimeout(()=>cur.scrollIntoView({block:'center',behavior:'smooth'}),200)}
 function complete(i,ok,n){window.PLAY&&PLAY.point();const q=Q();q.lessons++;saveQ(q);const p=prog(sub);if(i>=p)ls(pkey(sub),String(i+1));show();
- const pct=n?ok/n:1;if(pct>=.6)A.confetti();setTimeout(()=>say(pct>=.8?`Tuyệt vời! ${kid()} đã qua bài này!`:`${kid()} đã làm xong bài này rồi!`),400)}
+ const pct=n?ok/n:1;if(pct>=.6)A.confetti();setTimeout(()=>sub=='e'?VI.en(`Great job, ${GRADE.enName(WHO())}! You finished this one!`):say(pct>=.8?`Tuyệt vời! ${kid()} đã qua bài này!`:`${kid()} đã làm xong bài này rồi!`),400)}
 $('rPath').addEventListener('click',e=>{const b=e.target.closest('.rnode');if(!b)return;const i=+b.dataset.i,f=flat(sub),p=prog(sub);
- if(i>p){A.bubble('🔒');say('Bé học bài trước đã nhé!');return}const n=f[i].n;
- if(n[0]=='chest'){if(i<p)return;for(let k=0;k<3;k++)A.addStar();A.confetti();say('Mở rương quà! Được thêm ba ngôi sao!');ls(pkey(sub),String(i+1));paint();return}
+ if(i>p){A.bubble('🔒');sub=='e'?VI.en('Finish the one before first!'):say('Bé học bài trước đã nhé!');return}const n=f[i].n;
+ if(n[0]=='chest'){if(i<p)return;for(let k=0;k<3;k++)A.addStar();A.confetti();sub=='e'?VI.en('A gift! You get three stars!'):say('Mở rương quà! Được thêm ba ngôi sao!');ls(pkey(sub),String(i+1));paint();return}
  if(n[0]=='m')return window.MATH.start(n[1],(ok,t)=>complete(i,ok,t));
  if(n[0]=='p')return window.PLAY.start(n[1],(ok,t)=>complete(i,ok,t));
  if(n[0]=='v')return window.VIET.start(n[1],(ok,t)=>complete(i,ok,t));
@@ -77,7 +77,7 @@ function thieu(){const g=GR();let a,b,c,op;
  const s=new Set([a]);while(s.size<3){const x=a+pick(a>20?[-10,-1,1,10,2]:[-2,-1,1,2]);if(x>0)s.add(x)}
  return {q:`<span class="mq">?</span> ${op} ${b} = ${c}`,say:`Số nào cộng, trừ hoặc nhân với ${b} thì được ${c}?`,ans:a,opts:mix([...s])}}
 function game(kind,i){$('rGame').hidden=false;$('rMain').hidden=true;const G=$('rGame');const t0=Date.now();const end=(ok,n)=>{const sec=Math.round((Date.now()-t0)/1000);
-  G.innerHTML=`<div class="vdone"><span>${ok==n?'🏆':'🎉'}</span><p>${kid()} làm đúng ${ok}/${n}! ⏱️ ${sec} giây</p><button class="btn blue big" id="rBackPath">Về lộ trình</button></div>`;
+  G.innerHTML=`<div class="vdone"><span>${ok==n?'🏆':'🎉'}</span><p>${sub=='e'?`${GRADE.enName(WHO())} got ${ok}/${n} right! ⏱️ ${sec} sec`:`${kid()} làm đúng ${ok}/${n}! ⏱️ ${sec} giây`}</p><button class="btn blue big" id="rBackPath">${sub=='e'?'Back to the map':'Về lộ trình'}</button></div>`;
   for(let k=0;k<2;k++)A.addStar();$('rBackPath').onclick=()=>{G.hidden=true;$('rMain').hidden=false;complete(i,ok,n)}};
  if(kind=='thieu'){let k=0,ok=0;const next=()=>{if(k>=5)return end(ok,5);const q=thieu();
    G.innerHTML=`<div class="top"><h2>❓ Số còn thiếu</h2><button class="btn" id="rQuit">✕</button></div><p class="vhint">Câu ${k+1}/5: tìm số còn thiếu nhé!</p><div class="meq">${q.q}</div><div class="mopts">${q.opts.map(n=>`<button data-n="${n}">${n}</button>`).join('')}</div>`;
@@ -87,9 +87,9 @@ function game(kind,i){$('rGame').hidden=false;$('rMain').hidden=true;const G=$('
     if(good){ok++;A.owlDo('joy');await say(pick(['Đúng rồi!','Giỏi quá!']))}else await say('Số đúng là '+q.ans);k++;setTimeout(next,500)}};next();return}
  // nối cặp
  const P=pairs(),L=mix(P.map((p,j)=>[p[0],j])),R=mix(P.map((p,j)=>[p[1],j]));let sel=null,left=P.length,miss=0;
- G.innerHTML=`<div class="top"><h2>🧩 Nối cặp</h2><button class="btn" id="rQuit">✕</button></div><p class="vhint">Bấm một ô bên trái, rồi bấm ô hợp với nó bên phải nhé!</p>
+ G.innerHTML=`<div class="top"><h2>🧩 ${sub=='e'?'Match':'Nối cặp'}</h2><button class="btn" id="rQuit">✕</button></div><p class="vhint">${sub=='e'?'Tap a word, then tap its picture!':'Bấm một ô bên trái, rồi bấm ô hợp với nó bên phải nhé!'}</p>
   <div class="rmatch"><div>${L.map(([t,j])=>`<button data-s="l" data-j="${j}">${t}</button>`).join('')}</div><div>${R.map(([t,j])=>`<button data-s="r" data-j="${j}">${t}</button>`).join('')}</div></div>`;
- $('rQuit').onclick=quit;say('Nối các cặp hợp nhau nhé!');
+ $('rQuit').onclick=quit;sub=='e'?VI.en('Match the words and the pictures!'):say('Nối các cặp hợp nhau nhé!');
  G.querySelector('.rmatch').onclick=e=>{const b=e.target.closest('button');if(!b||b.classList.contains('ok'))return;
   if(!sel||sel.dataset.s==b.dataset.s){if(sel)sel.classList.remove('sel');sel=b;b.classList.add('sel');if(sub=='e'&&b.dataset.s=='l'&&window.VI)VI.en(b.textContent,.85,true);return}
   if(sel.dataset.j==b.dataset.j){sel.classList.remove('sel');sel.classList.add('ok');b.classList.add('ok');sel=null;A.owlDo('joy');if(--left==0)setTimeout(()=>end(P.length-Math.min(miss,P.length-1),P.length),400)}

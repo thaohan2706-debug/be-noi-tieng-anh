@@ -35,13 +35,13 @@ safe:{w:[['stop','🛑','dừng lại'],['hot','🔥','nóng'],['hand','🤝','n
 story:{w:[['cat','🐈','con mèo'],['bird','🐦','con chim'],['castle','🏰','lâu đài'],['dragon','🐉','con rồng']],chant:['Once upon a time, so long ago,','A little cat sat in the snow!','A bird flew down and said hello,','And they were friends, now you know!']}
 };
 window.PATH=[
- ['Tuần 1: Làm quen',['hello','feel','family','body']],
- ['Tuần 2: Một ngày của bé',['morning','food','clothes','night']],
- ['Tuần 3: Vui chơi',['play','shape','number','animal']],
- ['Tuần 4: Ra ngoài',['out','weather','car','safe']],
- ['Tuần 5: Ở nhà',['home','cook','polite','phone']],
- ['Tuần 6: Đi học',['school','week','job','music']],
- ['Tuần 7: Khám phá',['fruit','garden','beach','sport']],
- ['Tuần 8: Ngày đặc biệt',['birthday','tet','shop','sick','story']]
+ ['Week 1: Say hello',['hello','feel','family','body']],
+ ['Week 2: My day',['morning','food','clothes','night']],
+ ['Week 3: Play time',['play','shape','number','animal']],
+ ['Week 4: Going out',['out','weather','car','safe']],
+ ['Week 5: At home',['home','cook','polite','phone']],
+ ['Week 6: At school',['school','week','job','music']],
+ ['Week 7: Explore',['fruit','garden','beach','sport']],
+ ['Week 8: Special days',['birthday','tet','shop','sick','story']]
 ];
 window.HUNTS=[['something red','một đồ màu đỏ'],['something blue','một đồ màu xanh dương'],['something yellow','một đồ màu vàng'],['a toy','một món đồ chơi'],['a book','một quyển sách'],['a cup','một cái cốc'],['something round','một đồ hình tròn'],['a fruit','một loại quả'],['a shoe','một chiếc giày'],['something soft','một đồ mềm mềm']];

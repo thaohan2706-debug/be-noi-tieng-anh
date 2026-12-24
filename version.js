@@ -1,7 +1,8 @@
 {
 // App version: "Có gì mới" popup after an update, header version chip, and a banner when a newer version is on the server
-const VER=53;
+const VER=54;
 const CHANGES=[
+ [54,'Trò chơi tiếng Anh',['🎮 English Games có ba trò: tìm từ (King nghe rồi tìm hình, Ethan tìm từ trong bảng chữ), câu đố vui What Am I, và câu hỏi vui; đọc và hỏi bằng tiếng Anh','Nút, tiêu đề, lời hướng dẫn và lời khen trong phần Tiếng Anh của hai bé đều bằng tiếng Anh, ví dụ Quay lại thành Back','Nông trại từ vựng, Đọc truyện, Đánh vần tiếng Anh và hội thoại hai anh em cũng nói hoàn toàn bằng tiếng Anh','Nghĩa tiếng Việt của câu và từ vẫn hiện nhỏ bên dưới; phần Ba Mẹ và ⚙️ giữ tiếng Việt']],
  [53,'King màu xanh, Ethan màu đỏ',['Hai bé trai có hình vẽ riêng: King áo xanh dương, Ethan áo đỏ','King màu xanh dương, Ethan màu đỏ: tên, khung lời nói và nút của từng bé ở mọi mục trong app','Mũ, áo, ô, bàn chải và tất của King trong truyện và hội thoại đều đổi sang xanh dương']],
  [52,'King và Ethan, 30 hội thoại ở nhà',['Thêm 14 đoạn hội thoại mới, tổng cộng 30 đoạn: ăn uống, vệ sinh cá nhân, chơi đùa, học tập, sinh hoạt trong gia đình, trước khi đi ngủ; chọn theo buổi hoặc theo chủ đề','Hai anh em King (Bơ) và Ethan (Bắp) là nhân vật trong cả 11 truyện tiếng Anh','Hội thoại hai anh em và phần trò chuyện tiếng Anh gọi hai bé là King và Ethan; phần tiếng Việt vẫn gọi Bơ và Bắp','Mỗi bé có giọng riêng: King cao và trong nhất, Ethan cao vừa; dùng trong hội thoại và những câu hai bé nói trong truyện']],
  [51,'Hai anh em nói chuyện',['16 đoạn hội thoại tiếng Anh ở nhà cho anh và em, từ lúc dậy đến lúc đi ngủ; em nói câu ngắn, anh nói câu dài hơn','Hai anh em cùng diễn, hoặc một bé diễn và app làm vai còn lại; bé nói được chấm từng từ','Mỗi đoạn có nghĩa tiếng Việt, động tác để diễn và câu để dùng thật trong ngày','Mở từ Lộ trình hoặc tab Tiếng Anh, buổi đang diễn ra được xếp lên đầu']],
