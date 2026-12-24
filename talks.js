@@ -1,5 +1,5 @@
 // Hội thoại cho hai anh em ở nhà, theo các lúc trong ngày (tự viết). Vai o = anh (câu dài hơn), y = em (câu ngắn).
-// {o} và {y} được thay bằng tên hai bé. g: buổi trong ngày; w: dùng lúc nào.
+// {o} và {y} được thay bằng tên tiếng Anh của hai bé: Ethan và King. g: buổi trong ngày; w: dùng lúc nào.
 // l: [vai, câu tiếng Anh, nghĩa, việc làm kèm theo (nếu có)]; k: câu nên dùng thật trong ngày [câu, nghĩa].
 // Không dùng "chị/em gái/em trai" và không ghi giới tính của em trong lời thoại.
 window.TALK_PARTS=[['sang','🌅','Buổi sáng',5,11],['chieu','☀️','Buổi trưa và chiều',11,17],['toi','🌆','Buổi tối',17,20],['ngu','🌙','Trước khi ngủ',20,5]];

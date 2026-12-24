@@ -19,6 +19,8 @@ const subs=[];
 function set(w,g){if(!ALLOW[w].includes(g))return;ls(key(w),g);paint();subs.forEach(f=>{try{f(w,g)}catch(e){}})}
 let learner=ls('kidsEnLearn')=='o'?'o':'y';
 const name=w=>{const el=document.getElementById(w=='o'?'nO':'nY');return ((el&&el.value)||'').trim()||(w=='o'?'Bắp':'Bơ')};
+// tên tiếng Anh của hai bé: dùng trong câu tiếng Anh (hội thoại, trò chuyện, truyện); phần tiếng Việt vẫn gọi name()
+const enName=w=>w=='o'?'Ethan':'King';
 const mounts=[];
 // el: container; opt.kid: show a Bơ/Bắp switch (for Tiếng Việt and Toán); opt.rows: function returning learners to show (English view)
 function mount(el,opt={}){if(!el)return;mounts.push([el,opt]);paint()}
@@ -30,6 +32,6 @@ function paint(){for(const [el,opt] of mounts){
 document.addEventListener('click',e=>{const b=e.target.closest('.grades button');if(!b)return;
  if(b.dataset.l){learner=b.dataset.l;ls('kidsEnLearn',learner);paint();subs.forEach(f=>{try{f(learner,get(learner))}catch(e){}});return}
  set(b.dataset.w,b.dataset.g)});
-window.GRADE={G,ORDER,get,set,mount,paint,on:f=>subs.push(f),name,
+window.GRADE={G,ORDER,get,set,mount,paint,on:f=>subs.push(f),name,enName,
  learner:()=>learner,setLearner:w=>{if(w!='o'&&w!='y')return;learner=w;ls('kidsEnLearn',w);paint()},cur:()=>get(learner),info:g=>G[g]};
 }
